@@ -497,3 +497,111 @@ def test_rollback_reordenacao_preserva_lista(banco_postgresql, monkeypatch, oper
         assert [(item.obra_id, item.posicao) for item in itens] == list(
             zip(ids, range(1, len(ids) + 1))
         )
+
+
+def test_explain_indices_candidatos(banco_postgresql, capsys):
+    """Benchmark diagnostico: dados sinteticos, resultados iguais, sem meta de tempo."""
+    import json
+    from statistics import median
+    from sqlalchemy import text
+
+    motor = banco_postgresql
+    esquema = motor.dialect.identifier_preparer.quote(
+        motor.get_execution_options()["schema_translate_map"][None]
+    )
+
+    def tabela(nome):
+        return f"{esquema}.{nome}"
+
+    u, o, a, r, l = map(tabela, (
+        "usuarios", "obras", "avaliacoes", "reviews", "listas_musicais"
+    ))
+
+    with motor.begin() as conexao:
+        conexao.execute(text(f"""
+            INSERT INTO {u} (username, nome_exibicao, email, senha_hash, criado_em)
+            SELECT 'u' || n, 'Usuario ' || n, 'u' || n || '@example.com',
+                   'hash-ficticio', TIMESTAMPTZ '2026-01-01 00:00:00+00'
+            FROM generate_series(1, 300) AS n
+        """))
+        conexao.execute(text(f"""
+            INSERT INTO {o} (id_musicbrainz, titulo, tipo)
+            SELECT lpad(n::text, 36, '0'), 'Album ' || n, 'Album'
+            FROM generate_series(1, 300) AS n
+        """))
+        for destino, campo, valor in (
+            (a, "nota_passos", "1 + (n % 10)"),
+            (r, "texto", "'Review ficticia ' || n"),
+        ):
+            conexao.execute(text(f"""
+                INSERT INTO {destino} (usuario_id, obra_id, {campo}, criada_em)
+                SELECT dono.id, 1 + ((dono.id + n - 2) % 300), {valor},
+                       TIMESTAMPTZ '2026-01-01 00:00:00+00'
+                       + (dono.id * 100 + n) * INTERVAL '1 minute'
+                FROM {u} AS dono CROSS JOIN generate_series(1, 100) AS n
+            """))
+        conexao.execute(text(f"""
+            INSERT INTO {l} (usuario_id, titulo, publica, criada_em)
+            SELECT dono.id, 'Lista ' || n, n % 2 = 0,
+                   TIMESTAMPTZ '2026-01-01 00:00:00+00'
+                   + (dono.id * 40 + n) * INTERVAL '1 minute'
+            FROM {u} AS dono CROSS JOIN generate_series(1, 40) AS n
+        """))
+        for nome in (u, o, a, r, l):
+            conexao.execute(text(f"ANALYZE {nome}"))
+
+        casos = [
+            ("media_album", a, "obra_id",
+             f"SELECT avg(nota_passos), count(id) FROM {a} WHERE obra_id = 150"),
+            ("reviews_album", r, "obra_id, criada_em, id",
+             f"SELECT r.id, r.texto, u.username FROM {r} r JOIN {u} u "
+             "ON u.id = r.usuario_id WHERE r.obra_id = 150 "
+             "ORDER BY r.criada_em DESC, r.id DESC LIMIT 6"),
+            ("feed_reviews", r, "criada_em, id",
+             f"SELECT r.id, r.texto, u.username, o.titulo, a.nota_passos "
+             f"FROM {r} r JOIN {u} u ON u.id = r.usuario_id "
+             f"JOIN {o} o ON o.id = r.obra_id "
+             f"LEFT JOIN {a} a ON a.usuario_id = r.usuario_id AND a.obra_id = r.obra_id "
+             "ORDER BY r.criada_em DESC, r.id DESC LIMIT 21"),
+            ("listas_usuario", l, "usuario_id, criada_em, id",
+             f"SELECT * FROM {l} WHERE usuario_id = 150 "
+             "ORDER BY criada_em DESC, id DESC LIMIT 20"),
+        ]
+
+        def medir(sql):
+            tempos, blocos, nos = [], [], set()
+
+            def coletar(plano):
+                nos.add(plano["Node Type"])
+                for filho in plano.get("Plans", []):
+                    coletar(filho)
+
+            for repeticao in range(6):
+                dados = conexao.execute(text(
+                    "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + sql
+                )).scalar_one()
+                if isinstance(dados, str):
+                    dados = json.loads(dados)
+                plano = dados[0]
+                if repeticao == 0:
+                    continue  # Aquecimento de cada estrategia.
+                tempos.append(plano["Execution Time"])
+                raiz = plano["Plan"]
+                blocos.append(raiz.get("Shared Hit Blocks", 0) + raiz.get("Shared Read Blocks", 0))
+                coletar(raiz)
+            return {"ms": median(tempos), "blocos": median(blocos), "nos": sorted(nos)}
+
+        for numero, (nome, alvo, colunas, sql) in enumerate(casos):
+            antes = conexao.execute(text(sql)).all()
+            assert antes
+            sem = medir(sql)
+            indice = f"ix_benchmark_{numero}"
+            conexao.execute(text(f"CREATE INDEX {indice} ON {alvo} ({colunas})"))
+            com = medir(sql)
+            assert conexao.execute(text(sql)).all() == antes
+            conexao.execute(text(f"DROP INDEX {esquema}.{indice}"))
+            # Os tempos variam por ambiente; nao sao criterio de aprovacao.
+            with capsys.disabled():
+                print("BENCHMARK_F115 " + json.dumps({
+                    "consulta": nome, "sem_indice": sem, "com_indice": com
+                }), flush=True)
