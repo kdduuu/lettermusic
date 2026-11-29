@@ -450,3 +450,50 @@ def test_posicao_unica_e_reordenacao_postgresql(banco_postgresql):
         assert sessao.scalar(select(ItemLista.posicao).where(
             ItemLista.lista_id == outra_lista_id
         )) == 1
+
+
+@pytest.mark.parametrize("operacao", ["mover", "remover"])
+def test_rollback_reordenacao_preserva_lista(banco_postgresql, monkeypatch, operacao):
+    from backend.app import itens_lista
+    from backend.app.listas import criar_lista
+    from backend.app.models import ItemLista
+
+    usuario_id, _ = preparar_usuario_e_obra(banco_postgresql)
+    mbids = [MBID] + [f"00000000-0000-0000-0000-{n:012d}" for n in (1, 2)]
+
+    with Session(banco_postgresql) as sessao:
+        lista_id = criar_lista(sessao, usuario_id, "Rollback de ordem").id
+        for n, mbid in enumerate(mbids[1:], 1):
+            registrar_obra(sessao, mbid, f"Disco {n}", tipo="Album")
+        sessao.commit()
+
+        ids = [
+            itens_lista.adicionar_item_lista(
+                sessao, usuario_id, lista_id, ObraInteracao(id_musicbrainz=mbid)
+            ).obra_id
+            for mbid in mbids
+        ]
+
+        reordenar = itens_lista._reordenar_itens
+
+        def falhar_apos_flush(sessao, itens):
+            reordenar(sessao, itens)
+            # A primeira etapa ja escreveu posicoes temporarias no banco.
+            raise RuntimeError("Falha simulada apos flush")
+
+        monkeypatch.setattr(itens_lista, "_reordenar_itens", falhar_apos_flush)
+
+        with pytest.raises(RuntimeError, match="Falha simulada"):
+            if operacao == "mover":
+                itens_lista.mover_item_lista(sessao, usuario_id, lista_id, ids[2], 1)
+            else:
+                itens_lista.remover_item_lista(sessao, usuario_id, lista_id, ids[1])
+
+    # Uma nova sessao verifica o estado confirmado, nao o cache da anterior.
+    with Session(banco_postgresql) as sessao:
+        itens = sessao.scalars(select(ItemLista).where(
+            ItemLista.lista_id == lista_id
+        ).order_by(ItemLista.posicao)).all()
+        assert [(item.obra_id, item.posicao) for item in itens] == list(
+            zip(ids, range(1, len(ids) + 1))
+        )

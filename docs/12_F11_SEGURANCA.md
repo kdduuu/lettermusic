@@ -51,3 +51,22 @@ Nenhum deploy. Validar migration e CI antes de integrar.
 - Nenhuma migration adicional.
 - Nenhum deploy realizado.
 
+
+## F11.4 — Concorrencia e integridade
+
+- Auditoria das restricoes de unicidade, transacoes e bloqueios existentes.
+- PostgreSQL real: testes de avaliacoes e reviews concorrentes verificam
+  um unico registro, uma unica marcacao de obra ouvida e uma unica escuta.
+- Testes de adicao concorrente em listas e substituicao integral dos favoritos
+  do perfil. Os bloqueios se limitam a lista ou ao usuario correspondente.
+- Migration f11b2c9e014f: UNIQUE (lista_id, posicao). A migracao falha
+  sem corrigir silenciosamente dados preexistentes que violem a restricao.
+- Reordenacao em duas etapas com posicoes temporarias positivas e livres,
+  dentro da mesma transacao e sob o bloqueio da lista. A remocao faz flush
+  antes da reorganizacao. Testes verificam unicidade e rollback.
+- Escutas explicitamente registradas continuam permitindo repeticoes;
+  nao foi introduzida idempotencia para esse fluxo. Edicoes sucessivas
+  continuam usando a ultima alteracao confirmada, sem controle de versao.
+- Os testes de concorrencia usam schemas descartaveis no PostgreSQL do CI;
+  SQLite nao comprova o comportamento de SELECT FOR UPDATE.
+- Nenhuma alteracao visual ou deploy.
