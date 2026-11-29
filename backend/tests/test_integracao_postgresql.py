@@ -286,3 +286,122 @@ def test_limite_persistente_reserva_atomica(banco_postgresql):
     with Session(banco_postgresql) as sessao:
         registro = sessao.get(LimiteRequisicao, regra.chave)
         assert registro.quantidade == 1
+
+
+@pytest.mark.parametrize("tipo", ["avaliacao", "review"])
+def test_interacao_concorrente_nao_duplica_escuta(banco_postgresql, monkeypatch, tipo):
+    from backend.app import avaliacoes, reviews
+    from backend.app.models import Avaliacao, Escuta, Review
+    from backend.app.schemas_interacoes import AvaliacaoCriarEntrada, ReviewCriarEntrada
+
+    usuario_id, obra_id = preparar_usuario_e_obra(banco_postgresql)
+    obra = ObraInteracao(id_musicbrainz=MBID)
+
+    if tipo == "avaliacao":
+        modulo = avaliacoes
+        criar = modulo.criar_avaliacao
+        duplicidade = modulo.AvaliacaoJaExiste
+        modelo = Avaliacao
+        entrada = AvaliacaoCriarEntrada(obra=obra, nota=5)
+    else:
+        modulo = reviews
+        criar = modulo.criar_review
+        duplicidade = modulo.ReviewJaExiste
+        modelo = Review
+        entrada = ReviewCriarEntrada(obra=obra, texto="Excelente album.")
+
+    # Ambas as transacoes ja passaram pela consulta de duplicidade.
+    # A barreira fica antes da primeira operacao que pode fazer flush.
+    barreira = Barrier(2)
+    original = modulo.garantir_obra_ouvida
+
+    def sincronizar(*args, **kwargs):
+        barreira.wait(timeout=10)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(modulo, "garantir_obra_ouvida", sincronizar)
+
+    def publicar():
+        with Session(banco_postgresql) as sessao:
+            try:
+                criar(sessao, usuario_id, entrada)
+                return "criado"
+            except duplicidade:
+                return "duplicado"
+
+    assert sorted(executar_simultaneamente(publicar)) == ["criado", "duplicado"]
+
+    with Session(banco_postgresql) as sessao:
+        for tabela in (modelo, ObraOuvida, Escuta):
+            assert sessao.scalar(select(func.count()).select_from(tabela).where(
+                tabela.usuario_id == usuario_id,
+                tabela.obra_id == obra_id,
+            )) == 1
+
+
+def test_albuns_distintos_concorrentes_ocupam_posicoes_distintas(banco_postgresql):
+    from backend.app.itens_lista import adicionar_item_lista
+    from backend.app.listas import criar_lista
+    from backend.app.models import ItemLista
+
+    usuario_id, _ = preparar_usuario_e_obra(banco_postgresql)
+    segundo_mbid = "00000000-0000-0000-0000-000000000001"
+
+    with Session(banco_postgresql) as sessao:
+        lista = criar_lista(sessao, usuario_id, "Lista concorrente")
+        lista_id = lista.id
+        registrar_obra(sessao, segundo_mbid, "Disco A", tipo="Album", artista="Artista A")
+        sessao.commit()
+
+    inicio = Barrier(2)
+
+    def adicionar(mbid):
+        with Session(banco_postgresql) as sessao:
+            inicio.wait(timeout=10)
+            item = adicionar_item_lista(sessao, usuario_id, lista_id, ObraInteracao(id_musicbrainz=mbid))
+            return item.posicao
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        tarefas = [executor.submit(adicionar, mbid) for mbid in (MBID, segundo_mbid)]
+        assert sorted(t.result(timeout=25) for t in tarefas) == [1, 2]
+
+    with Session(banco_postgresql) as sessao:
+        itens = sessao.scalars(select(ItemLista).where(
+            ItemLista.lista_id == lista_id
+        ).order_by(ItemLista.posicao)).all()
+        assert [item.posicao for item in itens] == [1, 2]
+        assert len({item.obra_id for item in itens}) == 2
+
+
+def test_favoritos_perfil_concorrentes_preservam_selecao_inteira(banco_postgresql):
+    from uuid import UUID
+    from backend.app.favoritos_perfil import substituir_favoritos_perfil, consultar_favoritos_perfil
+    from backend.app.models import FavoritoPerfil
+
+    usuario_id, _ = preparar_usuario_e_obra(banco_postgresql)
+    mbids = [f"00000000-0000-0000-0000-{n:012d}" for n in (1, 2, 3)]
+    with Session(banco_postgresql) as sessao:
+        for n, mbid in enumerate(mbids, 1):
+            registrar_obra(sessao, mbid, f"Disco {n}", tipo="Album", artista="Artista")
+        sessao.commit()
+
+    selecoes = [[MBID, mbids[0]], [mbids[1], mbids[2]]]
+    inicio = Barrier(2)
+
+    def substituir(ids):
+        with Session(banco_postgresql) as sessao:
+            inicio.wait(timeout=10)
+            resultado = substituir_favoritos_perfil(sessao, usuario_id, [UUID(mbid) for mbid in ids])
+            return [album["id_musicbrainz"] for album in resultado]
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        tarefas = [executor.submit(substituir, ids) for ids in selecoes]
+        assert [t.result(timeout=25) for t in tarefas] == selecoes
+
+    with Session(banco_postgresql) as sessao:
+        final = consultar_favoritos_perfil(sessao, usuario_id)
+        assert [album["id_musicbrainz"] for album in final] in selecoes
+        posicoes = sessao.scalars(select(FavoritoPerfil.posicao).where(
+            FavoritoPerfil.usuario_id == usuario_id
+        ).order_by(FavoritoPerfil.posicao)).all()
+        assert posicoes == [1, 2]
