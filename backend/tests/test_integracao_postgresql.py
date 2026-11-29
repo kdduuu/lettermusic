@@ -405,3 +405,48 @@ def test_favoritos_perfil_concorrentes_preservam_selecao_inteira(banco_postgresq
             FavoritoPerfil.usuario_id == usuario_id
         ).order_by(FavoritoPerfil.posicao)).all()
         assert posicoes == [1, 2]
+
+
+def test_posicao_unica_e_reordenacao_postgresql(banco_postgresql):
+    from sqlalchemy.exc import IntegrityError
+    from backend.app.itens_lista import adicionar_item_lista, mover_item_lista, remover_item_lista
+    from backend.app.listas import criar_lista
+    from backend.app.models import ItemLista
+
+    usuario_id, _ = preparar_usuario_e_obra(banco_postgresql)
+    mbids = [MBID] + [f"00000000-0000-0000-0000-{n:012d}" for n in (1, 2, 3)]
+
+    with Session(banco_postgresql) as sessao:
+        lista_id = criar_lista(sessao, usuario_id, "Ordem de teste").id
+        outra_lista_id = criar_lista(sessao, usuario_id, "Outra lista").id
+        for n, mbid in enumerate(mbids[1:], 1):
+            registrar_obra(sessao, mbid, f"Disco {n}", tipo="Album")
+        sessao.commit()
+
+        ids = [
+            adicionar_item_lista(sessao, usuario_id, lista_id, ObraInteracao(id_musicbrainz=mbid)).obra_id
+            for mbid in mbids[:3]
+        ]
+        outra = adicionar_item_lista(
+            sessao, usuario_id, outra_lista_id, ObraInteracao(id_musicbrainz=mbids[3])
+        )
+        assert outra.posicao == 1
+        quarto_id = outra.obra_id
+
+        # Simula uma escrita que ignora o servico de listas.
+        sessao.add(ItemLista(lista_id=lista_id, obra_id=quarto_id, posicao=1))
+        with pytest.raises(IntegrityError) as erro:
+            sessao.commit()
+        assert erro.value.orig.diag.constraint_name == "uq_itens_lista_posicao"
+        sessao.rollback()
+
+        mover_item_lista(sessao, usuario_id, lista_id, ids[2], 1)
+        remover_item_lista(sessao, usuario_id, lista_id, ids[0])
+        itens = sessao.scalars(select(ItemLista).where(
+            ItemLista.lista_id == lista_id
+        ).order_by(ItemLista.posicao)).all()
+
+        assert [(item.obra_id, item.posicao) for item in itens] == [(ids[2], 1), (ids[1], 2)]
+        assert sessao.scalar(select(ItemLista.posicao).where(
+            ItemLista.lista_id == outra_lista_id
+        )) == 1

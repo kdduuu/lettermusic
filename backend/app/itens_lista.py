@@ -54,6 +54,26 @@ def _itens_ordenados(sessao: Session, lista_id: int) -> list[ItemLista]:
     return list(sessao.scalars(consulta))
 
 
+def _reordenar_itens(sessao: Session, itens: list[ItemLista]) -> None:
+    """Usa posicoes temporarias livres antes da ordem final.
+
+    A restricao UNIQUE vale inclusive durante o flush. As duas etapas
+    ficam na mesma transacao e sob o bloqueio da lista.
+    """
+    if not itens:
+        return
+
+    maior = max(item.posicao for item in itens)
+    base = max(maior, len(itens))
+
+    for posicao, item in enumerate(itens, start=1):
+        item.posicao = base + posicao
+    sessao.flush()
+
+    for posicao, item in enumerate(itens, start=1):
+        item.posicao = posicao
+
+
 def adicionar_item_lista(
     sessao: Session,
     usuario_id: int,
@@ -149,10 +169,10 @@ def remover_item_lista(
         if item_remover is None:
             raise ItemNaoEncontradoNaLista()
 
-        sessao.delete(item_remover)
         restantes = [item for item in itens if item.id != item_remover.id]
-        for posicao, item in enumerate(restantes, start=1):
-            item.posicao = posicao
+        sessao.delete(item_remover)
+        sessao.flush()
+        _reordenar_itens(sessao, restantes)
 
         lista.atualizada_em = datetime.now(timezone.utc)
         sessao.commit()
@@ -184,8 +204,7 @@ def mover_item_lista(
 
         itens.remove(item_mover)
         itens.insert(nova_posicao - 1, item_mover)
-        for posicao, item in enumerate(itens, start=1):
-            item.posicao = posicao
+        _reordenar_itens(sessao, itens)
 
         lista.atualizada_em = datetime.now(timezone.utc)
         sessao.commit()

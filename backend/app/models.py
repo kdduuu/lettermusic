@@ -252,6 +252,10 @@ class ItemLista(Base):
             "lista_id", "obra_id",
             name="uq_itens_lista_obra",
         ),
+        UniqueConstraint(
+            "lista_id", "posicao",
+            name="uq_itens_lista_posicao",
+        ),
         CheckConstraint(
             "posicao > 0",
             name="ck_itens_lista_posicao",
