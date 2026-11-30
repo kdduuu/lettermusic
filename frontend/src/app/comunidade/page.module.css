@@ -179,3 +179,17 @@
 .atividadeMusical .resumo { margin:7px 0 0; }
 .atividadeMusical .nota { margin:5px 0 0; }
 @media(max-width:560px) { .atividade { gap:10px; padding:15px 0; } .atividadeMusical,.listaAtividade { grid-template-columns:62px minmax(0,1fr); gap:11px; } .atividadeMusical .capaFeed,.listaAtividade > :first-child { width:62px; height:62px; } }
+
+
+/* Keep community highlights within reach when the layout stacks. */
+.maisAtividades { display: none; }
+@media (max-width: 900px) {
+  .atividades[data-expanded="false"] > li:nth-child(n+6) { display: none; }
+  .maisAtividades {
+    display: block; width: 100%; min-height: 44px; padding: 10px 14px;
+    border: 1px solid var(--lm-line); border-radius: var(--lm-card-radius);
+    background: var(--lm-panel); color: var(--lm-accent-text);
+    font: inherit; cursor: pointer;
+  }
+  .maisAtividades:hover { border-color: var(--lm-accent); }
+}

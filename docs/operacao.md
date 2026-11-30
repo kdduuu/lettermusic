@@ -83,3 +83,35 @@ Nenhum provedor de hospedagem está definido.
 - [ ] Validar responsividade, teclado e estados de falha no navegador.
 
 Não utilize credenciais ou dados reais de desenvolvimento no ambiente público.
+
+
+## Homologação de volume local
+
+O comando abaixo usa uma amostra fixa de 55 release-groups reais do
+MusicBrainz e gera interações fictícias em banco PostgreSQL local separado.
+A geração não depende da rede. Os identificadores foram coletados nas
+[discografias de Radiohead](https://musicbrainz.org/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711),
+[The Beatles](https://musicbrainz.org/artist/b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d),
+[David Bowie](https://musicbrainz.org/artist/5441c29d-3602-4898-b1a1-b77fa23b8e50)
+e [Interpol](https://musicbrainz.org/artist/b23e8a63-8f47-4882-b55b-df2c92ef400e).
+Capas e detalhes consultados no site continuam dependentes dos provedores externos. Pare o
+backend antes de trocar o banco; o frontend pode continuar aberto.
+
+```powershell
+$env:DB_NAME = "lettermusic_homologacao"
+python -m backend.scripts.gerar_homologacao
+$env:JWT_SECRET = (python -c "import secrets; print(secrets.token_hex(32))")
+python -m uvicorn backend.app.main:app --reload
+```
+
+A conta demo01 e a senha temporária são impressas pelo gerador.
+Use uma janela privada do navegador. O gerador exige nome reservado,
+host local e banco original diferente no .env; não remove registros.
+Se a conta PostgreSQL não tiver CREATEDB, crie o banco reservado
+vazio com o proprietário da aplicação e execute com --usar-vazio.
+Essa opção recusa tabelas desconhecidas e registros existentes.
+
+Após a homologação, pare o backend, remova as variáveis temporárias
+DB_NAME e JWT_SECRET do terminal e volte ao banco original. O banco
+de homologação pode ser descartado separadamente após conferência
+do nome; nunca use seus dados em produção.

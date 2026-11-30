@@ -27,6 +27,9 @@ experiência de descoberta e registro, não reprodução.
   preservando a ordem e os identificadores originais retornados pela API.
 - Distinção visual entre estado vazio, erro e carregamento.
   Ações de conta e permissões não devem ser ambíguas.
+- Community apresenta inicialmente até cinco atividades em telas
+  estreitas, com expansão para as demais atividades disponíveis no
+  recorte recente; no desktop, mantém o feed completo desse recorte.
 - Navegação por teclado, foco visível, nomes acessíveis e
   composição responsiva devem ser preservados e validados.
 
