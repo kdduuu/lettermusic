@@ -1,0 +1,387 @@
+[
+  {
+    "id_musicbrainz": "cd76f76b-ff15-3784-a71d-4da3078a6851",
+    "titulo": "Pablo Honey",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "1993"
+  },
+  {
+    "id_musicbrainz": "b8048f24-c026-3398-b23a-b5e50716cbc7",
+    "titulo": "The Bends",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "1995"
+  },
+  {
+    "id_musicbrainz": "b1392450-e666-3926-a536-22c65f834433",
+    "titulo": "OK Computer",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "1997"
+  },
+  {
+    "id_musicbrainz": "e75c0549-ad55-39e3-8025-c72c5d4a3c5d",
+    "titulo": "Kid A",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2000"
+  },
+  {
+    "id_musicbrainz": "bca9280e-28b4-327f-8fe0-fd918579e486",
+    "titulo": "Amnesiac",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2001"
+  },
+  {
+    "id_musicbrainz": "5c14fd50-a2f1-3672-9537-b0dad91bea2f",
+    "titulo": "Hail to the Thief",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2003"
+  },
+  {
+    "id_musicbrainz": "6e335887-60ba-38f0-95af-fae7774336bf",
+    "titulo": "In Rainbows",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2007"
+  },
+  {
+    "id_musicbrainz": "899b6d09-807e-4c18-a6d4-3642e00d6a3d",
+    "titulo": "The King of Limbs",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2011"
+  },
+  {
+    "id_musicbrainz": "bbce0087-d386-4246-a51d-dbcdfdbe8fb2",
+    "titulo": "A Moon Shaped Pool",
+    "artista": "Radiohead",
+    "tipo": "Album",
+    "data": "2016"
+  },
+  {
+    "id_musicbrainz": "e7227840-5ef2-3813-af26-15dab34e1a51",
+    "titulo": "Turn On the Bright Lights",
+    "artista": "Interpol",
+    "tipo": "Album",
+    "data": "2002"
+  },
+  {
+    "id_musicbrainz": "2ec258b8-36cc-397a-bfdf-d83f67fc5556",
+    "titulo": "Interpol",
+    "artista": "Interpol",
+    "tipo": "Album",
+    "data": "2010"
+  },
+  {
+    "id_musicbrainz": "79b8aebb-c519-473a-9580-6c5ac0141d29",
+    "titulo": "The Other Side of Make-Believe",
+    "artista": "Interpol",
+    "tipo": "Album",
+    "data": "2022"
+  },
+  {
+    "id_musicbrainz": "de208292-8db5-3aed-a14a-b37a84d8c521",
+    "titulo": "Please Please Me",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1963"
+  },
+  {
+    "id_musicbrainz": "a63dc65f-09f2-359b-a10e-648f00ecd96c",
+    "titulo": "With The Beatles",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1963"
+  },
+  {
+    "id_musicbrainz": "653895d1-b592-3758-8bb1-8b9ba2bd6cb0",
+    "titulo": "Introducing… The Beatles",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "c2c696fc-6beb-3dfb-bb15-7bb021ebeb5d",
+    "titulo": "Meet The Beatles!",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "31770e0a-e537-376d-a7c0-48e507f3105e",
+    "titulo": "Twist and Shout",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "387bc6cc-ac60-365f-819b-fbc78c486065",
+    "titulo": "The Beatles’ Second Album",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "d0c93a59-fc4d-3d76-ac38-9c1d11071802",
+    "titulo": "The Beatles’ Long Tall Sally",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "451e7aa4-a782-3979-9aa0-98c03a246fe9",
+    "titulo": "Something New",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "f50a3b6f-27f0-3832-bd3f-3568dc557d95",
+    "titulo": "Beatles for Sale",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "2d111aea-50f8-33cc-ab63-780bc57068c0",
+    "titulo": "Beatles ’65",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1964"
+  },
+  {
+    "id_musicbrainz": "3d402374-9538-3c09-8566-2850fa3fce3f",
+    "titulo": "Beatles VI",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1965"
+  },
+  {
+    "id_musicbrainz": "dca03435-8adb-30a5-ba82-5a162267ff38",
+    "titulo": "Rubber Soul",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1965"
+  },
+  {
+    "id_musicbrainz": "0a4d1024-3463-3c74-8500-ea011bd5d523",
+    "titulo": "Yesterday and Today",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1966"
+  },
+  {
+    "id_musicbrainz": "72d15666-99a7-321e-b1f3-a3f8c09dff9f",
+    "titulo": "Revolver",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1966"
+  },
+  {
+    "id_musicbrainz": "9f7a4c28-8fa2-3113-929c-c47a9f7982c3",
+    "titulo": "Sgt. Pepper’s Lonely Hearts Club Band",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1967"
+  },
+  {
+    "id_musicbrainz": "055be730-dcad-31bf-b550-45ba9c202aa3",
+    "titulo": "The Beatles",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1968"
+  },
+  {
+    "id_musicbrainz": "9162580e-5df4-32de-80cc-f45a8d8a9b1d",
+    "titulo": "Abbey Road",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1969"
+  },
+  {
+    "id_musicbrainz": "bff544a7-56e0-3ed6-9e0f-3b676cca9111",
+    "titulo": "Let It Be",
+    "artista": "The Beatles",
+    "tipo": "Album",
+    "data": "1970"
+  },
+  {
+    "id_musicbrainz": "5db40351-97ed-36a8-88e2-a21a2603cae1",
+    "titulo": "David Bowie",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1967"
+  },
+  {
+    "id_musicbrainz": "2e12918c-4973-3537-b9ab-e4723ae1ae1d",
+    "titulo": "David Bowie",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1969"
+  },
+  {
+    "id_musicbrainz": "2536a41d-fde9-35d5-a6c6-cd4d94ffd916",
+    "titulo": "The Man Who Sold the World",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1970"
+  },
+  {
+    "id_musicbrainz": "743b0b2e-a23a-3182-950e-232f8cb0dfb7",
+    "titulo": "Hunky Dory",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1971"
+  },
+  {
+    "id_musicbrainz": "6c9ae3dd-32ad-472c-96be-69d0a3536261",
+    "titulo": "The Rise and Fall of Ziggy Stardust and the Spiders From Mars",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1972"
+  },
+  {
+    "id_musicbrainz": "50f8710f-3ae6-319b-85a7-afe783f13449",
+    "titulo": "Aladdin Sane",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1973"
+  },
+  {
+    "id_musicbrainz": "8b7bd1c2-be07-3083-989a-714f219f1ff8",
+    "titulo": "Pin Ups",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1973"
+  },
+  {
+    "id_musicbrainz": "0dc4835d-b21a-3612-bac6-ab1e782a1396",
+    "titulo": "Diamond Dogs",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1974"
+  },
+  {
+    "id_musicbrainz": "8c2a0eae-1359-3577-9127-e3d862acc2a2",
+    "titulo": "Young Americans",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1975"
+  },
+  {
+    "id_musicbrainz": "686cdbd1-b400-32d8-8cb8-9317a2e41a58",
+    "titulo": "Station to Station",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1976"
+  },
+  {
+    "id_musicbrainz": "f6a51281-56c4-3538-b915-65a9d4eb29b5",
+    "titulo": "Low",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1977"
+  },
+  {
+    "id_musicbrainz": "1f5ef8d3-10ca-30eb-b41e-85b16987d412",
+    "titulo": "“Heroes”",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1977"
+  },
+  {
+    "id_musicbrainz": "d6dd84a2-1a62-378c-b6c9-86a8b2211634",
+    "titulo": "Lodger",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1979"
+  },
+  {
+    "id_musicbrainz": "bb13cb45-254c-3a61-89a5-15d22a97e6d6",
+    "titulo": "Scary Monsters… and Super Creeps",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1980"
+  },
+  {
+    "id_musicbrainz": "75c2bddf-1799-3eda-b6b3-a0cf5189d8ed",
+    "titulo": "Let’s Dance",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1983"
+  },
+  {
+    "id_musicbrainz": "2d0af79a-cb12-32e3-9cae-21696b910d53",
+    "titulo": "Tonight",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1984"
+  },
+  {
+    "id_musicbrainz": "28f8a0f8-0eb9-35a2-b6cd-d5be21e4428c",
+    "titulo": "Never Let Me Down",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1987"
+  },
+  {
+    "id_musicbrainz": "f5cc15ea-67a8-3c6b-9887-d45ae13a3156",
+    "titulo": "Black Tie White Noise",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1993"
+  },
+  {
+    "id_musicbrainz": "f05647bf-86a7-3e6e-872a-20eb465be0a5",
+    "titulo": "1.Outside: The Nathan Adler Diaries: A Hyper Cycle",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1995"
+  },
+  {
+    "id_musicbrainz": "9a723e6e-2ede-371b-88bf-396cc362d77b",
+    "titulo": "Earthling",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1997"
+  },
+  {
+    "id_musicbrainz": "e8a94ea7-8466-389e-830a-d356801ca68c",
+    "titulo": "‘hours…’",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "1999"
+  },
+  {
+    "id_musicbrainz": "fed49206-4869-307d-9bfa-08109424cb73",
+    "titulo": "Heathen",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "2002"
+  },
+  {
+    "id_musicbrainz": "0f9d1be4-e975-39e9-a5ee-867c87824f42",
+    "titulo": "Reality",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "2003"
+  },
+  {
+    "id_musicbrainz": "c20be759-d767-4a7c-96c5-7a870ebc3a30",
+    "titulo": "The Next Day",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "2013"
+  },
+  {
+    "id_musicbrainz": "1fd18f5b-9a92-41fd-a590-da6b5cc60d85",
+    "titulo": "★",
+    "artista": "David Bowie",
+    "tipo": "Album",
+    "data": "2016"
+  }
+]

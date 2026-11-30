@@ -87,8 +87,14 @@ Não utilize credenciais ou dados reais de desenvolvimento no ambiente público.
 
 ## Homologação de volume local
 
-O comando abaixo gera um catálogo real consultado no MusicBrainz e
-interações fictícias, em banco PostgreSQL local separado. Pare o
+O comando abaixo usa uma amostra fixa de 55 release-groups reais do
+MusicBrainz e gera interações fictícias em banco PostgreSQL local separado.
+A geração não depende da rede. Os identificadores foram coletados nas
+[discografias de Radiohead](https://musicbrainz.org/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711),
+[The Beatles](https://musicbrainz.org/artist/b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d),
+[David Bowie](https://musicbrainz.org/artist/5441c29d-3602-4898-b1a1-b77fa23b8e50)
+e [Interpol](https://musicbrainz.org/artist/b23e8a63-8f47-4882-b55b-df2c92ef400e).
+Capas e detalhes consultados no site continuam dependentes dos provedores externos. Pare o
 backend antes de trocar o banco; o frontend pode continuar aberto.
 
 ```powershell

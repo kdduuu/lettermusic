@@ -1,5 +1,6 @@
 """Cria dados ficticios em um banco PostgreSQL local exclusivo de homologacao."""
 import argparse
+import json
 import os
 import random
 import secrets
@@ -12,8 +13,7 @@ from sqlalchemy import create_engine, inspect, select, func, text
 from sqlalchemy.orm import Session
 
 from backend.app.database import RAIZ_PROJETO, criar_motor
-from backend.app import musicbrainz as mb
-from backend.app.exploracao import BASE, converter_album
+from backend.app.exploracao import ItemExploracao
 from backend.app.models import (
     Base, Usuario, Obra, ObraOuvida, Escuta, Avaliacao, Review,
     Favorito, QueroOuvir, FavoritoPerfil, ListaMusical, ItemLista,
@@ -23,7 +23,7 @@ from backend.app.usuarios import protetor_senhas
 
 BANCO = "lettermusic_homologacao"
 TOTAL_ALBUNS = 55
-ARTISTAS = ("Radiohead", "Interpol", "The Beatles", "David Bowie", "Bob Dylan", "Prince", "The Cure")
+
 REVIEW = (
     "The arrangement rewards a careful listen, with subtle changes in texture "
     "and atmosphere. This is a fictional review written for local layout testing. "
@@ -39,28 +39,14 @@ def validar_destino(motor):
 
 
 def catalogo():
-    obras = {}
-    for artista in ARTISTAS:
-        print(f"Consultando MusicBrainz: {artista}", flush=True)
-        query = f'artist:"{mb.escapar_consulta(artista)}" AND primarytype:album AND status:official'
-        linhas = mb._consultar(
-            BASE + "release-group/",
-            {"query": query, "fmt": "json", "limit": 25},
-            "busca", mb.TTL_BUSCA, lambda dados: dados["release-groups"],
-        )
-        for linha in linhas:
-            try:
-                item = converter_album(linha)
-            except (ValueError, TypeError, KeyError, AttributeError):
-                continue
-            if (item.tipo != "Album" or not item.artista or not item.titulo.strip()
-                    or len(item.titulo) > 255 or len(item.artista) > 255
-                    or (item.data and len(item.data) > 10)):
-                continue
-            obras[item.id_musicbrainz] = item
-            if len(obras) == TOTAL_ALBUNS:
-                return list(obras.values())
-    raise RuntimeError("Catalogo insuficiente. Nenhum dado foi inserido.")
+    # Snapshot de release-groups oficiais do MusicBrainz. Sem chamadas de rede.
+    caminho = RAIZ_PROJETO / "backend" / "scripts" / "catalogo_homologacao.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    obras = [ItemExploracao.model_validate(item) for item in dados]
+    if len(obras) != TOTAL_ALBUNS or len({a.id_musicbrainz for a in obras}) != TOTAL_ALBUNS:
+        raise RuntimeError("Amostra de homologacao invalida.")
+    print(f"Catalogo local: {len(obras)} albuns reais.", flush=True)
+    return obras
 
 
 def garantir_vazio(motor):
