@@ -309,3 +309,19 @@
 
 .reviews,.reviewsPagina { column-gap:32px; }
 .reviewsHome { gap:6px; }
+
+/* Reviews editoriais: colunas independentes, sem alturas compartilhadas. */
+.reviewsPagina {
+  display: block;
+  column-count: 2;
+  column-gap: 32px;
+  column-fill: balance;
+}
+.reviewsPagina > .review {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}
+@media (max-width: 900px) {
+  .reviewsPagina { column-count: 1; }
+}
