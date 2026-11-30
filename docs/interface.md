@@ -21,6 +21,8 @@ experiência de descoberta e registro, não reprodução.
 - Discover organiza destaque, álbuns ouvidos, reviews e listas,
   com dados reais. Library organiza categorias e paginação;
   History funciona como diário por data e escuta.
+- Faixas numeradas sequencialmente na interface, inclusive entre discos,
+  preservando a ordem e os identificadores originais retornados pela API.
 - Distinção visual entre estado vazio, erro e carregamento.
   Ações de conta e permissões não devem ser ambíguas.
 - Navegação por teclado, foco visível, nomes acessíveis e

@@ -26,10 +26,10 @@ export function FaixasInterativas({
   album: string;
 }) {
   const dialogo = useRef<HTMLDialogElement>(null);
-  const [selecionada, setSelecionada] = useState<FaixaAlbum | null>(null);
+  const [selecionada, setSelecionada] = useState<(FaixaAlbum & { numeroVisual: number }) | null>(null);
 
-  function abrir(faixa: FaixaAlbum) {
-    setSelecionada(faixa);
+  function abrir(faixa: FaixaAlbum, numeroVisual: number) {
+    setSelecionada({ ...faixa, numeroVisual });
     if (dialogo.current && !dialogo.current.open) dialogo.current.showModal();
   }
   function fechar() {
@@ -43,11 +43,11 @@ export function FaixasInterativas({
           <li key={faixa.disco + "-" + faixa.numero + "-" + indice}>
             <button
               type="button"
-              onClick={() => abrir(faixa)}
+              onClick={() => abrir(faixa, indice + 1)}
               aria-label={"Open track " + faixa.titulo}
               className={styles.linha}
             >
-              <span className={styles.numero}>{faixa.disco > 1 ? faixa.disco + "." : ""}{faixa.numero}</span>
+              <span className={styles.numero}>{indice + 1}</span>
               <span className={styles.titulo}>{faixa.titulo}</span>
               <span className={styles.duracao}>{duracao(faixa.duracao_ms) ?? "—"}</span>
               <span className={styles.seta} aria-hidden="true">↗</span>
@@ -70,7 +70,7 @@ export function FaixasInterativas({
             <>
               <CapaAlbum url={capa} titulo={album} className={styles.capa} />
               <div className={styles.info}>
-                <span className={styles.numeroModal}>{selecionada.disco > 1 ? `${selecionada.disco}.` : ""}{String(selecionada.numero).padStart(2, "0")}</span>
+                <span className={styles.numeroModal}>{String(selecionada.numeroVisual).padStart(2, "0")}</span>
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>
                 <p className={styles.tempo}>{album}{duracao(selecionada.duracao_ms) ? ` · ${duracao(selecionada.duracao_ms)}` : ""}</p>
