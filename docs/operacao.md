@@ -83,3 +83,29 @@ Nenhum provedor de hospedagem está definido.
 - [ ] Validar responsividade, teclado e estados de falha no navegador.
 
 Não utilize credenciais ou dados reais de desenvolvimento no ambiente público.
+
+
+## Homologação de volume local
+
+O comando abaixo gera um catálogo real consultado no MusicBrainz e
+interações fictícias, em banco PostgreSQL local separado. Pare o
+backend antes de trocar o banco; o frontend pode continuar aberto.
+
+```powershell
+$env:DB_NAME = "lettermusic_homologacao"
+python -m backend.scripts.gerar_homologacao
+$env:JWT_SECRET = (python -c "import secrets; print(secrets.token_hex(32))")
+python -m uvicorn backend.app.main:app --reload
+```
+
+A conta demo01 e a senha temporária são impressas pelo gerador.
+Use uma janela privada do navegador. O gerador exige nome reservado,
+host local e banco original diferente no .env; não remove registros.
+Se a conta PostgreSQL não tiver CREATEDB, crie o banco reservado
+vazio com o proprietário da aplicação e execute com --usar-vazio.
+Essa opção recusa tabelas desconhecidas e registros existentes.
+
+Após a homologação, pare o backend, remova as variáveis temporárias
+DB_NAME e JWT_SECRET do terminal e volte ao banco original. O banco
+de homologação pode ser descartado separadamente após conferência
+do nome; nunca use seus dados em produção.
