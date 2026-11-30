@@ -14,7 +14,7 @@
   white-space: normal; overflow-wrap: break-word; word-break: normal;
 }
 .duracao { justify-self: end; color: #aea5ad; font-size: 12px; font-variant-numeric: tabular-nums; }
-.seta { color: #cb9aa3; font-size: 14px; opacity: 0; transition: opacity .16s ease; }
+.seta { color: var(--lm-accent-text); font-size: 14px; opacity: 0; transition: opacity .16s ease; }
 .linha:hover .seta, .linha:focus-visible .seta { opacity: 1; }
 .dialogo {
   width: min(625px, calc(100% - 32px)); max-width: 625px; max-height: calc(100dvh - 36px);
@@ -28,7 +28,7 @@
 }
 .card::before {
   content: ""; position: absolute; height: 3px; width: 55px;
-  top: 0; left: 42px; background: #d68d9c;
+  top: 0; left: 42px; background: var(--lm-accent);
 }
 .capa {
   position: relative; display: grid; place-items: center; overflow: hidden; width: 100%;
@@ -37,14 +37,14 @@
 }
 .capa img { object-fit: cover; }
 .info { min-width: 0; }
-.numeroModal { display: inline-block; color: #d797a4; font: 600 12px Arial,sans-serif; letter-spacing: .16em; margin: 0 0 18px; }
+.numeroModal { display: inline-block; color: var(--lm-accent-text); font: 600 12px Arial,sans-serif; letter-spacing: .16em; margin: 0 0 18px; }
 .info h3 {
   margin: 0 0 13px; font: 700 clamp(29px,3.5vw,44px)/1.06 Georgia,serif;
   letter-spacing: -.04em; overflow-wrap: anywhere;
 }
 .artista { color: #cfc4ca; font-size: 15px; margin: 0; overflow-wrap: anywhere; }
 .tempo { color: #b5abb3; font-size: 13px; font-variant-numeric: tabular-nums; margin: 20px 0 0; }
-.filete { display: block; width: 48px; height: 1px; background: #b07c88; margin-top: 24px; }
+.filete { display: block; width: 48px; height: 1px; background: var(--lm-accent); margin-top: 24px; }
 .fechar {
   position: absolute; top: 10px; right: 12px; border: 0; background: transparent;
   padding: 8px 12px; font-size: 26px; line-height: 1; color: #bfb2ba;

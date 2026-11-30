@@ -10,7 +10,9 @@ experiência de descoberta e registro, não reprodução.
 ## Diretrizes
 
 - Fundo grafite, hierarquia editorial com títulos serifados,
-  acento discreto e escala de desktop legível em zoom de 100%.
+  acento terracota (`#C97D68`) e escala de desktop legível em zoom de 100%.
+  Tons auxiliares de destaque preservam a legibilidade; o vermelho
+  sinaliza erros e ações destrutivas.
 - Capas reais em grades sem molduras decorativas; até cinco
   colunas no catálogo desktop, adaptadas à largura disponível.
 - Reviews e atividade como conteúdo de leitura, com alinhamento
@@ -21,6 +23,8 @@ experiência de descoberta e registro, não reprodução.
 - Discover organiza destaque, álbuns ouvidos, reviews e listas,
   com dados reais. Library organiza categorias e paginação;
   History funciona como diário por data e escuta.
+- Faixas numeradas sequencialmente na interface, inclusive entre discos,
+  preservando a ordem e os identificadores originais retornados pela API.
 - Distinção visual entre estado vazio, erro e carregamento.
   Ações de conta e permissões não devem ser ambíguas.
 - Navegação por teclado, foco visível, nomes acessíveis e

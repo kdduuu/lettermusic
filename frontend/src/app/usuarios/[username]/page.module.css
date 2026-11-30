@@ -24,7 +24,7 @@
 }
 .informacoes { min-width: 0; flex: 1; }
 .sobretitulo {
-  margin: 0 0 16px; color: #e7808c; text-transform: uppercase;
+  margin: 0 0 16px; color: var(--lm-accent); text-transform: uppercase;
   letter-spacing: .15em; font-size: 11px; font-weight: 700;
 }
 .informacoes h1 {
@@ -86,7 +86,7 @@
   white-space: pre-wrap; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
 }
-.reviewLink { color: #ef8895; font-size: 12px; font-weight: 700; text-decoration: none; }
+.reviewLink { color: var(--lm-accent-text); font-size: 12px; font-weight: 700; text-decoration: none; }
 .reviewLink:hover { text-decoration: underline; }
 .listaColecoes li { display: flex; gap: 15px; padding: 22px 0; border-top: 1px solid #3b3940; }
 .listaColecoes li:last-child { border-bottom: 1px solid #3b3940; }
@@ -152,7 +152,7 @@
 .reviewAlbum:focus-visible,
 .listaTexto a:focus-visible,
 .seta:focus-visible {
-  outline: 2px solid #e7808c;
+  outline: 2px solid var(--lm-accent);
   outline-offset: 4px;
 }
 @media (max-width: 600px) {

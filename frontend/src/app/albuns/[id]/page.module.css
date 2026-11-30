@@ -11,7 +11,7 @@
   display: grid; place-items: center; font-size: 56px;
 }
 .cover img { object-fit: cover; }
-.accent { display: block; width: 44px; height: 3px; background: #ed5268; margin-bottom: 20px; }
+.accent { display: block; width: 44px; height: 3px; background: var(--lm-accent); margin-bottom: 20px; }
 .info h1 {
   font: bold clamp(40px, 6vw, 68px)/1.08 Georgia, "Times New Roman", serif;
   letter-spacing: -1.5px; margin: 0 0 14px;
@@ -55,7 +55,7 @@
 .info h1 { font-size: clamp(56px,6vw,88px); line-height: 1; letter-spacing: -.05em; overflow-wrap: anywhere; }
 .artist { color: #e6dde1; font-size: clamp(20px,2vw,28px); }
 .meta { color: #aaa0a8; font-size: 14px; }
-.accent { background: #ef8996; }
+.accent { background: var(--lm-accent); }
 .corpoAlbum { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(330px,.88fr); gap: clamp(36px,5vw,78px); align-items: start; margin-top: 60px; }
 .colunaFaixas, .colunaSocial { min-width: 0; }
 .colunaSocial { padding: 28px; border: 1px solid #3d3a41; border-radius: 13px; background: #252429; }

@@ -28,7 +28,7 @@
 }
 .cabecalhoEditorial h1 { font-size: clamp(58px, 7vw, 80px); margin: 0; }
 .cabecalhoEditorial .etiqueta {
-  margin: 0 0 16px; color: #e994a2; font-weight: 700;
+  margin: 0 0 16px; color: var(--lm-accent); font-weight: 700;
   text-transform: uppercase; letter-spacing: .15em; font-size: 11px;
 }
 .cabecalhoEditorial > p { max-width: 335px; color: #bbb0b8; font-size: 15px; line-height: 1.6; margin: 0 0 5px; }

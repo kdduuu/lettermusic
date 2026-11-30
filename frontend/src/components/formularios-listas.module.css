@@ -6,7 +6,7 @@
 }
 .form textarea { resize: vertical; }
 .checkbox { display: flex; gap: 9px; align-items: center; margin-top: 6px; }
-.checkbox input { accent-color: #d84e61; width: 16px; height: 16px; }
+.checkbox input { accent-color: var(--lm-accent); width: 16px; height: 16px; }
 .ajuda { color: #b3b3b3; font-size: 12px; margin: 0; }
 .form button, .adicionar button, .botaoBusca button, .controles button, .excluir button {
   font: inherit; font-size: 13px; cursor: pointer; color: #f5f5f5;
@@ -32,7 +32,7 @@
 .controles .sucesso, .controles .erro { flex-basis: 100%; }
 .form input:focus-visible, .form textarea:focus-visible, .form button:focus-visible,
 .adicionar select:focus-visible, .adicionar button:focus-visible, .controles button:focus-visible,
-.botaoBusca button:focus-visible { outline: 2px solid #e05b70; outline-offset: 2px; }
+.botaoBusca button:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 2px; }
 
 /* F09 - inputs e ações sempre dentro da paleta neutra. */
 .form input:not([type="checkbox"]), .form textarea, .adicionar select { background: #302d34; color: #f1edef; border-color: #625962; border-radius: 7px; }

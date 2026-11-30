@@ -1,6 +1,6 @@
 .container { max-width: 1120px; margin: 0 auto; padding: 52px 28px 110px; }
 .cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-.etiqueta { color: #e68b9a; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
+.etiqueta { color: var(--lm-accent); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
 .cabecalho h1 { font: 700 clamp(40px, 5vw, 60px)/1.05 Georgia, serif; letter-spacing: -.04em; margin: 13px 0 14px; }
 .cabecalho p { color: #bbb; margin: 0; line-height: 1.5; }
 .linkPerfil { color: #dedede; white-space: nowrap; font-size: 13px; }
@@ -11,8 +11,8 @@
 .listagem h2 { font: 700 27px/1.2 Georgia, serif; margin: 0 0 20px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 17px; padding: 0; margin: 0; list-style: none; }
 .cartao { display: block; min-height: 230px; padding: 22px; background: #262626; color: #eee; border: 1px solid #474747; text-decoration: none; border-radius: 10px; }
-.cartao:hover, .cartao:focus-visible { border-color: #aa7880; }
-.icone { display: grid; place-items: center; height: 60px; width: 60px; border: 1px solid #555; border-radius: 9px; color: #c1a0a5; font-size: 30px; margin-bottom: 21px; }
+.cartao:hover, .cartao:focus-visible { border-color: var(--lm-accent); }
+.icone { display: grid; place-items: center; height: 60px; width: 60px; border: 1px solid #555; border-radius: 9px; color: var(--lm-accent-text); font-size: 30px; margin-bottom: 21px; }
 .visibilidade { color: #aaa; font-size: 12px; }
 .cartao h3 { margin: 9px 0 10px; font: 700 24px/1.2 Georgia, serif; }
 .cartao p { font-size: 13px; color: #bbb; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
@@ -31,9 +31,9 @@
 .cabecalho { padding: 44px clamp(26px,4vw,50px); border: 1px solid #3d3a41; border-radius: 15px; background: #26252a; align-items: center; }
 .cabecalho h1 { font-size: clamp(56px,6vw,84px); line-height: 1; }
 .cabecalho p { max-width: 520px; color: #bcb2b9; font-size: 16px; line-height: 1.6; }
-.etiqueta { color: #ef8996; }
+.etiqueta { color: var(--lm-accent); }
 .linkPerfil { color: #f2ecec; border-bottom: 1px solid #8a818a; padding-bottom: 7px; text-decoration: none; font-size: 13px; }
-.linkPerfil:hover { color: #ef8996; }
+.linkPerfil:hover { color: var(--lm-accent); }
 .nova { margin-top: 28px; border-color: #3e3a42; padding: 24px 0; }
 .listagem { margin-top: 55px; }
 .listagem h2 { font-size: 36px; margin-bottom: 25px; }
@@ -42,7 +42,7 @@
 .cartao:hover, .cartao:focus-visible { transform: translateY(-3px); border-color: #a58d98; }
 .icone { width: 100%; height: 137px; margin-bottom: 22px; border: 0; border-radius: 8px; display: grid; place-items: center; font: 64px var(--lm-serif); color: #aca2aa; background: #37343b; }
 .cartao h3 { font-size: 29px; letter-spacing: -.035em; overflow-wrap: anywhere; }
-.visibilidade { color: #e7a1ab; text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.visibilidade { color: var(--lm-accent-text); text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
 .cartao p { color: #bdb3ba; font-size: 14px; line-height: 1.6; }
 .autorPublico { padding: 12px 4px; }
 @media (max-width: 920px) { .grade { grid-template-columns: repeat(2,minmax(0,1fr)); } }
@@ -56,7 +56,7 @@
   display: flex; flex-direction: column; justify-content: center; gap: 12px;
   overflow: hidden;
 }
-.previaTipografica span { color: #e5a0ad; letter-spacing: .13em; font-size: 9px; font-weight: 700; }
+.previaTipografica span { color: var(--lm-accent-text); letter-spacing: .13em; font-size: 9px; font-weight: 700; }
 .previaTipografica strong { font: 700 24px/1.1 Georgia,serif; color: #f3eaed; overflow-wrap: anywhere; }
 
 /* F09.4 - coleções limpas, sem caixa de título duplicada. */

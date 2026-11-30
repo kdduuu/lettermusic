@@ -60,7 +60,7 @@
 .introducao { color: #bcb2b9; line-height: 1.7; }
 .form { gap: 13px; }
 .form input { background: #2e2b32; color: #f4edef; border-color: #57515b; }
-.form input:focus-visible { border-color: #eb8a97; }
+.form input:focus-visible { border-color: var(--lm-accent); }
 .form button { background: #eae3e6; color: #1b191c; }
 .form button:hover { background: #fff; }
 .alternativa a { color: #f4edf0; }

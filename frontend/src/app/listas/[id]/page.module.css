@@ -25,8 +25,8 @@
 .capaColagem img { object-fit: cover; }
 .espera { min-height: 320px; display: grid; place-items: center; color: #b1a9af; }
 .info { min-width: 0; padding: 10px 0; }
-.traco { display: block; width: 48px; height: 3px; background: #e96b7e; margin-bottom: 24px; }
-.etiqueta { margin: 0 0 12px; color: #ef8591; text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.traco { display: block; width: 48px; height: 3px; background: var(--lm-accent); margin-bottom: 24px; }
+.etiqueta { margin: 0 0 12px; color: var(--lm-accent-text); text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
 .info h1 {
   margin: 0; font: 700 clamp(55px, 6.7vw, 100px)/.98 Georgia, "Times New Roman", serif;
   letter-spacing: -.055em; overflow-wrap: anywhere;
@@ -38,10 +38,10 @@
 .descricaoAlternativa { font-style: italic; color: #aaa3a9; }
 .meta { margin: 25px 0 0; color: #aaa0a8; font-size: 13px; }
 .ancoraAlbuns { display: inline-flex; align-items: center; gap: 12px; color: #f4efec; text-decoration: none; font-weight: 700; font-size: 13px; margin-top: 31px; border-bottom: 1px solid #c7bcc3; padding-bottom: 7px; }
-.ancoraAlbuns:hover { color: #ef8591; border-color: #ef8591; }
+.ancoraAlbuns:hover { color: var(--lm-accent-text); border-color: var(--lm-accent-text); }
 .edicao { display: grid; gap: 22px; margin: 0; padding: 26px 0; border-bottom: 1px solid #3c3940; }
 .edicao summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #e9dfe3; }
-.edicao summary:hover { color: #ef8591; }
+.edicao summary:hover { color: var(--lm-accent-text); }
 .editar { max-width: 640px; margin: 22px 0; }
 .buscar { display: grid; gap: 11px; max-width: 630px; }
 .buscar label { font-size: 14px; font-weight: 700; }
@@ -164,7 +164,7 @@
 .detalheAlbum a:focus-visible,
 .ancoraAlbuns:focus-visible,
 .breadcrumb a:focus-visible {
-  outline: 2px solid #e7808c;
+  outline: 2px solid var(--lm-accent);
   outline-offset: 4px;
 }
 @media (max-width: 600px) {
