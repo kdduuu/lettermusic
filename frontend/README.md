@@ -1,46 +1,42 @@
 # Lettermusic — Frontend
 
-Interface da plataforma social de música.
+Interface da plataforma social de música, construída com Next.js,
+React, TypeScript e CSS Modules.
 
-Stack: Next.js 16, React, TypeScript e CSS Modules.
+## Desenvolvimento
 
-## Desenvolvimento local
-
-A partir da pasta `frontend`:
+Na pasta `frontend`:
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Acesse http://localhost:3000
+Interface: http://localhost:3000
 
-O backend FastAPI precisa estar disponível no endereço
-definido por `BACKEND_URL`, cujo padrão de desenvolvimento
-é `http://127.0.0.1:8000`.
-
-`BACKEND_URL` é utilizada pelo servidor Next.js.
-Não coloque senhas ou JWT secrets em `NEXT_PUBLIC_*`.
+O FastAPI deve estar acessível pelo endereço definido em
+`BACKEND_URL`, cujo padrão local é `http://127.0.0.1:8000`.
+A variável é usada no servidor Next.js. Não exponha credenciais
+ou segredos em NEXT_PUBLIC_*.
 
 ## Verificações
 
 ```powershell
 npm run lint
-npm run build
+npx next typegen
 npx tsc --noEmit
+npm run build
 ```
 
 ## Organização
 
-- `src/app`: páginas, estilos e ações.
+- `src/app`: páginas, estilos e ações de servidor.
 - `src/components`: componentes reutilizáveis.
 - `src/lib`: consultas, contratos e sessão.
 - `public`: recursos estáticos.
 
 O FastAPI mantém a autoridade sobre regras de negócio,
-autorização e persistência.
-
-## Status
-
-Funcionalmente implementado, aguardando refinamento
-visual da F09 e validação pública da F10.
+autorização e persistência. Consulte a documentação de
+[arquitetura](../docs/arquitetura.md),
+[API](../docs/api.md), [interface](../docs/interface.md) e
+[segurança](../docs/seguranca.md).
