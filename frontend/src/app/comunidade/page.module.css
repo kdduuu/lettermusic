@@ -5,7 +5,7 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 48px; }
 .layout h2 { font: 600 24px Georgia, serif; margin: 0 0 12px; }
 .layout a { color: #f5f5f5; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-.layout a:hover, .layout a:focus-visible { color: #ef929f; }
+.layout a:hover, .layout a:focus-visible { color: var(--lm-accent-text); }
 .atividades, .membros, .obras { list-style: none; padding: 0; margin: 0 0 20px; }
 .atividade { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 14px; padding: 18px 0; border-bottom: 1px solid #484848; }
 .avatar { width: 40px; aspect-ratio: 1; border: 1px solid #636363; border-radius: 50%; display: grid; place-items: center; font: 600 20px Georgia, serif; color: #f5f5f5; background: #303030; }
@@ -41,7 +41,7 @@
 .capaFeed img { object-fit: cover; }
 .atividadeMusical h3, .listaAtividade h3 { font: 700 24px/1.2 var(--lm-serif); margin: 0 0 7px; overflow-wrap: anywhere; }
 .atividadeMusical h3 a, .listaAtividade h3 a { text-decoration: none; }
-.acaoTexto { color: #e58190; font-size: 12px; font-weight: 700; }
+.acaoTexto { color: var(--lm-accent); font-size: 12px; font-weight: 700; }
 .atividadeMusical .resumo { color: #d8d0d6; line-height: 1.65; margin-top: 12px; }
 .listaAtividade { display: flex; align-items: center; gap: 18px; padding: 14px 0; }
 .listaAtividade > span { width: 70px; height: 70px; flex: 0 0 70px; display: grid; place-items: center; border-radius: 9px; background: #39353d; font: 34px var(--lm-serif); color: #e3d7dc; }
@@ -50,7 +50,7 @@
 .membros li, .obras li { padding: 18px 0; border-color: #3e3b42; }
 .obra { grid-template-columns: 65px minmax(0,1fr); }
 .capa { width: 65px; border-radius: 6px; }
-.linkSecundario { color: #ef8996 !important; }
+.linkSecundario { color: var(--lm-accent) !important; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .lateral { border-left: 0; border-top: 1px solid #3d3942; padding: 30px 0 0; } }
 @media (max-width: 760px) { .container { padding: 25px 17px 70px; } .cabecalho { padding: 30px 24px; margin-bottom: 35px; } .cabecalho h1 { font-size: 56px; } .atividadeMusical { grid-template-columns: 85px minmax(0,1fr); gap: 13px; } .capaFeed { width: 85px; } .atividadeMusical h3 { font-size: 20px; } }
 
@@ -63,7 +63,7 @@
 }
 .cabecalho h1 { font-size: clamp(52px,7vw,76px); }
 .cabecalho > p { margin: 0 0 6px; max-width: 345px; color: #b8adb5; }
-.etiqueta { margin: 0 0 15px; color: #ea909e; font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+.etiqueta { margin: 0 0 15px; color: var(--lm-accent); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
 @media (max-width: 760px) { .cabecalho { flex-direction: column; align-items: start; gap: 12px; padding: 18px 0 30px; margin-bottom: 34px; } .cabecalho h1 { font-size: 51px; } }
 
 /* F09.4: um feed social compacto e legivel. */

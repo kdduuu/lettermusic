@@ -23,7 +23,7 @@
   white-space: nowrap;
 }
 
-.brand span { color: #ed2436; }
+.brand span { color: var(--lm-accent); }
 
 .nav {
   display: flex;
@@ -96,7 +96,7 @@
 .brand:focus-visible,
 .conta a:focus-visible,
 .conta button:focus-visible {
-  outline: 2px solid #e7283b;
+  outline: 2px solid var(--lm-accent);
   outline-offset: 2px;
 }
 
@@ -127,11 +127,11 @@
 .header { background: #171719; border-bottom: 1px solid #302d33; }
 .inner { max-width: 1360px; padding: 18px 28px; gap: clamp(16px, 2vw, 32px); }
 .brand { font-size: 29px; letter-spacing: -.045em; }
-.brand span { color: #ef8996; }
+.brand span { color: var(--lm-accent); }
 .nav { gap: clamp(12px, 1.6vw, 25px); }
 .nav a { position: relative; padding: 7px 0; font-size: 13px; color: #ddd6da; transition: color .2s ease; }
 .nav a:hover, .nav a:focus-visible { color: #fff; }
-.nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: #ef8996; transition: right .2s ease; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: var(--lm-accent); transition: right .2s ease; }
 .nav a:hover::after, .nav a:focus-visible::after { right: 0; }
 .search input { background: #29272e; border-color: #48444c; border-radius: 7px; }
 .search button { background: #302e34; border-color: #4a464f; border-radius: 7px; }

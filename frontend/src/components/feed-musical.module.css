@@ -60,8 +60,8 @@
 .reviewsPagina .review:first-child { grid-template-columns: 205px minmax(0,1fr); padding: 40px 0; }
 .reviewsPagina .review:first-child .capaReview { width: 205px; }
 .reviewsPagina .review:first-child h3 { font-size: clamp(32px, 4vw, 47px); }
-.verAlbum { display: inline-block; font-size: 12px; color: #ef8996 !important; text-decoration: none !important; margin-top: 18px; border-bottom: 1px solid #ac727e; padding-bottom: 6px; }
-.verAlbum:hover { border-bottom-color: #f4bac3; }
+.verAlbum { display: inline-block; font-size: 12px; color: var(--lm-accent-text) !important; text-decoration: none !important; margin-top: 18px; border-bottom: 1px solid var(--lm-accent); padding-bottom: 6px; }
+.verAlbum:hover { border-bottom-color: var(--lm-accent-text); }
 @media (max-width: 720px) {
   .reviewsPagina .review, .reviewsPagina .review:first-child { grid-template-columns: 112px minmax(0,1fr); gap: 18px; padding: 27px 0; }
   .reviewsPagina .capaReview, .reviewsPagina .review:first-child .capaReview { width: 112px; }
