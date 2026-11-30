@@ -70,3 +70,31 @@ Nenhum deploy. Validar migration e CI antes de integrar.
 - Os testes de concorrencia usam schemas descartaveis no PostgreSQL do CI;
   SQLite nao comprova o comportamento de SELECT FOR UPDATE.
 - Nenhuma alteracao visual ou deploy.
+
+
+## F11.5 — Desempenho e banco de dados
+
+### Benchmark de indices
+
+- CI do commit f873d4f, PostgreSQL 17, schema descartavel, 300 usuarios,
+  300 obras, 30 mil avaliacoes, 30 mil reviews e 12 mil listas sinteticas.
+- EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): uma execucao de aquecimento,
+  mediana de cinco medicoes por estrategia, resultados SQL identicos.
+- Comparacao isolada de cada indice candidato, sem forcar o planejador.
+
+| Consulta | Antes (ms) | Depois (ms) | Blocos antes/depois |
+| --- | ---: | ---: | ---: |
+| Media de avaliacoes | 1.286 | 0.058 | 192 / 102 |
+| Reviews do album | 1.409 | 0.018 | 254 / 20 |
+| Feed de reviews | 24.321 | 0.101 | 450 / 130 |
+| Listas do usuario | 0.506 | 0.014 | 89 / 22 |
+
+- Migration f11c3c9e014f adiciona os quatro indices avaliados, sem remover
+  restricoes ou indices anteriores. O benchmark remove esses indices somente
+  dentro do schema descartavel para repetir a comparacao original.
+- Medicoes representam SQL em dados sinteticos e cache aquecido; nao sao
+  latencia HTTP, SLA de producao ou teste de carga. Custo de escrita e
+  armazenamento ainda nao medido. Criacao convencional de indices pode
+  bloquear escritas; avaliar janela de manutencao antes de um deploy real.
+- Feed usa JOIN e enriquecimento de metadados usa IN em lote. Nao houve
+  mudanca de contrato, frontend ou deploy neste incremento.

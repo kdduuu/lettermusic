@@ -100,6 +100,7 @@ class Escuta(Base):
 class Avaliacao(Base):
     __tablename__ = "avaliacoes"
     __table_args__ = (
+        Index("ix_avaliacoes_obra", "obra_id"),
         UniqueConstraint(
             "usuario_id", "obra_id",
             name="uq_avaliacoes_usuario_obra"
@@ -129,6 +130,8 @@ class Avaliacao(Base):
 class Review(Base):
     __tablename__ = "reviews"
     __table_args__ = (
+        Index("ix_reviews_obra_criada_id", "obra_id", "criada_em", "id"),
+        Index("ix_reviews_criada_id", "criada_em", "id"),
         UniqueConstraint(
             "usuario_id", "obra_id",
             name="uq_reviews_usuario_obra"
@@ -215,6 +218,9 @@ class ListaMusical(Base):
     """Lista de albuns criada por um usuario."""
 
     __tablename__ = "listas_musicais"
+    __table_args__ = (
+        Index("ix_listas_usuario_criada_id", "usuario_id", "criada_em", "id"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

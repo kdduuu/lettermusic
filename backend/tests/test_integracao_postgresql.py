@@ -518,6 +518,16 @@ def test_explain_indices_candidatos(banco_postgresql, capsys):
     ))
 
     with motor.begin() as conexao:
+        # O schema descartavel ja nasce com os indices novos. Remove somente
+        # esses quatro indices para reproduzir a linha de base original.
+        for nome_indice in (
+            "ix_avaliacoes_obra",
+            "ix_reviews_obra_criada_id",
+            "ix_reviews_criada_id",
+            "ix_listas_usuario_criada_id",
+        ):
+            conexao.execute(text(f"DROP INDEX {esquema}.{nome_indice}"))
+
         conexao.execute(text(f"""
             INSERT INTO {u} (username, nome_exibicao, email, senha_hash, criado_em)
             SELECT 'u' || n, 'Usuario ' || n, 'u' || n || '@example.com',
