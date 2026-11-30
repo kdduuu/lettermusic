@@ -17,6 +17,9 @@ experiência de descoberta e registro, não reprodução.
   colunas no catálogo desktop, adaptadas à largura disponível.
 - Reviews e atividade como conteúdo de leitura, com alinhamento
   e separadores discretos, sem promoção artificial de autores.
+- A página Reviews usa duas colunas independentes em telas largas e
+  uma em telas estreitas, com textos completos e leitura de cima para
+  baixo em cada coluna. A paginação e a ordem dos registros são preservadas.
 - Listas com identidade editorial própria, usando capas autorais.
 - Perfil com seleção pública de até quatro favoritos; ausência
   de seleção não deve exibir espaços de preenchimento.
