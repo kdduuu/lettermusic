@@ -4,6 +4,7 @@ import { CapaAlbum } from "@/components/capa-album";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { obterCapaAlbum } from "@/lib/catalogo";
 import { consultarComunidade, type Atividade, type ObraEmAlta } from "@/lib/comunidade";
+import { AtividadesResponsivas } from "./atividades-responsivas";
 import styles from "./page.module.css";
 
 function formatarData(data: string) {
@@ -79,9 +80,9 @@ async function ConteudoComunidade() {
     <div className={styles.layout}>
       <section aria-labelledby="atividades">
         <h2 id="atividades">Recent activity</h2>
-        {dados.atividades.length ? <ul className={styles.atividades}>
+        {dados.atividades.length ? <AtividadesResponsivas total={dados.atividades.length}>
           {dados.atividades.map((item) => <ItemAtividade key={`${item.tipo}-${item.id}`} item={item} />)}
-        </ul> : <p className={styles.mensagem}>No public activity yet.</p>}
+        </AtividadesResponsivas> : <p className={styles.mensagem}>No public activity yet.</p>}
         
       </section>
       <aside className={styles.lateral} aria-label="Community highlights">
