@@ -98,3 +98,51 @@ Nenhum deploy. Validar migration e CI antes de integrar.
   bloquear escritas; avaliar janela de manutencao antes de um deploy real.
 - Feed usa JOIN e enriquecimento de metadados usa IN em lote. Nao houve
   mudanca de contrato, frontend ou deploy neste incremento.
+
+## F11.6 — Auditoria final e dependencias (30/11/2026)
+
+- Revisao de codigo: Argon2, JWT HS256 de 30 minutos com versao de sessao,
+  respostas publicas sem email, autorizacao por usuario, cookies HttpOnly,
+  SameSite=Lax e Secure em producao, CORS com origens configuradas,
+  tokens de conta armazenados por hash e consumo atomico. A revisao
+  nao equivale a pentest independente ou homologacao de producao.
+- Backend: pip-audit apontou quatro ocorrencias, tres IDs distintos
+  (PYSEC-2026-4320, CVE-2026-128089, CVE-2026-126360).
+  Commit d9c3c89 atualizou certifi 2026.10.18, dnspython 2.9.2,
+  opentelemetry-api e sdk 1.45.2, semantic-conventions 0.66b2.
+  Resolucao completa simulada antes da instalacao; demais pins preservados.
+- Frontend: GHSA-g3hv-75wg-m249 em minimatch e seis alertas derivados
+  da cadeia de desenvolvimento. Commit 4c05e71 atualizou o lockfile
+  com npm audit fix --package-lock-only --ignore-scripts, sem --force;
+  minimatch aninhado 11.0.9 e typescript-eslint 8.74.0.
+  package.json e dependencias diretas de producao preservados.
+- Validacao local: pip check sem conflitos; pytest 268 aprovados,
+  16 ignorados (PostgreSQL real), um aviso. npm ci, lint e tsc aprovados.
+  pip-audit -r requirements.txt --no-deps --disable-pip, npm audit
+  e npm audit --omit=dev: nenhum alerta conhecido na data da consulta.
+  O CI do commit d9c3c89 passou; o CI do lockfile atualizado deve
+  ser conferido antes do merge do PR #16.
+- Avisos residuais: TestClient/Starlette e ESLint 9 descontinuado;
+  pins Python sem hashes. Tratar em manutencao planejada, sem
+  atualizar major versions apenas para silenciar avisos.
+- Migration final f11c3c9e014f. Sem nova migration, alteracao visual
+  ou deploy na F11.6. Ausencia de alertas conhecidos nao garante
+  ausencia de vulnerabilidades; repetir auditorias antes de publicar.
+
+### Condicoes de publicacao (F12)
+
+- Definir hospedagem e HTTPS, cookies seguros, segredo JWT aleatorio
+  e chave dedicada para rate limiting; proteger credenciais e banco,
+  revisar origens CORS e variaveis do Next. Nunca usar .env local.
+- API protegida de acesso direto indevido; configurar proxies confiaveis
+  e encaminhamento autenticado/confiavel de IP real. Testar spoofing
+  e isolamento entre clientes; nao liberar ingressos irrestritos.
+  Atualmente o limite por origem agrega chamadas do Next.js.
+- Limites de ingresso para busca/catalogo, tamanho de requisicao e
+  abuso de rotas publicas e autenticadas; verificar latencia e carga.
+- SMTP real com TLS, EMAIL_BASE_URL HTTPS e verificacao obrigatoria.
+  Validar entrega e recuperacao ponta a ponta, sem tokens em logs.
+- Agendar limpeza de tokens e contadores expirados; backups com
+  restauracao testada, migracoes revisadas, observabilidade e alertas.
+- Revisar privacidade, moderacao, custos, rollback e testar jornadas
+  reais em navegador, inclusive mobile, antes de liberar acesso publico.

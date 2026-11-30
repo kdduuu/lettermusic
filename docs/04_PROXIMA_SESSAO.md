@@ -1,59 +1,24 @@
 # Lettermusic — Próxima sessão
 
-## Estado do projeto
+## Checkpoint atual (30/11/2026)
 
-F08.6C2 em validação. As principais funcionalidades já
-estão implementadas; não é hora de ampliar o escopo.
+F11: segurança e confiabilidade, em fechamento no PR #16
+(`f11-seguranca` para `main`). F09 visual e F10 funcional já
+consolidadas. A F11 não representa publicação.
 
-A branch local contém alterações da F08.6 ainda não
-publicadas. Não confundir o checkpoint local com o commit
-anterior `b75c487`.
+- Banco de desenvolvimento: migration `f11c3c9e014f`.
+- Dependências corrigidas: commits `d9c3c89` e `4c05e71`.
+- Validação local: 268 testes aprovados, 16 PostgreSQL ignorados,
+  um aviso; lint e TypeScript aprovados.
+- Auditorias Python e npm sem vulnerabilidades conhecidas na consulta.
+- Conferir CI final e diff antes do merge; manter histórico.
 
-## Para encerrar a F08.6
+## Próxima fase — F12
 
-Na raiz:
+Planejar infraestrutura e publicação: escolher hospedagem, revisar
+os requisitos de segurança e operação em [F11](12_F11_SEGURANCA.md),
+testar fluxos ponta a ponta e só então liberar a V1 publicamente.
 
-```powershell
-python -m pytest backend/tests -q
-git diff --check
-git status -sb
-```
-
-No frontend:
-
-```powershell
-npm run lint
-npm run build
-npx tsc --noEmit
-```
-
-Verificar especialmente alterações de documentos e scripts
-temporários. Publicar somente após validação.
-
-## Próxima fase: F09
-
-Revisão visual das telas já implementadas. Priorizar:
-
-1. Descobrir e pesquisa.
-2. Detalhes de álbum.
-3. Perfil público.
-4. Reviews e Comunidade.
-5. Listas e detalhes de lista.
-6. Biblioteca e telas de autenticação.
-7. Responsividade, acessibilidade e pequenos estados.
-
-A F09 não deve virar uma nova fase de desenvolvimento
-de backend.
-
-## Depois: F10
-
-Publicação com hospedagem HTTPS, PostgreSQL seguro,
-envio de e-mails confiável, proteção contra abuso, backup,
-monitoramento e testes ponta a ponta em ambiente público.
-
-## Lembretes
-
-- Não usar `.env` real em ZIP ou commit.
-- Não excluir a conta principal para testar o formulário.
-- MusicBrainz permanece a fonte única de catálogo na V1.
-- As telas aprovadas continuam sendo a referência visual.
+Não há deploy nem hospedagem definidos neste checkpoint. Não usar
+credenciais ou dados reais de desenvolvimento em ambiente público.
+Não ampliar escopo funcional ou reformular o frontend sem necessidade.

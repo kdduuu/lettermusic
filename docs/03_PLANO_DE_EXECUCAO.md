@@ -19,7 +19,10 @@ antes de publicar. Evitar reformulações desnecessárias.
 - F08.6A: listas públicas e revogação de links.
 - F08.6B: exploração, exclusão de reviews e paginação.
 - F08.6C1: cadastro, login, tokens e exclusão de conta.
-- F08.6C2: documentação e revisão final em validação.
+- F08.6C2: documentação e revisão final.
+- F09: refinamento visual consolidado.
+- F10: conclusão funcional (PR #15).
+- F11: segurança e confiabilidade, fechamento no PR #16.
 
 ## F09 — Refinamento visual
 
@@ -30,7 +33,13 @@ antes de publicar. Evitar reformulações desnecessárias.
 - Preservar a música como protagonista.
 - Não refazer a arquitetura nem criar funcionalidades sociais.
 
-## F10 — Publicação
+## F10 e F11 — Conclusão funcional e segurança
+
+Quatro favoritos no perfil, discografia, recuperação de conta,
+rate limiting persistente, concorrência, índices e auditoria de dependências.
+Detalhes em [F10](11_F10_CONCLUSAO_FUNCIONAL.md) e [F11](12_F11_SEGURANCA.md).
+
+## F12 — Publicação
 
 - Selecionar hospedagem compatível com FastAPI e Next.js.
 - Configurar PostgreSQL de produção e migrações.

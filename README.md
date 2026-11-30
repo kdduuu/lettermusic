@@ -7,7 +7,7 @@ avaliar, escrever reviews e compartilhar listas. Inspirada em
 diários culturais como o Letterboxd. **Não é streaming.**
 
 **Status:** aplicação funcional em desenvolvimento local.
-F09 em consolidação editorial; validação funcional e publicação ainda pendentes. Não considerada pronta para produção. A interface V1 adota inglês; os contratos da API e a documentação técnica permanecem em português.
+Interface e funcionalidades centrais consolidadas; F11 em fechamento de segurança e confiabilidade. Publicação ainda pendente (F12). Não considerada pronta para produção. A interface V1 adota inglês; os contratos da API e a documentação técnica permanecem em português.
 
 ## Tecnologias
 
@@ -117,7 +117,7 @@ npx tsc --noEmit
 ```
 
 Testes rápidos usam SQLite isolado e MusicBrainz simulado.
-Quatro testes PostgreSQL locais são ignorados quando
+Os testes de integração PostgreSQL são ignorados localmente quando
 `LETTERMUSIC_TEST_DATABASE_URL` não está configurada.
 
 Os workflows GitHub Actions executam testes e verificações
@@ -140,11 +140,15 @@ python -m backend.scripts.limpar_tokens_conta --executar
 
 O agendamento dessa rotina pertence à configuração de produção.
 
-## Preparação para publicação
+## Segurança e preparação para publicação
 
-Ainda necessários: hospedagem HTTPS, segredos seguros, proteção
-compartilhada contra abuso, e-mail confiável, backups, logs,
-monitoramento, revisão de privacidade e testes ponta a ponta.
+Rate limiting persistente, validação JWT, revogação de sessões,
+restrições de integridade e testes reais de concorrência PostgreSQL.
+A [F11](docs/12_F11_SEGURANCA.md) documenta auditorias e medições.
+
+Ainda necessários: hospedagem HTTPS, segredos seguros, proxies
+confiáveis e IP real, limites de ingresso, e-mail confiável, backups,
+logs, monitoramento, limpeza agendada, privacidade e testes ponta a ponta.
 
 **Não publicar com o `.env` de desenvolvimento.**
 

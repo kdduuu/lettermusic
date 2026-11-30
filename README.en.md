@@ -4,7 +4,7 @@
 
 A social music journal for discovering albums, logging listening activity, rating releases, writing reviews and sharing lists. Inspired by Album of the Year and Letterboxd, with an editorial interface. **Not a streaming service.**
 
-**Status:** under development. The V1 editorial interface uses English. Functional validation and deployment are still pending.
+**Status:** under development. The V1 editorial interface uses English. Core features and editorial UI are consolidated; F11 security and reliability review is in final validation. Deployment (F12) is still pending. Not production-ready.
 
 ## Stack
 
@@ -68,8 +68,10 @@ npx tsc --noEmit
 npm run build
 ```
 
-See the [Portuguese README](README.md) for email, token cleanup and deployment configuration. Four PostgreSQL integration tests require `LETTERMUSIC_TEST_DATABASE_URL`.
+See the [Portuguese README](README.md) for email, token cleanup and deployment configuration. PostgreSQL integration tests require `LETTERMUSIC_TEST_DATABASE_URL`.
 
 ## Before production
 
-Configure HTTPS, secrets, email verification, shared rate limits, backups, logs, monitoring and privacy review. Run end-to-end tests. Do not deploy the development environment file.
+Persistent rate limiting, JWT validation, session revocation and PostgreSQL concurrency tests are implemented. See [F11](docs/12_F11_SEGURANCA.md) for audit results and limitations.
+
+Configure HTTPS, secrets, trusted proxies and client IP handling, ingress limits, email verification, scheduled cleanup, backups, logs, monitoring and privacy review. Run end-to-end tests. Do not deploy the development environment file.

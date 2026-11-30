@@ -1,6 +1,6 @@
 # Lettermusic — Estado atual da V1
 
-**Checkpoint:** F08.6C2, em validação.
+**Checkpoint:** F11, validação final e PR #16 (antes da publicação).
 **Fonte da verdade:** código, testes e GitHub.
 
 ## O que estamos construindo
@@ -31,7 +31,8 @@ consistente e visualmente agradável, sem complexidade excessiva.
 - Listas públicas e privadas, com autorização por proprietário.
 - Telas de Perfil e Detalhes de Lista como referências visuais.
 - F09 reservada ao refinamento visual.
-- F10 reservada à infraestrutura e publicação.
+- F10: conclusão funcional; F11: segurança e confiabilidade.
+- F12: infraestrutura e publicação, ainda pendentes.
 
 ## Fases
 
@@ -41,9 +42,9 @@ consistente e visualmente agradável, sem complexidade excessiva.
 - F08.6C1: proteções de conta e limpeza de tokens.
 - F08.6C2: documentação, teste de paginação e auditoria final.
 - F09: acabamento visual.
-- F10: implantação, validação e publicação.
-
-A F08.6 só estará encerrada após testes e commit aprovado.
+- F10: conclusão funcional antes da publicação.
+- F11: rate limiting, autenticação, concorrência, índices e auditoria de dependências.
+- F12: infraestrutura, homologação e publicação.
 
 ## Diretrizes visuais
 
@@ -53,5 +54,5 @@ social evidente. Preservar as referências aprovadas.
 
 ## Próximo passo
 
-Validar a F08.6C2, revisar `git diff`, publicar o checkpoint e
-iniciar o planejamento visual da F09.
+Conferir o CI e consolidar o PR #16. Depois, planejar a F12
+sem publicar antes de validar os requisitos em [F11](12_F11_SEGURANCA.md).
