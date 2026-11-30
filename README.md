@@ -3,54 +3,50 @@
 [English README](README.en.md)
 
 Rede social de música para descobrir álbuns, registrar escutas,
-avaliar, escrever reviews e compartilhar listas. Inspirada em
-diários culturais como o Letterboxd. **Não é streaming.**
+avaliar obras, escrever reviews e compartilhar listas. Inspirada
+no Album of the Year e no Letterboxd. **Não é streaming.**
 
-**Status:** aplicação funcional em desenvolvimento local.
-Interface e funcionalidades centrais consolidadas; F11 em fechamento de segurança e confiabilidade. Publicação ainda pendente (F12). Não considerada pronta para produção. A interface V1 adota inglês; os contratos da API e a documentação técnica permanecem em português.
+O projeto reúne um catálogo musical externo, um diário de escutas
+e recursos sociais em uma interface editorial. As regras de negócio
+e a persistência são responsabilidade de uma API independente.
 
-## Tecnologias
-
-- Backend: Python 3.14, FastAPI, Pydantic, JWT e Argon2.
-- Banco: PostgreSQL, SQLAlchemy, Psycopg e Alembic.
-- Frontend: Next.js 16, React, TypeScript e CSS Modules.
-- Integrações: MusicBrainz, Cover Art Archive e ListenBrainz
-  opcional para indicadores de popularidade.
-- Qualidade: pytest, ESLint, TypeScript, build e GitHub Actions.
+**Status:** aplicação funcional em ambiente de desenvolvimento.
+A publicação e a homologação em produção ainda não foram realizadas.
 
 ## Funcionalidades
 
-- Cadastro, login, logout, gerenciamento e exclusão de conta.
-- Verificação de e-mail e recuperação de senha por link temporário.
-- Busca de artistas, álbuns e faixas pelo MusicBrainz.
-- Páginas de álbum e artista com metadados reais.
-- Marcação Já ouvi e histórico de múltiplas escutas.
-- Avaliações de 0,5 a 5 estrelas, em passos de 0,5.
-- Reviews criadas, editadas e excluídas pelo próprio autor.
-- Favoritos e Quero ouvir.
-- Biblioteca com paginação por categoria.
-- Listas públicas e privadas, edição e ordenação.
-- Exploração de listas públicas e identificação do autor.
-- Perfis públicos, feed de reviews, descoberta e Comunidade.
+- Busca de álbuns, artistas e faixas, com capas e discografias reais.
+- Histórico de escutas, marcação de álbuns ouvidos e notas de 0,5 a 5.
+- Reviews, favoritos privados e coleção de álbuns para ouvir.
+- Listas públicas e privadas, com edição e ordenação pelo proprietário.
+- Perfis públicos com até quatro álbuns favoritos selecionados.
+- Feed de reviews, atividade da comunidade e descoberta musical.
+- Cadastro, login, gerenciamento de conta e recuperação de senha.
 
-## Regras de negócio
+## Tecnologias
 
-1. Pesquisar não persiste uma obra no banco.
-2. A persistência acontece quando houver interação.
-3. O MusicBrainz é a fonte de identificação das obras.
-4. Já ouvi é único por usuário/obra; escutas podem ser múltiplas.
-5. Avaliar ou publicar review cria escuta; editar não cria outra.
-6. Favoritar e adicionar a listas não registra escuta.
-7. Uma avaliação e uma review por usuário/obra; ambas editáveis.
-8. Listas privadas ficam acessíveis somente ao proprietário.
-9. Dados pessoais não entram nas respostas públicas dos perfis.
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, CSS Modules |
+| Backend | Python, FastAPI, Pydantic |
+| Banco de dados | PostgreSQL, SQLAlchemy, Psycopg, Alembic |
+| Autenticação | JWT, Argon2 |
+| Catálogo | MusicBrainz, Cover Art Archive, ListenBrainz (opcional) |
+| Qualidade | pytest, ESLint, TypeScript, GitHub Actions |
 
-Obras não encontradas podem ser adicionadas ao MusicBrainz.
-A V1 não oferece cadastro manual independente de catálogo.
+```mermaid
+flowchart LR
+    N[Navegador] --> F[Next.js]
+    F --> A[FastAPI]
+    A --> P[(PostgreSQL)]
+    A --> M[MusicBrainz e serviços auxiliares]
+```
 
 ## Executar localmente
 
-Na raiz, com Python e PostgreSQL instalados:
+Requisitos: Python 3.14, PostgreSQL e Node.js 24.
+
+Na raiz do repositório, usando PowerShell:
 
 ```powershell
 py -3.14 -m venv .venv
@@ -58,20 +54,20 @@ py -3.14 -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Copie `.env.example` para `.env`, preenchendo os dados do
-PostgreSQL e um `JWT_SECRET` forte. Mantenha o `.env` privado.
-
-Inicie o backend:
+Crie um banco de desenvolvimento no PostgreSQL. Copie
+`.env.example` para `.env` e preencha as credenciais do banco
+e um `JWT_SECRET` aleatório e forte (mínimo de 32 caracteres).
+Nunca versione esse arquivo.
 
 ```powershell
 python -m alembic upgrade head
 python -m uvicorn backend.app.main:app --reload
 ```
 
-API: http://127.0.0.1:8000
+API: http://127.0.0.1:8000  
 OpenAPI: http://127.0.0.1:8000/docs
 
-Em outro terminal, inicie o frontend:
+Em outro terminal:
 
 ```powershell
 cd frontend
@@ -81,77 +77,36 @@ npm run dev
 
 Interface: http://localhost:3000
 
-O servidor Next.js consulta a API por meio de `BACKEND_URL`,
-cujo padrão local é `http://127.0.0.1:8000`.
-A variável é usada no servidor, não em `NEXT_PUBLIC_*`.
-
-### E-mails
-
-Para testar recuperação e verificação, configure no `.env`:
-
-- `EMAIL_BASE_URL`
-- `EMAIL_REQUIRE_VERIFICATION`
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`
-- `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SSL`
-
-No desenvolvimento, a verificação obrigatória pode ficar
-desativada. Para publicação, deve ser ativada e validada.
-
-A configuração SMTP local não deve ser copiada para o Git.
+O Next.js consulta a API pelo servidor, usando `BACKEND_URL`
+(padrão: `http://127.0.0.1:8000`). Para e-mails reais, configure
+o SMTP conforme a [documentação de operação](docs/operacao.md).
 
 ## Testes
 
-Backend:
-
 ```powershell
+python -m pip check
 python -m pytest backend/tests -q
-```
-
-Frontend:
-
-```powershell
 cd frontend
 npm run lint
-npm run build
+npx next typegen
 npx tsc --noEmit
+npm run build
 ```
 
-Testes rápidos usam SQLite isolado e MusicBrainz simulado.
-Os testes de integração PostgreSQL são ignorados localmente quando
-`LETTERMUSIC_TEST_DATABASE_URL` não está configurada.
+Os testes de integração PostgreSQL exigem um banco de testes separado.
+Veja [qualidade e desempenho](docs/qualidade.md).
 
-Os workflows GitHub Actions executam testes e verificações
-em ambiente descartável. O sucesso local não substitui
-testes reais da aplicação publicada.
+## Documentação
 
-### Limpeza administrativa de tokens
+| Documento | Conteúdo |
+| --- | --- |
+| [Arquitetura e domínio](docs/arquitetura.md) | Camadas, dados, regras e decisões técnicas |
+| [API e interface](docs/api.md) | Rotas, autenticação, navegação e contratos |
+| [Segurança](docs/seguranca.md) | Sessões, autorização, limites e proteção de dados |
+| [Qualidade e desempenho](docs/qualidade.md) | Testes, CI, auditorias e índices |
+| [Operação e publicação](docs/operacao.md) | Configuração, manutenção e requisitos de produção |
+| [Identidade visual](docs/interface.md) | Princípios de interface e experiência |
 
-Simulação, sem excluir registros:
-
-```powershell
-python -m backend.scripts.limpar_tokens_conta
-```
-
-Execução de limpeza:
-
-```powershell
-python -m backend.scripts.limpar_tokens_conta --executar
-```
-
-O agendamento dessa rotina pertence à configuração de produção.
-
-## Segurança e preparação para publicação
-
-Rate limiting persistente, validação JWT, revogação de sessões,
-restrições de integridade e testes reais de concorrência PostgreSQL.
-A [F11](docs/12_F11_SEGURANCA.md) documenta auditorias e medições.
-
-Ainda necessários: hospedagem HTTPS, segredos seguros, proxies
-confiáveis e IP real, limites de ingresso, e-mail confiável, backups,
-logs, monitoramento, limpeza agendada, privacidade e testes ponta a ponta.
-
-**Não publicar com o `.env` de desenvolvimento.**
-
-## Repositório
-
-https://github.com/kdduuu/lettermusic
+A interface utiliza inglês; os contratos da API e a documentação
+técnica utilizam português. Metadados musicais e conteúdo dos
+usuários conservam seus idiomas originais.
