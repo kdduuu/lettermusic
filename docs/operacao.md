@@ -9,7 +9,10 @@ Use `.env.example` como referência para o backend. O arquivo real
 
 | Variável | Finalidade |
 | --- | --- |
-| DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD | Conexão PostgreSQL |
+| LETTERMUSIC_ENV | development (padrão) ou production |
+| DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD | PostgreSQL local |
+| LETTERMUSIC_DATABASE_URL | PostgreSQL de produção: usuário restrito e endpoint Neon com pooling |
+| LETTERMUSIC_MIGRATION_DATABASE_URL | PostgreSQL de produção: administrador e endpoint direto; exclusivo da sessão de migrations |
 | JWT_SECRET | Chave aleatória de assinatura, mínimo de 32 caracteres |
 | RATE_LIMIT_SECRET | Chave dedicada para HMAC dos limites; fallback JWT_SECRET |
 | CORS_ORIGINS | Origens HTTP autorizadas, separadas por vírgula, sem barra final |
@@ -31,6 +34,19 @@ desativada. Em produção, valide a entrega antes de ativá-la.
 python -m alembic current
 python -m alembic upgrade head
 ```
+
+No ambiente de desenvolvimento, mantenha o arquivo .env apontando para o PostgreSQL local.
+Em produção, configure LETTERMUSIC_ENV=production e apenas LETTERMUSIC_DATABASE_URL
+no ambiente do backend. Use a URL do Neon para lettermusic_app no banco neondb
+com pooling. O código exige TLS com validação do certificado e do hostname,
+channel binding e limita o pool local a sete conexões por processo.
+A conexão administrativa direta (neondb_owner) deve ser fornecida apenas em uma
+sessão administrativa separada, via LETTERMUSIC_MIGRATION_DATABASE_URL, nunca no
+ambiente permanente do backend. O Alembic não usa a URL da aplicação em produção.
+Confirme a branch e o endpoint de destino antes de aplicar migrations.
+Após criadas as tabelas, conceda ao usuário restrito somente os privilégios
+necessários de DML e sequências, sem controle da estrutura ou da tabela alembic_version.
+Os testes recusam configurações de produção e URLs de teste não locais.
 
 Revise migrações e faça backup antes de aplicá-las em produção.
 A restrição de posições únicas de listas falha caso haja dados
@@ -62,7 +78,7 @@ dos limites reinicia a identificação dos contadores ativos.
 ## Checklist de publicação
 
 A aplicação ainda não foi homologada em ambiente público.
-Nenhum provedor de hospedagem está definido.
+Infraestrutura planejada: Vercel (Next.js), Render (FastAPI), Neon (PostgreSQL 18, Ohio) e Brevo (e-mails, ainda em avaliação), nos planos gratuitos. A conexão da aplicação e as migrations em nuvem ainda precisam ser homologadas.
 
 - [ ] Definir hospedagem do Next.js, FastAPI e PostgreSQL, custos e rollback.
 - [ ] Configurar HTTPS, segredos fortes e separados, banco protegido e CORS.
