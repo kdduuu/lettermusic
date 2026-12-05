@@ -1,5 +1,9 @@
 
+import os
+
 import pytest
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 # -----------------------------------------
@@ -74,3 +78,32 @@ def impedir_smtp_real_em_testes(monkeypatch):
 @pytest.fixture(autouse=True)
 def segredo_limitador_teste(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_SECRET", "segredo-exclusivo-dos-testes-do-limitador-2026")
+
+
+def pytest_sessionstart(session):
+    # Executado antes da coleta e de qualquer fixture de teste.
+    from backend.app.database import HOSTS_LOCAIS
+
+    if (
+        os.getenv("LETTERMUSIC_ENV", "development") != "development"
+        or os.getenv("LETTERMUSIC_DATABASE_URL")
+        or os.getenv("LETTERMUSIC_MIGRATION_DATABASE_URL")
+        or os.getenv("DB_HOST", "localhost") not in HOSTS_LOCAIS
+    ):
+        pytest.exit("Testes recusados: use somente ambiente local de desenvolvimento.")
+
+    endereco = os.getenv("LETTERMUSIC_TEST_DATABASE_URL")
+    if endereco:
+        try:
+            url = make_url(endereco)
+            valido = (
+                url.get_backend_name() == "postgresql"
+                and url.host in HOSTS_LOCAIS
+                and bool(url.database)
+                and url.database.endswith("_test")
+                and not url.query
+            )
+        except (ArgumentError, ValueError, TypeError):
+            valido = False
+        if not valido:
+            pytest.exit("Testes recusados: URL PostgreSQL local _test sem parametros extras.")

@@ -16,7 +16,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_online():
-    motor = criar_motor()
+    motor = criar_motor(migracao=True)
 
     try:
         with motor.connect() as conexao:
