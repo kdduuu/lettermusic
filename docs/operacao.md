@@ -54,6 +54,18 @@ preexistentes inconsistentes, sem corrigi-los silenciosamente.
 A criação convencional de índices pode bloquear escritas;
 avalie janela de manutenção.
 
+## Desempenho do catálogo
+
+O perfil do artista e os controles de discografia são exibidos antes de concluir
+a consulta de lançamentos (Suspense separado). As capas oficiais usam a URL
+determinística do Cover Art Archive e fallback de imagem no navegador; a lista
+de faixas não aguarda consulta de disponibilidade de capa. Links da galeria
+não fazem prefetch automático de páginas de detalhes, evitando chamadas
+especulativas a provedores externos. Não há alteração no contrato das rotas
+nem nos critérios de ordenação e seleção musical.
+A medição de latência e o cache persistente ainda precisam ser homologados;
+o limite de frequência do MusicBrainz continua ativo.
+
 ## Manutenção
 
 Simulação (sem exclusões):

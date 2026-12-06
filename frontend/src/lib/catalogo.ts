@@ -131,6 +131,13 @@ export async function detalharAlbum(idMusicBrainz: string): Promise<ResultadoDet
   }
 }
 
+// URL deterministica e validada; a imagem tem fallback no proprio componente.
+// Nao consultar disponibilidade antes de renderizar texto ou faixas.
+export function enderecoCapaAlbum(idMusicBrainz: string): string | null {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idMusicBrainz)) return null;
+  return `https://coverartarchive.org/release-group/${idMusicBrainz.toLowerCase()}/front-500`;
+}
+
 export async function obterCapaAlbum(idMusicBrainz: string): Promise<string | null> {
   const idValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!idValido.test(idMusicBrainz)) return null;

@@ -7,18 +7,13 @@ import { FaixasDoAlbum } from "@/components/exploracao-musical";
 import { FormularioInteracoes } from "@/components/formulario-interacoes";
 import { FormularioAvaliacao } from "@/components/formulario-avaliacao";
 import { FormularioAdicionarAlbum } from "@/components/formularios-listas";
-import { detalharAlbum, obterCapaAlbum } from "@/lib/catalogo";
+import { detalharAlbum, enderecoCapaAlbum } from "@/lib/catalogo";
 import { obterEstadoAlbum, obterResumoAlbum } from "@/lib/estado-album";
 import { obterTokenSessao, obterUsuarioAutenticado } from "@/lib/sessao";
 import { listasParaAdicionar } from "@/lib/listas";
 import styles from "./page.module.css";
 
 type ParametrosAlbum = Promise<{ id: string }>;
-
-async function CapaDaObra({ id, titulo }: { id: string; titulo: string }) {
-  const url = await obterCapaAlbum(id);
-  return <CapaAlbum key={id} url={url} titulo={titulo} className={styles.cover} />;
-}
 
 async function BlocoSocial({ id }: { id: string }) {
   const [resumo, usuario] = await Promise.all([
@@ -111,9 +106,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
   return (
     <>
       <article className={styles.album}>
-        <Suspense fallback={<div className={styles.cover} aria-label="Loading cover">♪</div>}>
-          <CapaDaObra id={id} titulo={obra.titulo ?? "Album"} />
-        </Suspense>
+        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} />
         <div className={styles.info}>
           <span className={styles.accent} aria-hidden="true" />
           <h1>{obra.titulo}</h1>

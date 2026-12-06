@@ -37,6 +37,31 @@ type Props = {
   }>;
 };
 
+async function ResultadosDiscografia({ id, pagina, tipo, ordem, endereco }: {
+  id: string;
+  pagina: number;
+  tipo: string;
+  ordem: string;
+  endereco: string;
+}) {
+  const obras = await discografia(id, pagina, tipo, ordem);
+  const itens = obras.ok ? obras.dados.resultados : [];
+
+  return (
+    <>
+        {obras.ok ? (
+          <>
+            {itens.length ? categories.map(group=>{
+              const records=itens.filter(item=>category(item)===group.key);
+              return records.length?<section key={group.key} className={visual.releaseGroup}><h3>{group.label}</h3><ResultadosMusicais itens={records} categoria="albuns" apresentacao="galeria"/></section>:null;
+            }):<p className={styles.message}>No releases found.</p>}
+            <Paginacao pagina={pagina} temProxima={obras.dados.tem_proxima} endereco={endereco} />
+          </>
+        ) : <p role="alert" className={styles.message}>{obras.mensagem}</p>}
+    </>
+  );
+}
+
 async function Conteudo({ params, searchParams }: Props) {
   const { id } = await params;
   if (!MBID_VALIDO.test(id)) notFound();
@@ -49,9 +74,6 @@ async function Conteudo({ params, searchParams }: Props) {
   const endereco = `/artistas/${id}?${new URLSearchParams({ tipo, ordem })}`;
   const perfil = await artista(id);
   if (!perfil.ok) return <p role="alert" className={styles.message}>{perfil.mensagem}</p>;
-
-  const obras = await discografia(id, pagina, tipo, ordem);
-  const itens = obras.ok ? obras.dados.resultados : [];
 
   return (
     <>
@@ -77,15 +99,12 @@ async function Conteudo({ params, searchParams }: Props) {
           </select>
           <button className={visual.sortButton} type="submit" title="Apply sort" aria-label="Apply sort">↵</button>
         </form>
-        {obras.ok ? (
-          <>
-            {itens.length ? categories.map(group=>{
-              const records=itens.filter(item=>category(item)===group.key);
-              return records.length?<section key={group.key} className={visual.releaseGroup}><h3>{group.label}</h3><ResultadosMusicais itens={records} categoria="albuns" apresentacao="galeria"/></section>:null;
-            }):<p className={styles.message}>No releases found.</p>}
-            <Paginacao pagina={pagina} temProxima={obras.dados.tem_proxima} endereco={endereco} />
-          </>
-        ) : <p role="alert" className={styles.message}>{obras.mensagem}</p>}
+        <Suspense
+          key={`${id}-${pagina}-${tipo}-${ordem}`}
+          fallback={<p className={styles.message}>Loading discography…</p>}
+        >
+          <ResultadosDiscografia id={id} pagina={pagina} tipo={tipo} ordem={ordem} endereco={endereco} />
+        </Suspense>
       </section>
     </>
   );

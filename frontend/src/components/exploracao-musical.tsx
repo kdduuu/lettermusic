@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CapaAlbum } from "@/components/capa-album";
 import { CapaArtista } from "@/components/capa-artista";
-import { obterCapaAlbum } from "@/lib/catalogo";
+import { enderecoCapaAlbum } from "@/lib/catalogo";
 import { FaixasInterativas } from "@/components/faixas-interativas";
 import { BotaoAdicionarBusca } from "@/components/formularios-listas";
 import { faixasAlbum, type Categoria, type Item } from "@/lib/exploracao";
@@ -26,15 +26,15 @@ export function ResultadosMusicais({
           const endereco = "/albuns/" + encodeURIComponent(item.id_musicbrainz);
           return (
             <li key={item.id_musicbrainz} className={styles.albumGaleria}>
-              <Link href={endereco} className={styles.linkCapaGaleria} aria-label={"Open " + item.titulo}>
+              <Link prefetch={false} href={endereco} className={styles.linkCapaGaleria} aria-label={"Open " + item.titulo}>
                 <CapaAlbum
-                  url={"https://coverartarchive.org/release-group/" + item.id_musicbrainz.toLowerCase() + "/front-500"}
+                  url={enderecoCapaAlbum(item.id_musicbrainz)}
                   titulo={item.titulo}
                   className={styles.capaGaleria}
                 />
               </Link>
               <div className={styles.dadosGaleria}>
-                <h3><Link href={endereco}>{item.titulo}</Link></h3>
+                <h3><Link prefetch={false} href={endereco}>{item.titulo}</Link></h3>
                 <p>{item.artista ?? "Unknown artist"}</p>
                 <div className={styles.dadosLinha}>
                   <span>{[tipoMusicalEmPortugues(item.tipo), item.data?.slice(0, 4)].filter(Boolean).join(" · ")}</span>
@@ -67,7 +67,7 @@ export function ResultadosMusicais({
               key={item.id_musicbrainz}
               titulo={item.titulo}
               className={styles.capa}
-              url={`https://coverartarchive.org/release-group/${item.id_musicbrainz.toLowerCase()}/front-500`}
+              url={enderecoCapaAlbum(item.id_musicbrainz)}
             />
           ) : categoria === "artistas" ? (
             <CapaArtista nome={item.titulo} id={item.id_musicbrainz} />
@@ -139,7 +139,8 @@ export async function FaixasDoAlbum({
   artista: string;
   album: string;
 }) {
-  const [resultado, capa] = await Promise.all([faixasAlbum(id), obterCapaAlbum(id)]);
+  const resultado = await faixasAlbum(id);
+  const capa = enderecoCapaAlbum(id);
   return (
     <section className={styles.faixas} aria-label="Tracks">
       {!resultado.ok ? (
