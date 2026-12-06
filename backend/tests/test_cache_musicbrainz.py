@@ -72,6 +72,7 @@ def test_limite_de_entradas_e_bytes(banco, monkeypatch):
     motor, instante = banco
     monkeypatch.setattr(cp, "MAX_ENTRADAS", 2)
     monkeypatch.setattr(cp, "MAX_BYTES", 64)
+    monkeypatch.setattr(cp, "MAX_BYTES_ORIGINAL", 64)
     for i in range(3):
         cp.guardar(("chave", i), {"i": i}, 3600)
         instante[0] += 1
@@ -109,3 +110,48 @@ def test_erro_permanente_nao_retorna_obsoleto(banco):
         mb._cache.clear()
         with pytest.raises(httpx.HTTPStatusError):
             mb.pesquisar_obras("Loveless")
+
+
+def test_resposta_grande_compactada_sobrevive_reinicio(banco):
+    motor, _ = banco
+    dados = {
+        "release-groups": [
+            {"title": "Loveless", "artist-credit": [{"name": "my bloody valentine"}],
+             "metadados_adicionais": "x" * (cp.MAX_BYTES + 100)}
+        ]
+    }
+    with patch.object(mb.httpx, "get", return_value=resposta(dados=dados)) as get:
+        original = mb.pesquisar_obras("Loveless")
+        mb._cache.clear()
+        assert mb.pesquisar_obras("Loveless") == original
+        assert get.call_count == 1
+    with Session(motor) as s:
+        entrada = s.scalar(select(CacheMusicBrainz))
+        assert entrada.resposta.startswith(cp.PREFIXO_COMPACTADO)
+        assert len(entrada.resposta.encode("ascii")) <= cp.MAX_BYTES
+        assert cp._decodificar(entrada.resposta) == dados
+
+
+def test_compactacao_nao_ultrapassa_limite_persistido(banco, monkeypatch):
+    import random
+    import string
+
+    monkeypatch.setattr(cp, "MAX_BYTES", 64)
+    rng = random.Random(42)
+    dados = {"texto": "".join(rng.choices(string.ascii_letters, k=4000))}
+    cp.guardar(("grande",), dados, 3600)
+    assert cp.ler(("grande",)) is None
+
+
+def test_descompactacao_limitada_e_entrada_corrompida(banco, monkeypatch):
+    import base64
+    import zlib
+
+    payload = cp.PREFIXO_COMPACTADO + base64.b64encode(
+        zlib.compress(b'"' + b"x" * 10000 + b'"')
+    ).decode("ascii")
+    monkeypatch.setattr(cp, "MAX_BYTES_ORIGINAL", 1024)
+    with pytest.raises(ValueError):
+        cp._decodificar(payload)
+    with pytest.raises((ValueError, zlib.error)):
+        cp._decodificar(cp.PREFIXO_COMPACTADO + "!!!")

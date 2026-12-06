@@ -72,7 +72,11 @@ dados expirados podem servir de fallback por até 7 dias em falhas transitórias
 O cache persistente armazena até 512 respostas de até 128 KiB cada (até 64 MiB
 de payload lógico, sem contar índices, overhead e versões mortas do PostgreSQL).
 Entradas antigas são removidas durante escritas; falhas do cache não impedem
-a consulta oficial. Respostas acima do limite ficam apenas no cache de memória.
+a consulta oficial. Respostas grandes podem ser compactadas sem perdas com zlib/base64, sem alterar
+as tabelas ou os contratos de dados. O limite de 128 KiB por entrada continua
+valendo sobre o conteúdo persistido; o JSON original tem limite de 2 MiB para
+codificação e descompactação. Entradas que não cabem ficam apenas na memória.
+O formato JSON não compactado anterior continua legível.
 A medição de latência, a migration em produção e a concessão de privilégios
 da nova tabela ainda precisam ser homologadas. O limite de frequência do
 MusicBrainz permanece ativo; executar apenas um processo Uvicorn.

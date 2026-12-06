@@ -1,9 +1,11 @@
 """Cache descartavel de respostas oficiais; falhas nao impedem a consulta externa."""
 
+import base64
 import hashlib
 import json
 import logging
 import os
+import zlib
 from time import monotonic, time
 
 from sqlalchemy import delete, select, text
@@ -17,6 +19,8 @@ from backend.app.models import CacheMusicBrainz
 
 MAX_ENTRADAS = 512
 MAX_BYTES = 128 * 1024
+MAX_BYTES_ORIGINAL = 2 * 1024 * 1024
+PREFIXO_COMPACTADO = "z1:"
 RETENCAO_OBSOLETO = 7 * 86400
 ESPERA_FALHA = 30
 # Lock transacional, exclusivo desta tabela, para limitar o total de entradas.
@@ -51,6 +55,42 @@ def _limitar_sql(conexao):
         conexao.execute(text("SET LOCAL lock_timeout = '500ms'"))
 
 
+def _codificar(resposta):
+    bruto = json.dumps(
+        resposta, ensure_ascii=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+    if len(bruto) > MAX_BYTES_ORIGINAL:
+        _logger.debug("Cache MusicBrainz: resposta original acima do limite (%d bytes)", len(bruto))
+        return None
+    if len(bruto) <= MAX_BYTES:
+        return bruto.decode("ascii")
+
+    # JSON grande, como uma busca com muitos candidatos. Sem alterar os dados.
+    compactado = PREFIXO_COMPACTADO + base64.b64encode(zlib.compress(bruto)).decode("ascii")
+    if len(compactado) > MAX_BYTES:
+        _logger.debug("Cache MusicBrainz: resposta compactada acima do limite (%d bytes)", len(compactado))
+        return None
+    _logger.debug("Cache MusicBrainz: compactacao %d -> %d bytes", len(bruto), len(compactado))
+    return compactado
+
+
+def _decodificar(payload):
+    if len(payload.encode("utf-8")) > MAX_BYTES:
+        raise ValueError("Entrada de cache acima do limite.")
+    if not payload.startswith(PREFIXO_COMPACTADO):
+        if len(payload.encode("utf-8")) > MAX_BYTES_ORIGINAL:
+            raise ValueError("Entrada de cache acima do limite original.")
+        return json.loads(payload)
+
+    compactado = base64.b64decode(payload[len(PREFIXO_COMPACTADO):], validate=True)
+    descompressor = zlib.decompressobj()
+    bruto = descompressor.decompress(compactado, MAX_BYTES_ORIGINAL + 1)
+    if (len(bruto) > MAX_BYTES_ORIGINAL or not descompressor.eof
+            or descompressor.unconsumed_tail or descompressor.unused_data):
+        raise ValueError("Entrada compactada invalida ou acima do limite.")
+    return json.loads(bruto)
+
+
 def ler(chave):
     """Retorna JSON original e segundos restantes (negativos quando obsoleto)."""
     if not _habilitado():
@@ -68,9 +108,12 @@ def ler(chave):
         restante = linha.validade - time()
         if restante < -RETENCAO_OBSOLETO:
             return None
-        if len(linha.resposta.encode("utf-8")) > MAX_BYTES:
+        try:
+            return _decodificar(linha.resposta), restante
+        except (ValueError, TypeError, UnicodeError, zlib.error):
+            # Uma entrada descartavel invalida nao bloqueia as demais.
+            _logger.warning("Cache MusicBrainz: entrada invalida descartada na leitura.")
             return None
-        return json.loads(linha.resposta), restante
     except (SQLAlchemyError, ValueError, TypeError, UnicodeError):
         _falha()
         return None
@@ -81,8 +124,8 @@ def guardar(chave, resposta, ttl):
     if not _habilitado():
         return
     try:
-        payload = json.dumps(resposta, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
-        if len(payload.encode("ascii")) > MAX_BYTES:
+        payload = _codificar(resposta)
+        if payload is None:
             return
         agora = int(time())
         with obter_motor().begin() as conexao:
