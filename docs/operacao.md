@@ -20,13 +20,21 @@ Use `.env.example` como referência para o backend. O arquivo real
 | LISTENBRAINZ_ENABLED, LISTENBRAINZ_TOKEN | Popularidade opcional |
 | EMAIL_BASE_URL | Origem pública dos links de conta |
 | EMAIL_REQUIRE_VERIFICATION | Exigir confirmação de e-mail |
-| SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_SSL | Envio de e-mails por SMTP |
+| EMAIL_PROVIDER | smtp (desenvolvimento) ou brevo (obrigatório em produção) |
+| BREVO_API_KEY, BREVO_FROM_EMAIL | Chave restrita a e-mails transacionais e remetente verificado |
+| SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_SSL | Envio SMTP local |
 
 Não exponha segredos em variáveis NEXT_PUBLIC_*.
 A URL de e-mail deve usar HTTPS fora de localhost.
 O envio SMTP usa TLS (SMTP_SSL ou STARTTLS).
 Em desenvolvimento, a confirmação obrigatória pode ficar
-desativada. Em produção, valide a entrega antes de ativá-la.
+desativada. Em produção, a confirmação é obrigatória; a URL precisa usar HTTPS e o provedor deve ser Brevo.
+Use exclusivamente variáveis protegidas no backend; nunca publique chaves.
+A chave deve ter apenas o escopo de e-mails transacionais. Revogue credenciais expostas
+antes da publicação. Observe a expiração por data ou inatividade (90 dias, conforme painel).
+O envio usa HTTPS e texto simples, timeout de 10 segundos e não repete falhas automaticamente.
+HTTP 201 significa aceitação, não garantia de entrega. Teste caixa de entrada e links reais.
+Revise rastreamento, retenção de logs e privacidade de tokens no painel do provedor.
 
 ## Banco de dados
 
@@ -77,8 +85,8 @@ as tabelas ou os contratos de dados. O limite de 128 KiB por entrada continua
 valendo sobre o conteúdo persistido; o JSON original tem limite de 2 MiB para
 codificação e descompactação. Entradas que não cabem ficam apenas na memória.
 O formato JSON não compactado anterior continua legível.
-A medição de latência, a migration em produção e a concessão de privilégios
-da nova tabela ainda precisam ser homologadas. O limite de frequência do
+Migration e privilégios do cache validados no Neon; consulta repetida recuperou
+os mesmos dados sem chamada externa. Latência entre Render e Neon ainda pendente. O limite de frequência do
 MusicBrainz permanece ativo; executar apenas um processo Uvicorn.
 
 ## Manutenção
@@ -105,7 +113,7 @@ dos limites reinicia a identificação dos contadores ativos.
 ## Checklist de publicação
 
 A aplicação ainda não foi homologada em ambiente público.
-Infraestrutura planejada: Vercel (Next.js), Render (FastAPI), Neon (PostgreSQL 18, Ohio) e Brevo (e-mails, ainda em avaliação), nos planos gratuitos. A conexão da aplicação e as migrations em nuvem ainda precisam ser homologadas.
+Infraestrutura planejada: Vercel (Next.js), Render (FastAPI), Neon (PostgreSQL 18, Ohio) e Brevo (e-mails transacionais via HTTPS; primeiro envio real recebido), nos planos gratuitos. Conexão e migrations do Neon validadas; deploy e homologação ponta a ponta pendentes.
 
 - [ ] Definir hospedagem do Next.js, FastAPI e PostgreSQL, custos e rollback.
 - [ ] Configurar HTTPS, segredos fortes e separados, banco protegido e CORS.
@@ -114,7 +122,7 @@ Infraestrutura planejada: Vercel (Next.js), Render (FastAPI), Neon (PostgreSQL 1
   de limites entre clientes. Não confiar em todos os proxies.
 - [ ] Limitar tamanho de requisições, abuso de rotas públicas e
   autenticadas e chamadas de catálogo; avaliar carga e latência.
-- [ ] Configurar SMTP com TLS, EMAIL_BASE_URL HTTPS e confirmação
+- [ ] Configurar Brevo HTTPS, EMAIL_BASE_URL HTTPS e confirmação
   obrigatória; verificar entrega e recuperação sem tokens em logs.
 - [ ] Agendar limpeza de tokens e contadores; definir monitoramento,
   logs sem credenciais, alertas e health checks.

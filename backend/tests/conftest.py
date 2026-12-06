@@ -69,6 +69,9 @@ def simular_musicbrainz_no_catalogo(monkeypatch):
 @pytest.fixture(autouse=True)
 def impedir_smtp_real_em_testes(monkeypatch):
     """Impedir envio acidental usando credenciais locais."""
+    monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
+    monkeypatch.delenv("BREVO_API_KEY", raising=False)
+    monkeypatch.delenv("BREVO_FROM_EMAIL", raising=False)
     monkeypatch.setattr(
         "backend.app.recuperacao_email.enviar_mensagem",
         lambda *args, **kwargs: None,

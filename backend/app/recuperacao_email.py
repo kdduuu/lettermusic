@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from urllib.parse import urlsplit
 
+import httpx
 from fastapi import HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -26,6 +27,8 @@ LOGGER = logging.getLogger(__name__)
 JANELA = 900
 LIMITE_EMAIL = 3
 LIMITE_IP = 15
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+BREVO_TIMEOUT = 10.0
 
 
 def agora_utc():
@@ -44,6 +47,7 @@ def url_publica():
     local = (
         url.scheme == "http"
         and url.hostname in {"localhost", "127.0.0.1"}
+        and os.getenv("LETTERMUSIC_ENV", "development") != "production"
     )
 
     segura = url.scheme == "https"
@@ -62,18 +66,31 @@ def url_publica():
     return base
 
 
+def provedor_email():
+    return os.getenv("EMAIL_PROVIDER", "smtp").strip().lower()
+
+
 def email_configurado():
-    return bool(
-        os.getenv("SMTP_HOST")
-        and os.getenv("SMTP_FROM")
-        and url_publica()
-    )
+    if not url_publica():
+        return False
+
+    provedor = provedor_email()
+    if provedor == "brevo":
+        return bool(
+            os.getenv("BREVO_API_KEY", "").strip()
+            and os.getenv("BREVO_FROM_EMAIL", "").strip()
+        )
+
+    # Em producao, nao aceitar SMTP nem fallback automatico.
+    if provedor == "smtp" and os.getenv("LETTERMUSIC_ENV", "development") != "production":
+        return bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_FROM"))
+
+    return False
 
 
 def verificacao_obrigatoria():
-    return os.getenv(
-        "EMAIL_REQUIRE_VERIFICATION", "false"
-    ).lower() == "true"
+    return (os.getenv("LETTERMUSIC_ENV", "development") == "production"
+            or os.getenv("EMAIL_REQUIRE_VERIFICATION", "false").lower() == "true")
 
 
 def limitar_solicitacao(motor, ip, identificador):
@@ -222,7 +239,10 @@ def confirmar_email(sessao: Session, segredo: str):
 
 
 def enviar_mensagem(destinatario, finalidade, segredo):
-    """Envio SMTP. Erros nao revelam tokens nem credenciais."""
+    """Envio transacional. Erros nao revelam tokens nem credenciais."""
+    if finalidade not in {"senha", "verificacao"}:
+        LOGGER.error("Finalidade de email invalida.")
+        return
     base = url_publica()
 
     if not base or not email_configurado():
@@ -247,6 +267,10 @@ def enviar_mensagem(destinatario, finalidade, segredo):
             "This link expires in 24 hours and can only be used once.\n"
             "If you did not create this account, ignore this email."
         )
+
+    if provedor_email() == "brevo":
+        enviar_brevo(destinatario, titulo, texto)
+        return
 
     mensagem = EmailMessage()
     mensagem["From"] = os.environ["SMTP_FROM"]
@@ -281,3 +305,32 @@ def enviar_mensagem(destinatario, finalidade, segredo):
         LOGGER.error(
             "Falha no envio de e-mail do Lettermusic."
         )
+
+
+def enviar_brevo(destinatario, titulo, texto):
+    """Envia texto simples via HTTPS; nao repete envios de resultado incerto."""
+    try:
+        resposta = httpx.post(
+            BREVO_URL,
+            headers={
+                "api-key": os.environ["BREVO_API_KEY"].strip(),
+                "accept": "application/json",
+            },
+            json={
+                "sender": {
+                    "name": "Lettermusic",
+                    "email": os.environ["BREVO_FROM_EMAIL"].strip(),
+                },
+                "to": [{"email": destinatario}],
+                "subject": titulo,
+                "textContent": texto,
+            },
+            timeout=BREVO_TIMEOUT,
+            follow_redirects=False,
+        )
+        if resposta.status_code != 201:
+            LOGGER.error("Falha no envio Brevo: HTTP %s.", resposta.status_code)
+            return
+        LOGGER.info("Envio transacional Brevo aceito.")
+    except (httpx.HTTPError, ValueError, KeyError):
+        LOGGER.error("Falha no envio de e-mail via Brevo.")
