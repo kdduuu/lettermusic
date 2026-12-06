@@ -41,6 +41,7 @@ from backend.app.biblioteca import (
 )
 from backend.app.catalogo import listar_obras
 from backend.app.cors import configurar_cors
+from backend.app.ingresso import IngressoConfiavel
 from backend.app.consultas_frontend import enriquecer_com_obras
 from backend.app.database import obter_sessao
 from backend.app.descoberta import (
@@ -126,6 +127,7 @@ from backend.app.usuarios import (
 app = FastAPI(title="Lettermusic API")
 
 configurar_cors(app)
+app.add_middleware(IngressoConfiavel)
 
 configurar_erros_catalogo(app)
 configurar_erros_validacao(app)

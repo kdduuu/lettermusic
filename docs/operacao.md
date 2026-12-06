@@ -16,7 +16,8 @@ Use `.env.example` como referência para o backend. O arquivo real
 | JWT_SECRET | Chave aleatória de assinatura, mínimo de 32 caracteres |
 | RATE_LIMIT_SECRET | Chave dedicada para HMAC dos limites; fallback JWT_SECRET |
 | CORS_ORIGINS | Origens HTTP autorizadas, separadas por vírgula, sem barra final |
-| BACKEND_URL | URL do backend para o servidor Next.js (frontend) |
+| BACKEND_URL | URL HTTPS do backend para o servidor Next.js (frontend) |
+| BACKEND_SHARED_SECRET | Credencial hexadecimal aleatória de 64 caracteres, compartilhada apenas entre Render e Vercel |
 | LISTENBRAINZ_ENABLED, LISTENBRAINZ_TOKEN | Popularidade opcional |
 | EMAIL_BASE_URL | Origem pública dos links de conta |
 | EMAIL_REQUIRE_VERIFICATION | Exigir confirmação de e-mail |
@@ -35,6 +36,21 @@ antes da publicação. Observe a expiração por data ou inatividade (90 dias, c
 O envio usa HTTPS e texto simples, timeout de 10 segundos e não repete falhas automaticamente.
 HTTP 201 significa aceitação, não garantia de entrega. Teste caixa de entrada e links reais.
 Revise rastreamento, retenção de logs e privacidade de tokens no painel do provedor.
+
+## Fronteira entre servidores
+
+Em produção, o FastAPI exige X-Lettermusic-Service em todas as rotas,
+exceto GET /health. O Next.js na Vercel adiciona a credencial apenas no
+servidor. Não reutilize JWT_SECRET; gere 32 bytes aleatórios independentes.
+As operações de escrita exigem um IP válido encaminhado pelo Next.js
+a partir de x-vercel-forwarded-for, fornecido pela Vercel. Não repasse
+headers arbitrários do navegador. A autenticação do usuário continua
+independente. Em desenvolvimento, mantém-se o acesso local anterior.
+Inicie Uvicorn em produção com --no-proxy-headers e um único worker.
+A validação real na Vercel, incluindo tentativa de falsificação do IP,
+continua pendente. Leituras ainda não têm limitação por IP nesta etapa.
+O endpoint Render continua público na rede; o filtro é na aplicação,
+não uma proteção contra saturação da infraestrutura.
 
 ## Banco de dados
 

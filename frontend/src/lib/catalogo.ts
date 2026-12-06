@@ -1,5 +1,6 @@
 // Módulo de acesso à API executado no servidor Next.js.
 // Não importar em Client Components.
+import { requisitarBackend } from "@/lib/backend";
 export type CreditoArtista = {
   id_musicbrainz: string | null;
   nome: string;
@@ -51,17 +52,13 @@ function objeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
-function urlBackend(): string {
-  return (process.env.BACKEND_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-}
-
 export async function pesquisarAlbuns(termo: string): Promise<ResultadoBusca> {
   const parametros = new URLSearchParams({ termo });
 
   try {
-    const resposta = await fetch(
-      `${urlBackend()}/catalogo/buscar?${parametros.toString()}`,
-      { cache: "no-store", signal: AbortSignal.timeout(20_000) },
+    const resposta = await requisitarBackend(
+      `/catalogo/buscar?${parametros.toString()}`,
+      { signal: AbortSignal.timeout(20_000) },
     );
 
     if (!resposta.ok) {
@@ -97,9 +94,9 @@ export async function detalharAlbum(idMusicBrainz: string): Promise<ResultadoDet
   }
 
   try {
-    const resposta = await fetch(
-      `${urlBackend()}/catalogo/musicbrainz/${encodeURIComponent(idMusicBrainz)}`,
-      { cache: "no-store", signal: AbortSignal.timeout(20_000) },
+    const resposta = await requisitarBackend(
+      `/catalogo/musicbrainz/${encodeURIComponent(idMusicBrainz)}`,
+      { signal: AbortSignal.timeout(20_000) },
     );
 
     if (!resposta.ok) {
@@ -143,9 +140,9 @@ export async function obterCapaAlbum(idMusicBrainz: string): Promise<string | nu
   if (!idValido.test(idMusicBrainz)) return null;
 
   try {
-    const resposta = await fetch(
-      `${urlBackend()}/catalogo/musicbrainz/${encodeURIComponent(idMusicBrainz)}/capa`,
-      { cache: "no-store", signal: AbortSignal.timeout(10_000) },
+    const resposta = await requisitarBackend(
+      `/catalogo/musicbrainz/${encodeURIComponent(idMusicBrainz)}/capa`,
+      { signal: AbortSignal.timeout(10_000) },
     );
     if (!resposta.ok) return null;
 

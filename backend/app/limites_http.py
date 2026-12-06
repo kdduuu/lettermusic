@@ -19,6 +19,8 @@ def origem_requisicao(request: Request) -> str:
     O servidor ASGI deve confiar apenas em proxies conhecidos. Ate a
     configuracao do ingresso, requisicoes via Next compartilham sua origem.
     """
+    if os.getenv("LETTERMUSIC_ENV", "development") == "production":
+        return getattr(request.state, "origem_confiavel", None) or "desconhecido"
     if request.client is None:
         return "desconhecido"
     try:
