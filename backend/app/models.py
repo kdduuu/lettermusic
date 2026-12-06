@@ -353,3 +353,16 @@ class LimiteRequisicao(Base):
     chave: Mapped[str] = mapped_column(String(64), primary_key=True)
     quantidade: Mapped[int] = mapped_column(Integer, nullable=False)
     expira_em: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+
+class CacheMusicBrainz(Base):
+    """Respostas temporarias da API externa, independentes de Obra."""
+
+    __tablename__ = "cache_musicbrainz"
+    __table_args__ = (
+        Index("ix_cache_musicbrainz_validade", "validade"),
+    )
+
+    chave: Mapped[str] = mapped_column(String(64), primary_key=True)
+    resposta: Mapped[str] = mapped_column(Text, nullable=False)
+    validade: Mapped[int] = mapped_column(BigInteger, nullable=False)

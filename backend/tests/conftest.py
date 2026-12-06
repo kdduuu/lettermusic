@@ -107,3 +107,8 @@ def pytest_sessionstart(session):
             valido = False
         if not valido:
             pytest.exit("Testes recusados: URL PostgreSQL local _test sem parametros extras.")
+
+
+@pytest.fixture(autouse=True)
+def desabilitar_cache_persistente_em_testes(monkeypatch):
+    monkeypatch.setenv("LETTERMUSIC_CACHE_PERSISTENTE", "false")

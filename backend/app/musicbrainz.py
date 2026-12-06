@@ -9,6 +9,8 @@ from uuid import UUID
 
 import httpx
 
+from backend.app import cache_musicbrainz as persistente
+
 URL_MUSICBRAINZ = "https://musicbrainz.org/ws/2/release-group/"
 
 HEADERS = {
@@ -21,9 +23,9 @@ INTERVALO_REQUISICOES = 1.05
 TIMEOUT = 5.0
 MAX_TENTATIVAS = 2
 ESPERA_MAX_RETRY = 3.0
-TTL_BUSCA = 1800.0
-TTL_CACHE_OBSOLETO = 3600.0
-TTL_DETALHE = 3600.0
+TTL_BUSCA = 7200.0
+TTL_CACHE_OBSOLETO = persistente.RETENCAO_OBSOLETO
+TTL_DETALHE = 86400.0
 MAX_CACHE = 512
 
 _logger = logging.getLogger("uvicorn.error")
@@ -161,6 +163,20 @@ def _guardar_cache(chave, dados, ttl):
             _cache.popitem(last=False)
 
 
+def _recuperar_persistente(chave, interpretar):
+    entrada = persistente.ler(chave)
+    if entrada is None:
+        return False, None
+    bruto, restante = entrada
+    try:
+        dados = interpretar(bruto)
+    except (ValueError, TypeError, AttributeError, KeyError):
+        # Um formato antigo ou invalido nao deve substituir a fonte oficial.
+        return False, None
+    _guardar_cache(chave, dados, restante)
+    return restante > 0, dados
+
+
 def _consultar(url, parametros, operacao, ttl, interpretar):
     chave = _chave_cache(url, parametros)
     encontrado, dados = _ler_cache(chave)
@@ -168,9 +184,20 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
         _logger.debug("MusicBrainz %s: cache hit", operacao)
         return dados
 
+    # Consultas repetidas sobrevivem ao reinicio do processo.
+    encontrado, dados = _recuperar_persistente(chave, interpretar)
+    if encontrado:
+        _logger.debug("MusicBrainz %s: cache persistente", operacao)
+        return dados
+
     # Cache hits nao esperam uma consulta de rede em andamento.
-    # Espera limitada para evitar acumular uma fila indefinida.
     if not _lock_rede.acquire(timeout=3.0):
+        encontrado, dados = _ler_cache(chave)
+        if encontrado:
+            return dados
+        anterior = _ler_obsoleto(chave)
+        if anterior is not None:
+            return anterior
         _logger.warning("MusicBrainz %s: fila local ocupada", operacao)
         raise httpx.RequestError("Fila do MusicBrainz ocupada.")
     try:
@@ -179,29 +206,31 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             return dados
         try:
             resposta = _requisitar(url, parametros, operacao)
-        except httpx.HTTPError:
+        except httpx.HTTPError as erro:
+            # Nao mascarar erros definitivos (por exemplo, consulta invalida).
+            if isinstance(erro, httpx.HTTPStatusError) and erro.response.status_code not in _STATUS_TRANSITORIOS:
+                raise
             anterior = _ler_obsoleto(chave)
-
             if anterior is not None:
-                _logger.warning(
-                    "MusicBrainz %s: reutilizando cache durante falha",
-                    operacao,
-                )
+                _logger.warning("MusicBrainz %s: reutilizando cache durante falha", operacao)
                 return anterior
-
             raise
 
         if operacao == "detalhe" and resposta.status_code == 404:
             return None
         try:
-            dados = interpretar(resposta.json())
-        except (ValueError, TypeError, AttributeError) as erro:
+            bruto = resposta.json()
+            dados = interpretar(bruto)
+        except (ValueError, TypeError, AttributeError, KeyError) as erro:
             _logger.warning("MusicBrainz %s: resposta invalida", operacao)
+            anterior = _ler_obsoleto(chave)
+            if anterior is not None:
+                return anterior
             if operacao == "busca":
-                # A rota de busca ja converte HTTPError em 502.
                 raise httpx.DecodingError("Resposta inesperada do MusicBrainz.") from erro
             raise ValueError("Resposta inesperada do MusicBrainz.") from erro
         _guardar_cache(chave, dados, ttl)
+        persistente.guardar(chave, bruto, ttl)
         return dados
     finally:
         _lock_rede.release()

@@ -63,8 +63,19 @@ de faixas não aguarda consulta de disponibilidade de capa. Links da galeria
 não fazem prefetch automático de páginas de detalhes, evitando chamadas
 especulativas a provedores externos. Não há alteração no contrato das rotas
 nem nos critérios de ordenação e seleção musical.
-A medição de latência e o cache persistente ainda precisam ser homologados;
-o limite de frequência do MusicBrainz continua ativo.
+O cache de MusicBrainz possui duas camadas: memória e PostgreSQL, opcional
+via LETTERMUSIC_CACHE_PERSISTENTE=true após a migration p01a1c9e014f e
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.cache_musicbrainz TO lettermusic_app.
+A tabela é descartável e independente de obras: consultas não cadastram obras.
+Respostas válidas são reutilizadas por 2 horas em buscas e 24 horas em detalhes;
+dados expirados podem servir de fallback por até 7 dias em falhas transitórias.
+O cache persistente armazena até 512 respostas de até 128 KiB cada (até 64 MiB
+de payload lógico, sem contar índices, overhead e versões mortas do PostgreSQL).
+Entradas antigas são removidas durante escritas; falhas do cache não impedem
+a consulta oficial. Respostas acima do limite ficam apenas no cache de memória.
+A medição de latência, a migration em produção e a concessão de privilégios
+da nova tabela ainda precisam ser homologadas. O limite de frequência do
+MusicBrainz permanece ativo; executar apenas um processo Uvicorn.
 
 ## Manutenção
 
