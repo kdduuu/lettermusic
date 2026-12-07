@@ -10,9 +10,9 @@ O projeto reúne um catálogo musical externo, um diário de escutas
 e recursos sociais em uma interface editorial. As regras de negócio
 e a persistência são responsabilidade de uma API independente.
 
-**Status:** V1 concluída, publicada e homologada em produção em 06/12/2026.
+**Status:** Publicado em produção.
 Frontend no Vercel, backend no Render e banco PostgreSQL no Neon.
-Veja o [encerramento da V1](docs/ENCERRAMENTO_V1.md).
+Veja o [registro de publicação](docs/ENCERRAMENTO_V1.md).
 
 ## Funcionalidades
 
