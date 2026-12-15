@@ -9,10 +9,17 @@ type CapaAlbumProps = {
   className: string;
 };
 
-export function CapaAlbum({ url, titulo, className }: CapaAlbumProps) {
-  const [falhaImagem, setFalhaImagem] = useState(false);
+type ModoCapa = "otimizada" | "direta" | "indisponivel";
 
-  if (!url || falhaImagem) {
+export function CapaAlbum(props: CapaAlbumProps) {
+  // Reinicia as tentativas quando a URL da capa muda.
+  return <ImagemCapa key={props.url ?? "sem-capa"} {...props} />;
+}
+
+function ImagemCapa({ url, titulo, className }: CapaAlbumProps) {
+  const [modo, setModo] = useState<ModoCapa>("otimizada");
+
+  if (!url || modo === "indisponivel") {
     return (
       <div className={className} role="img" aria-label={`Cover unavailable: ${titulo}`}>
         ♪
@@ -23,12 +30,13 @@ export function CapaAlbum({ url, titulo, className }: CapaAlbumProps) {
   return (
     <div className={className}>
       <Image
+        key={modo}
         src={url}
         alt={`Cover of ${titulo}`}
         fill
         sizes="(max-width: 700px) 100vw, 340px"
-        unoptimized
-        onError={() => setFalhaImagem(true)}
+        unoptimized={modo === "direta"}
+        onError={() => setModo(modo === "otimizada" ? "direta" : "indisponivel")}
       />
     </div>
   );
