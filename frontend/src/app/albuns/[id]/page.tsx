@@ -1,7 +1,7 @@
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import { tipoMusicalEmPortugues } from "@/lib/visual-metadados";
 import { CapaAlbum } from "@/components/capa-album";
 import { FaixasDoAlbum } from "@/components/exploracao-musical";
@@ -15,10 +15,11 @@ import { listasParaAdicionar } from "@/lib/listas";
 import styles from "./page.module.css";
 
 type ParametrosAlbum = Promise<{ id: string }>;
+const resumoDaObra = cache(obterResumoAlbum);
 
 async function BlocoSocial({ id }: { id: string }) {
   const [resumo, usuario] = await Promise.all([
-    obterResumoAlbum(id),
+    resumoDaObra(id),
     obterUsuarioAutenticado(),
   ]);
   const token = usuario ? await obterTokenSessao() : null;
@@ -30,7 +31,7 @@ async function BlocoSocial({ id }: { id: string }) {
   return (
     <section id="album-actions" className={styles.social} aria-label="Album activity">
       <div className={styles.resumo}>
-        <h2>Ratings</h2>
+        <h2>Community rating</h2>
         {resumo.ok ? (
           resumo.dados.quantidade_avaliacoes > 0 ? (
             <p>
@@ -51,9 +52,7 @@ async function BlocoSocial({ id }: { id: string }) {
           {estado?.mensagem ?? "Unable to load your activity."}
         </p>
       ) : (
-        <p className={styles.muted}>
-          <Link href="/entrar">Sign in</Link> to log music.
-        </p>
+        <Link href="/entrar" className={styles.logCTA}><UiIcon name="pen" size={18}/> Sign in to rate or log <UiIcon name="arrow-up-right" size={16}/></Link>
       )}
 
       {usuario && listas ? (
@@ -71,7 +70,14 @@ async function BlocoSocial({ id }: { id: string }) {
         </details>
       ) : null}
 
-      <div className={styles.reviews}>
+
+    </section>
+  );
+}
+
+async function BlocoReviews({id}:{id:string}) {
+  const resumo=await resumoDaObra(id);
+  return <section className={styles.reviews} id="album-reviews">
         <h2>Reviews</h2>
         {resumo.ok && resumo.dados.reviews.length ? (
           <ul className={styles.reviewLista}>
@@ -88,9 +94,7 @@ async function BlocoSocial({ id }: { id: string }) {
             ))}
           </ul>
         ) : resumo.ok ? <EmptyState title="No reviews yet"/> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
-      </div>
-    </section>
-  );
+      </section>;
 }
 
 async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
@@ -102,7 +106,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
     return <>
       <ErrorState message={resultado.mensagem} retry={temporario}/>
       {temporario ? <Suspense fallback={<LoadingState label="Loading community activity…" kind="rows" count={3}/>}>
-        <BlocoSocial id={id}/>
+        <BlocoSocial id={id}/><BlocoReviews id={id}/>
       </Suspense> : null}
     </>;
   }
@@ -111,9 +115,9 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
   return (
     <>
       <article className={styles.album}>
-        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} sizes="(max-width: 550px) 260px, 340px" priority />
+        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} sizes="(max-width: 550px) 260px, 300px" priority />
         <div className={styles.info}>
-          <span className={styles.accent} aria-hidden="true" />
+          <p className={styles.meta}>{[obra.data_lancamento?.slice(0,4),tipoMusicalEmPortugues(obra.tipo)].filter(Boolean).join(" · ")}</p>
           <h1>{obra.titulo}</h1>
           <p className={styles.artist}>
             {obra.creditos_artistas?.length ? (
@@ -129,22 +133,18 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
               ))
             ) : obra.artista ?? "Unknown artist"}
           </p>
-          <p className={styles.meta}>
-            {[obra.data_lancamento?.slice(0, 4), tipoMusicalEmPortugues(obra.tipo)].filter(Boolean).join(" · ")}
-          </p>
+          <Suspense fallback={<LoadingState label="Loading album activity…" kind="rows" count={2}/>}><BlocoSocial id={id}/></Suspense>
+          <nav className={styles.albumJump} aria-label="Album sections"><a href="#album-reviews">Reviews ↓</a><a href="#album-tracks">Tracklist ↓</a></nav>
         </div>
       </article>
       <div className={styles.corpoAlbum}>
-        <div className={styles.colunaFaixas}><h2>Tracklist</h2>
+        <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}><BlocoReviews id={id}/></Suspense>
+        <div className={styles.colunaFaixas} id="album-tracks"><h2>Tracklist</h2>
           <Suspense fallback={<LoadingState label="Loading tracks…" kind="rows" count={7}/>}>
             <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} />
           </Suspense>
         </div>
-        <aside className={styles.colunaSocial}>
-          <Suspense fallback={<LoadingState label="Loading activity…" kind="rows" count={3}/>}>
-            <BlocoSocial id={id} />
-          </Suspense>
-        </aside>
+
       </div>
     </>
   );

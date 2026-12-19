@@ -67,22 +67,22 @@ export async function CardsReviews({
     <ul className={apresentacao === "editorial" ? styles.reviews + " " + styles.reviewsPagina : styles.reviews + " " + styles.reviewsHome}>
       {reviews.map((review) => (
         <li key={review.id} className={styles.review}>
-          <div className={styles.meta}>
-            <span className={styles.autorMarca} aria-hidden="true">{Array.from(review.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US") || "♪"}</span>
-            <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>{review.nome_exibicao}</Link>
-            <time dateTime={review.criada_em}>{formatarData(review.criada_em)}</time>
-          </div>
-          <p className={resumo ? styles.resumo : styles.texto}>{review.texto}</p>
           <div className={styles.reviewBody}>
-            <Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`}>
-              <CapaAlbum url={capas.get(review.id_musicbrainz) ?? null} titulo={review.titulo} className={styles.capaReview} sizes="64px"/>
+            <Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`} className={styles.reviewArt}>
+              <CapaAlbum url={capas.get(review.id_musicbrainz)??null} titulo={review.titulo} className={styles.capaReview} sizes={apresentacao==="editorial"?"(max-width:600px) 90px, 190px":"76px"}/>
             </Link>
             <div className={styles.reviewConteudo}>
               <div className={styles.reviewTituloLinha}>
                 <h3><Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`}>{review.titulo}</Link></h3>
-                {review.nota !== null ? <strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>★ {formatarNota(review.nota)}</strong> : null}
+                {review.nota!==null?<strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>★ {formatarNota(review.nota)}</strong>:null}
               </div>
-              <p className={styles.artista}>{review.artista ?? "Unknown artist"}</p>
+              <p className={styles.artista}>{review.artista??"Unknown artist"}</p>
+              <p className={resumo?styles.resumo:styles.texto}>{review.texto}</p>
+              <div className={styles.meta}>
+                <span className={styles.autorMarca} aria-hidden="true">{Array.from(review.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US")||"♪"}</span>
+                <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>{review.nome_exibicao}</Link>
+                <time dateTime={review.criada_em}>{formatarData(review.criada_em)}</time>
+              </div>
             </div>
           </div>
         </li>

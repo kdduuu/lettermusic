@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { CapaAlbum } from "@/components/capa-album";
 import styles from "./faixas-interativas.module.css";
@@ -74,6 +75,7 @@ export function FaixasInterativas({
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>
                 <p className={styles.tempo}>{album}{duracao(selecionada.duracao_ms) ? ` · ${duracao(selecionada.duracao_ms)}` : ""}</p>
+                <Link className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording ↗</Link>
               </div>
             </>
           ) : <span id="titulo-faixa-modal" className={styles.oculto}>Track</span>}
@@ -82,3 +84,4 @@ export function FaixasInterativas({
     </>
   );
 }
+

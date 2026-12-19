@@ -190,10 +190,10 @@ async function SecaoResultado({
       : TITULOS[tipo];
 
   return (
-    <section className={styles.results}>
+    <section className={styles.results} data-kind={tipo}>
       {destaque ? (
         <>
-          <h2>
+          <h2 className={styles.topMatchTitle}>
             {normalizar(primeiro.titulo) === normalizar(termo)
               ? "Top match"
               : "Suggested artist"}
@@ -341,7 +341,7 @@ function Resultados({
   });
 
   return (
-    <>
+    <div className={styles.searchResults} data-general={geral}>
       {tarefas.map(({ tipo, tarefa, contexto }) => {
         const p = new URLSearchParams({
           termo,
@@ -353,7 +353,7 @@ function Resultados({
         }
 
         return (
-          <Suspense key={tipo} fallback={
+          <div key={tipo} className={styles.searchColumn} data-kind={tipo}><Suspense fallback={
             <LoadingState label={`Searching ${TITULOS[tipo].toLowerCase()}…`} kind={tipo==="albuns"?"grid":"rows"} count={3}/>
           }>
             <SecaoResultado
@@ -367,7 +367,7 @@ function Resultados({
               contexto={contexto}
               artistaId={artistaId}
             />
-          </Suspense>
+          </Suspense></div>
         );
       })}
 
@@ -376,7 +376,7 @@ function Resultados({
           <AvisoSemResultados tarefas={tarefas.map(t => t.tarefa)} />
         </Suspense>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -384,7 +384,7 @@ export default function BuscarPage({ searchParams }: { searchParams: Parametros 
   return (
     <main className={styles.container} data-page="search">
       <section className={styles.searchPage}>
-        <h1>Search</h1>
+        <h1>Search the catalog</h1>
         <Suspense fallback={<LoadingState label="Loading search…" kind="rows" count={3}/>}>
           <Conteudo searchParams={searchParams} />
         </Suspense>

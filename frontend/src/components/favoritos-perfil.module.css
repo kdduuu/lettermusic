@@ -24,3 +24,6 @@
 .save button{border:0;border-radius:7px;background:var(--lm-accent);color:var(--lm-bg);font-weight:650;padding:10px}
 .editor p{font-size:13px;color:var(--lm-muted);margin-top:6px}
 @media(max-width:600px){.section{padding:13px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.line{gap:8px}.selected li{flex-wrap:wrap}.controls{margin-left:auto}.editor{padding:10px}}
+.section{margin-top:0;padding:16px;background:var(--lm-panel);border:none;border-left:2px solid var(--lm-accent);border-radius:0}
+.section h2{font-size:19px;margin-bottom:12px}
+.cover,.empty{border-radius:3px}.grid{gap:8px}

@@ -35,6 +35,7 @@ export function ResultadosMusicais({
                   sizes="(max-width: 420px) 46vw, (max-width: 700px) 30vw, 200px"
                 />
               </Link>
+              <Link className={styles.quickAction} prefetch={false} href={endereco+"#album-actions"} aria-label={`Log or rate ${item.titulo}`}>+ Log / rate</Link>
               <div className={styles.dadosGaleria}>
                 <h3><Link prefetch={false} href={endereco}>{item.titulo}</Link></h3>
                 <p>{item.artista ?? "Unknown artist"}</p>
@@ -52,7 +53,7 @@ export function ResultadosMusicais({
                     </strong>
                   ) : null}
                 </div>
-                <Link className={styles.quickAction} prefetch={false} href={endereco + "#album-actions"}>Log / rate ↗</Link>
+
               </div>
             </li>
           );

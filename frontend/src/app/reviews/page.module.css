@@ -7,3 +7,4 @@
 .paginacao a:hover{color:var(--lm-accent);border-color:var(--lm-accent)}
 .mensagem{padding:16px;background:var(--lm-panel);border-radius:8px;color:var(--lm-muted)}
 @media(max-width:600px){.container{padding-top:24px}}
+.container{padding-top:25px}.cabecalhoEditorial{margin-bottom:20px}

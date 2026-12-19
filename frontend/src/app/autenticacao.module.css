@@ -11,7 +11,7 @@
 .form label{font-size:13px;color:var(--lm-text);font-weight:600}
 .form input,.form textarea{width:100%;min-height:46px;padding:11px 13px;margin-bottom:8px}
 .form button{width:100%;padding:12px 15px;border-radius:8px;border:1px solid var(--lm-accent);background:var(--lm-accent);color:var(--lm-bg);font-size:15px;font-weight:700;margin-top:6px}
-.form button:hover:not(:disabled){background:#f3ffaf}
+.form button:hover:not(:disabled){background:var(--lm-accent-hover)}
 .container section:last-child .form button{background:#39232a;border-color:#824957;color:#ffacac}
 .container section:last-child .form button:hover{background:#572b35}
 .alternativa,.introducao{font-size:14px;color:var(--lm-muted);line-height:1.55}
@@ -31,3 +31,9 @@
 .recordArt{position:absolute;z-index:-1;width:min(65vw,460px);aspect-ratio:1;top:-20%;right:-13%;border-radius:50%;background:repeating-radial-gradient(circle,#343b30 0 3px,#272e25 4px 7px,#424a38 8px 9px);border:4px solid #566044;transform:rotate(-22deg);display:grid;place-items:center;box-shadow:0 0 0 15px #3a433027,0 24px 70px #0006;opacity:.8}
 .recordArt i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#263021 0 4%,#c9df5d 5% 6%,#a9b850 7% 62%,#d4e271 63% 100%);transform:rotate(15deg)}
 @media(max-width:760px){.authShell{grid-template-columns:1fr;max-width:550px;margin:24px auto}.authArtwork{min-height:175px;border-right:1px solid #3b4433;border-bottom:0;border-radius:12px 12px 0 0;padding:25px}.authArtwork p{font-size:43px}.authArtwork small{margin-top:8px}.recordArt{width:260px;top:-62%;right:-5%}.authShell .container{border-radius:0 0 12px 12px;padding:24px}}
+.authShell{max-width:1040px;gap:0}.authArtwork{background:var(--lm-paper);border:0;border-radius:3px 0 0 3px;color:var(--lm-ink)}
+.authArtwork p{font-family:var(--lm-serif);font-size:clamp(42px,5.5vw,67px);line-height:.97;color:var(--lm-ink);font-weight:400;letter-spacing:-.065em}
+.authArtwork p span{color:#b14c2c}.authArtwork small{color:#56483b}.recordArt{opacity:.95;background:repeating-radial-gradient(circle,#201d1b 0 3px,#332c26 4px 7px,#201d1b 8px 9px);border-color:#56433b;box-shadow:0 18px 50px #37281d60}.recordArt i{background:radial-gradient(circle,#30221b 0 5%,#e07d50 6% 63%,#c35f39 64% 100%)}
+.authShell .container{border-radius:0 3px 3px 0}.container{border-radius:4px}
+.form button{border-radius:3px}.form input,.form textarea{border-radius:3px}
+@media(max-width:760px){.authArtwork{border-radius:3px 3px 0 0}.authShell .container{border-radius:0 0 3px 3px}.authArtwork p{font-size:42px}}

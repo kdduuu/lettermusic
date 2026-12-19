@@ -10,7 +10,7 @@ function ArteDaLista({listaId,titulo,compacta=false,albuns=[],ampla=false}: Prop
     data-edition={Math.abs(listaId)%4} className={[styles.arte,ampla?styles.ampla:compacta?styles.compacta:styles.miniatura].join(" ")}>
     {obras.length ? <div className={styles.colagem} data-count={obras.length} aria-hidden="true">
       {obras.map(o=><CapaAlbum key={o.id_musicbrainz} url={enderecoCapaAlbum(o.id_musicbrainz!)} className={styles.capa} titulo={o.titulo??"Album"} sizes="160px"/>)}
-    </div> : <div className={styles.grafismo} aria-hidden="true"><span>◎</span><span>◎</span><span>◎</span></div>}
+    </div> : <div className={styles.grafismo} aria-hidden="true"><span>{compacta? (titulo??"Music").slice(0,1).toUpperCase() : titulo??"Music"}</span></div>}
   </div>;
 }
 export function VitrineLista(props: Props) {return <ArteDaLista {...props}/>;}

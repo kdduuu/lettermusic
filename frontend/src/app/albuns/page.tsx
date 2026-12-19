@@ -49,7 +49,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
         </div>
       </form>
 
-      <section className={styles.results}>
+      <section className={styles.catalogResults}>
         {resultado.ok ? (
           <>
             <div className={styles.catalogoResultados}>
@@ -68,7 +68,7 @@ export default function AlbunsPage({ searchParams }: { searchParams: Parametros 
     <main className={styles.container}>
       <section className={styles.hero + " " + styles.catalogoHero}>
         
-        <div><h1>Albums<span style={{color:"var(--lm-accent)"}}>.</span></h1><p>Explore the music cataloged by the community.</p></div>
+        <div><h1>Albums</h1><p>Community catalog</p></div>
         
         <Link href="/buscar" className={styles.linkExternoCatalogo}>Search full catalog</Link>
       </section>

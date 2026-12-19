@@ -2,7 +2,7 @@
 .interior{min-width:0}
 .breadcrumb{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--lm-muted);font-size:13px;margin-bottom:19px}
 .breadcrumb a:hover{color:var(--lm-accent)}
-.hero{display:grid;grid-template-columns:minmax(180px,320px) minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:center;background:linear-gradient(120deg,#2b2d29,#19191d 75%);padding:clamp(18px,3vw,36px);border:1px solid var(--lm-line);border-radius:14px}
+.hero{display:grid;grid-template-columns:minmax(180px,320px) minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:center;background:linear-gradient(120deg,#352923,#19191d 75%);padding:clamp(18px,3vw,36px);border:1px solid var(--lm-line);border-radius:14px}
 .info{min-width:0;display:grid;gap:12px}
 .info h1{font-size:clamp(35px,5.6vw,78px);line-height:1.04;letter-spacing:-.06em}
 .etiqueta{font-family:var(--font-geist-mono),monospace;font-size:12px;color:var(--lm-accent);text-transform:uppercase}
@@ -34,3 +34,18 @@
 @media(max-width:1050px){.gradeAlbuns{grid-template-columns:1fr}}
 @media(max-width:580px){.hero{grid-template-columns:1fr;gap:18px}.hero>div:first-child{max-width:240px;width:100%;margin:auto}.info h1{font-size:37px}.cardAlbum{grid-template-columns:24px 58px 1fr;gap:9px;padding:9px}.capaAlbum{width:58px}.acoesAlbum{grid-column:3}.editPanel{right:auto;left:0}.descricao{font-size:14px}}
 .traco{display:block;width:34px;height:3px;background:var(--lm-accent);border-radius:2px;margin-bottom:12px}
+.spread{display:grid;grid-template-columns:minmax(215px,290px) minmax(0,1fr);gap:clamp(25px,4vw,54px);align-items:start}
+.hero{grid-template-columns:1fr;gap:22px;padding:0;background:none;border:none;border-radius:0;position:sticky;top:90px;align-items:start}
+.hero>div:first-child{max-width:100%;box-shadow:8px 9px 0 #332b25}
+.info{gap:9px}.info h1{font-family:var(--lm-serif);font-size:clamp(31px,3.4vw,50px);font-weight:400;line-height:1.02;letter-spacing:-.045em}
+.descricao{font-size:15px;color:var(--lm-muted)}
+.conteudo{margin:0;min-width:0}
+.cabecalhoGrade{padding-bottom:13px;margin-bottom:18px;border-bottom:1px solid var(--lm-line)}
+.gradeAlbuns{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}
+.cardAlbum{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:0;border:none;border-radius:0;background:none;min-width:0}
+.numero{position:absolute;top:6px;left:6px;background:#161210ec;border:1px solid #ffffff28;color:#ede2d4;padding:3px 6px;border-radius:3px;z-index:2;font-size:11px}
+.capaAlbum{width:100%;aspect-ratio:1;border-radius:3px}.linkCapa:hover img{transform:scale(1.04)}
+.detalheAlbum h3{font-size:15px}.detalheAlbum p{margin-top:3px}.acoesAlbum{margin-top:2px}
+@media(max-width:1120px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.spread{grid-template-columns:1fr;gap:24px}.hero{position:static;grid-template-columns:minmax(110px,155px) minmax(0,1fr);gap:16px}.hero>div:first-child{max-width:155px;margin:0}.info h1{font-size:28px}.info .descricao{font-size:12px}.etiqueta{font-size:10px}.gradeAlbuns{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.detalheAlbum h3{font-size:13px}.editPanel{right:auto;left:0}}
+@media(max-width:430px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}

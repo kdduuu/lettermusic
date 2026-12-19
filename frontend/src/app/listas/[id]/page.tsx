@@ -98,23 +98,21 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
         <span aria-hidden="true">/</span><span>{lista.titulo}</span>
       </nav>
 
-      <section className={styles.hero} aria-labelledby="titulo-lista">
+      <div className={styles.spread}><section className={styles.hero} aria-labelledby="titulo-lista">
         <ColagemEditorialLista listaId={lista.id} titulo={lista.titulo} albuns={destaques} />
         <div className={styles.info}>
-          <span className={styles.traco} aria-hidden="true" />
-          <p className={styles.etiqueta}>{lista.publica ? "Public" : "Private"}</p>
+          <p className={styles.etiqueta}>{lista.publica ? "Public collection" : "Private collection"}</p>
           <h1 id="titulo-lista">{lista.titulo}</h1>
           {lista.descricao ? <p className={styles.descricao}>{lista.descricao}</p> : null}
           
           
         </div>
       </section>
-
       <section className={styles.conteudo} aria-labelledby="albuns-lista">
         <div className={styles.cabecalhoGrade}>
           <div>
             
-            <h2 id="albuns-lista">Albums</h2>
+            <h2 id="albuns-lista">Records</h2>
           </div>
           {dono ? <div className={styles.listToolbar}>
             <details className={styles.editPopover}>
@@ -140,7 +138,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
             {temProxima ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina + 1)}>Next →</Link> : null}
           </nav>
         ) : null}
-      </section>
+      </section></div>
     </>
   );
 }

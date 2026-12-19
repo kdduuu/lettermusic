@@ -52,3 +52,60 @@
 @media(max-width:900px){.editorialColumns,.socialCards{grid-template-columns:1fr;gap:0}.featureGrid{gap:10px}.featureCopy{padding:13px}.featureCopy h2{font-size:18px}.featureArt{aspect-ratio:1}}
 @media(max-width:600px){.container{padding-top:25px}.magazineHeader,.catalogoHero,.hero{align-items:start;flex-wrap:wrap;gap:10px;margin-bottom:20px}.magazineHeader p{font-size:13px}.featureGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.featureCard:first-child{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:1fr;align-items:center}.featureCard:first-child .featureArt{aspect-ratio:1}.featureCard .featureArt{aspect-ratio:1}.featureCard:first-child .featureCopy h2{font-size:21px}.featureGrid[data-count="1"]{grid-template-columns:1fr}.featureGrid[data-count="2"]{grid-template-columns:1fr}.featureGrid[data-count="2"] .featureCard:not(:first-child){grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:1fr}.featureCopy{padding:12px}.listasHome li{grid-template-columns:82px 1fr}.tituloDescoberta{margin-bottom:14px}.buscaLista input{font-size:15px}}
 .localFallback{margin-top:24px}.localFallback h3{margin-bottom:16px;color:var(--lm-muted)}
+/* Discovery is a compact editorial front page, not a sequence of identical shelves. */
+.discovery{padding-top:24px}
+.discoveryHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.discoveryHeader h1{font-size:clamp(30px,3vw,43px)}
+.discoveryHeader>a,.sectionHead>a{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--lm-muted);font-weight:600}
+.discoveryHeader>a:hover,.sectionHead>a:hover{color:var(--lm-accent)}
+.discoverMain{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:28px;align-items:stretch}
+.chart{min-width:0;display:flex;flex-direction:column;border-top:2px solid var(--lm-accent);padding-top:10px}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sectionHead h2{font-size:clamp(22px,2.2vw,30px);font-weight:650;letter-spacing:-.045em}
+.chartList{list-style:none;margin:0;padding:0;display:grid;gap:0;flex:1}
+.chartList li{min-width:0;border-bottom:1px solid var(--lm-line)}
+.chartLink{display:grid;grid-template-columns:19px 47px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;min-width:0}
+.chartLink:hover{background:var(--lm-panel);color:var(--lm-accent);padding-left:4px}
+.rank{font-family:var(--font-geist-mono),monospace;color:var(--lm-muted);font-size:12px}
+.chartCover{width:47px;aspect-ratio:1;border-radius:2px}
+.chartCopy{display:grid;gap:3px;min-width:0}
+.chartCopy strong,.chartCopy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chartCopy strong{font-size:14px;line-height:1.25}.chartCopy small{font-size:12px;color:var(--lm-muted)}
+.chartCount{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--lm-text);white-space:nowrap}
+.chartCount small{font-size:10px;color:var(--lm-muted);font-weight:400}
+.recordSection{margin-top:32px;padding-top:20px;border-top:1px solid var(--lm-line)}
+.recordGrid{padding:0;list-style:none;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
+.recordGrid li{min-width:0}
+.recordLink{display:grid;gap:3px;position:relative;min-width:0}
+.recordCover{width:100%;aspect-ratio:1;border-radius:3px;margin-bottom:6px;transition:transform .2s}
+.recordLink:hover .recordCover{transform:translateY(-3px)}.recordLink:hover strong{color:var(--lm-accent)}
+.recordScore{position:absolute;right:5px;top:5px;background:#191310ec;color:var(--lm-rating);border:1px solid #ffffff22;border-radius:3px;padding:2px 6px;font-size:11px;font-weight:650}
+.recordLink strong{font-size:13px;line-height:1.2;overflow-wrap:anywhere}.recordLink small{font-size:12px;color:var(--lm-muted);line-height:1.25;overflow-wrap:anywhere}
+.discoveryBottom{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:38px}
+.notes,.homeLists{border-top:1px solid var(--lm-line);padding-top:20px;min-width:0}
+.homeListGrid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;margin:0;padding:0}
+.homeListLink{display:grid;gap:8px;min-width:0}.homeListLink strong{font-size:16px;line-height:1.25}.homeListLink:hover strong{color:var(--lm-accent)}
+.homeListGrid li>p{font-size:12px;color:var(--lm-muted);margin-top:4px}.homeListGrid li>p a:hover{color:var(--lm-accent)}
+.spotlightEmpty{min-width:0}
+
+@media(max-width:1050px){.discoverMain{grid-template-columns:1fr;gap:24px}.recordGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.discoveryBottom{grid-template-columns:1fr}}
+@media(max-width:520px){.discoveryHeader{margin-bottom:16px}.discoveryHeader>a{font-size:12px}.recordGrid{gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.sectionHead>a{font-size:11px;white-space:nowrap}.discoveryBottom{gap:22px}}
+.catalogoHero{margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--lm-line)}.catalogoHero p{font-size:13px!important}
+.catalogResults{margin-top:12px}
+.searchPage>h1{margin-bottom:15px}
+.buscaLista{max-width:none;margin-bottom:16px}
+.buscaLista>div{gap:0;border-bottom:1px solid var(--lm-accent)}
+.buscaLista input{background:transparent!important;border:0!important;font-size:clamp(18px,2.6vw,30px);border-radius:0!important;box-shadow:none!important;padding:12px 0;min-height:53px}
+.buscaLista button{background:none;color:var(--lm-accent);width:48px;height:48px}.buscaLista button:hover{background:var(--lm-panel)}
+.buscaCategorias{gap:18px;padding:0;border-bottom:1px solid var(--lm-line)}
+.buscaCategorias a{border-radius:0;padding:11px 1px;border-bottom:2px solid transparent}.buscaCategorias a[aria-current]{color:var(--lm-accent);background:none;border-color:var(--lm-accent)}
+.searchResults{margin-top:25px;min-width:0}
+.searchResults[data-general=true]{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(0,1.65fr);gap:28px;align-items:start}
+.searchColumn{min-width:0}.searchColumn .results{margin-top:0}
+.searchResults[data-general=true] .searchColumn[data-kind=faixas]{grid-column:1/-1;border-top:1px solid var(--lm-line);padding-top:20px}
+.searchResults[data-general=true] .searchColumn[data-kind=artistas]{padding-right:20px;border-right:1px solid var(--lm-line)}
+.searchResults[data-general=true] .searchColumn[data-kind=artistas] .tituloDescoberta{margin-top:24px}
+.searchResults .topMatchTitle{font-size:18px;margin-bottom:10px;color:var(--lm-muted)}
+.searchResults[data-general=true] .searchColumn[data-kind=artistas] .tituloDescoberta h2{font-size:18px}
+.searchResults .searchColumn[data-kind=albuns] .tituloDescoberta{margin-bottom:17px}
+@media(max-width:940px){.searchResults[data-general=true]{grid-template-columns:1fr;gap:22px}.searchResults[data-general=true] .searchColumn[data-kind=artistas]{border-right:none;padding:0}.searchResults[data-general=true] .searchColumn[data-kind=faixas]{grid-column:auto}}

@@ -76,10 +76,12 @@ async function consulta<T>(
   caminho: string,
   validar: (valor: unknown) => valor is T,
   token?: string | null,
+  timeoutMs?: number,
 ): Promise<Resultado<T>> {
   try {
     const resposta = await requisitarBackend(caminho, {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
     });
     if (!resposta.ok) {
       return { ok: false, status: resposta.status, mensagem: erro(resposta.status) };
@@ -181,6 +183,12 @@ export async function verificarMinhaLista(listaId: number, token: string): Promi
 // Prévia limitada para capas de listas públicas; não consulta MusicBrainz.
 export async function previaListaPublica(id: number): Promise<ItemLista[]> {
   if (!Number.isSafeInteger(id) || id < 1) return [];
-  const r = await consulta(`/listas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens);
+  const r = await consulta(`/listas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens, null, 4000);
+  return r.ok ? r.dados : [];
+}
+
+export async function previaMinhaLista(id: number, token: string): Promise<ItemLista[]> {
+  if (!Number.isSafeInteger(id) || id < 1) return [];
+  const r = await consulta(`/listas/minhas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens, token, 4000);
   return r.ok ? r.dados : [];
 }

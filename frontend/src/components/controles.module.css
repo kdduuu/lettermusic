@@ -4,6 +4,7 @@
 .campo{flex:1;min-width:160px;padding:11px 14px;min-height:44px}
 .selecao{padding:9px 13px;min-height:44px}
 .primario,.retry{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--lm-accent);border-radius:7px;background:var(--lm-accent);color:#101012;font-weight:650;padding:10px 17px;min-height:40px;font-size:14px}
-.primario:hover,.retry:hover{background:#f3ffab}
+.primario:hover,.retry:hover{background:var(--lm-accent-hover)}
 .grupo{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){.linha{gap:7px}.campo{min-width:120px;width:100%}.selecao{min-width:100px}.primario{padding:10px 12px}}
+.formulario{margin:12px 0 22px}.catalogo{max-width:none}.campo{min-height:43px}

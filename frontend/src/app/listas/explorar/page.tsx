@@ -2,12 +2,18 @@ import Link from "next/link";
 import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { obterListasPublicas } from "@/lib/listas-publicas";
+import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import styles from "../page.module.css";
 
 type Parametros = Promise<{
   pagina?: string | string[];
 }>;
+
+async function CapaPublica({id,titulo}:{id:number;titulo:string}){
+  const albuns=await previaListaPublica(id);
+  return <VitrineLista listaId={id} titulo={titulo} albuns={albuns}/>;
+}
 
 async function Conteudo({
   searchParams,
@@ -29,7 +35,7 @@ async function Conteudo({
       <div className={styles.cabecalho}>
         <div>
           
-          <h1>Lists</h1>
+          <h1>Lists <small className={styles.total}>{resultado.ok?resultado.dados.total:null}</small></h1>
           
         </div>
         <Link href="/listas" className={styles.linkPerfil}>
@@ -43,23 +49,19 @@ async function Conteudo({
         ) : resultado.dados.resultados.length === 0 ? (
           <EmptyState title={pagina > 1 ? "No more lists" : "No public lists yet"} href="/listas" action="Create a list"/>
         ) : (
-          <ul className={styles.grade}>
+          <ul className={styles.grade+" "+styles.publicGrade}>
             {resultado.dados.resultados.map((lista) => (
               <li key={lista.id}>
                 <Link
                   className={styles.cartao}
                   href={`/listas/${lista.id}`}
                 >
-                  <VitrineLista listaId={lista.id} titulo={lista.titulo} />
-                  <h3>{lista.titulo}</h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
-                  <span className={styles.visibilidade}>
-                    {lista.total_itens} {lista.total_itens === 1
-                      ? "album" : "albums"}
-                  </span>
+                  <Suspense fallback={<div className={styles.coverPending} aria-label="Loading list cover"/>}><CapaPublica id={lista.id} titulo={lista.titulo}/></Suspense>
+                  <div className={styles.listCopy}><h3>{lista.titulo}</h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
+                  <span className={styles.visibilidade}>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span></div>
                   
                 </Link>
                 <p className={styles.autorPublico}>
-                  By{" "}
                   <Link href={`/usuarios/${encodeURIComponent(lista.username)}`}>
                     {lista.nome_exibicao}
                   </Link>

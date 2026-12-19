@@ -1,35 +1,28 @@
-.container{max-width:var(--lm-content);margin:auto;padding:28px var(--lm-gutter) 45px}
-.back{display:inline-flex;color:var(--lm-muted);font-size:13px;padding:4px 0 20px}
-.back:hover{color:var(--lm-accent)}
-.album{display:grid;grid-template-columns:minmax(210px,340px) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,70px);padding:clamp(16px,3vw,36px);border-radius:14px;background:radial-gradient(ellipse at 7% 40%,#33362c 0%,#202024 42%,#17171a 80%);border:1px solid var(--lm-line)}
-.cover{width:100%;aspect-ratio:1;border-radius:8px;box-shadow:0 14px 32px #0005}
-.info{min-width:0;display:grid;gap:12px}
-.info h1{font-size:clamp(35px,5.7vw,84px);line-height:1;letter-spacing:-.065em}
-.artist{font-size:clamp(18px,2.3vw,30px);font-weight:550;color:var(--lm-text);line-height:1.2}
-.artist a:hover{color:var(--lm-accent)}
-.meta{font-size:14px;color:var(--lm-muted)}
-.accent{display:none}
-.corpoAlbum{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:clamp(26px,4vw,54px);margin-top:42px;align-items:start}
-.colunaFaixas,.colunaSocial{min-width:0}
-.colunaFaixas>h2{margin-bottom:18px}
-.social{display:grid;gap:23px;scroll-margin-top:140px}
-.resumo{padding:20px;background:var(--lm-panel);border:1px solid var(--lm-line);border-radius:12px}
-.resumo h2{font-size:18px;color:var(--lm-muted);margin-bottom:10px}
-.resumo p{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--lm-muted)}
-.resumo strong{font-size:36px;letter-spacing:-.05em;color:var(--lm-accent)}
-.interacoes{display:grid;gap:14px}
-.listasDoAlbum{border:1px solid var(--lm-line);border-radius:9px;background:var(--lm-panel);padding:12px}
-.listAction{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--lm-text);font-weight:600;list-style:none}
-.listAction>span{flex:1}
-.listAction:hover{color:var(--lm-accent)}
-.reviews{display:grid;gap:12px}
-.reviewLista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.reviewLista li{padding:16px;border-radius:9px;background:var(--lm-panel);border:1px solid var(--lm-line)}
-.reviewAutor a{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.reviewAutor a:hover{color:var(--lm-accent)}
-.reviewAutor span{font-size:12px;color:var(--lm-muted)}
-.reviewTexto{margin-top:10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.muted,.message{color:var(--lm-muted);font-size:14px}
-.muted a{color:var(--lm-accent);font-weight:600}
-@media(max-width:850px){.corpoAlbum{grid-template-columns:1fr}.colunaSocial{grid-row:1}.album{grid-template-columns:minmax(130px,230px) 1fr}}
-@media(max-width:550px){.album{grid-template-columns:1fr;gap:20px;padding:17px}.cover{max-width:260px;margin:auto}.info h1{font-size:38px}.info{gap:7px}.corpoAlbum{margin-top:28px;gap:28px}}
+.container{max-width:var(--lm-content);margin:auto;padding:24px var(--lm-gutter) 45px}
+.back{display:inline-flex;color:var(--lm-muted);font-size:13px;padding:3px 0 20px}.back:hover{color:var(--lm-accent)}
+.album{display:grid;grid-template-columns:minmax(185px,300px) minmax(0,1fr);align-items:start;gap:clamp(22px,3.5vw,55px);border-bottom:1px solid var(--lm-line);padding-bottom:25px}
+.cover{width:100%;aspect-ratio:1;border-radius:2px;box-shadow:9px 12px 0 #241f1c,12px 15px 0 #3d3329;position:sticky;top:90px}
+.info{min-width:0;display:grid;gap:9px;align-items:start}
+.info h1{font-family:var(--lm-serif);font-weight:400;font-size:clamp(37px,5.1vw,76px);line-height:.98;letter-spacing:-.045em}
+.artist{font-size:clamp(18px,2vw,27px);font-weight:560;line-height:1.2;color:var(--lm-text)}.artist a:hover{color:var(--lm-accent)}
+.meta{font:12px var(--font-geist-mono),monospace;color:var(--lm-accent);text-transform:uppercase;letter-spacing:.03em}
+.social{display:grid;gap:14px;scroll-margin-top:90px;min-width:0;margin-top:12px;align-items:start}
+.resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--lm-line);border-bottom:1px solid var(--lm-line)}
+.resumo h2{font-size:15px;letter-spacing:0;color:var(--lm-muted);font-weight:550}
+.resumo p{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--lm-muted);font-size:13px}
+.resumo strong{font-size:31px;font-weight:680;letter-spacing:-.06em;color:var(--lm-rating)}
+.interacoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.logCTA{display:flex;align-items:center;gap:10px;justify-self:start;padding:11px 16px;border-radius:4px;background:var(--lm-accent);color:var(--lm-bg);font-weight:700;font-size:14px}.logCTA:hover{background:var(--lm-accent-hover)}
+.listasDoAlbum{border-bottom:1px solid var(--lm-line);padding:10px 0}
+.listAction{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;list-style:none;justify-content:start}.listAction>span{flex:0 1 auto}.listAction:hover{color:var(--lm-accent)}
+.albumJump{display:flex;gap:18px;color:var(--lm-muted);font-size:13px;font-weight:600;margin-top:8px}.albumJump a:hover{color:var(--lm-accent)}
+.corpoAlbum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(23px,3vw,45px);margin-top:32px;align-items:start}
+.colunaFaixas,.reviews{min-width:0;scroll-margin-top:84px}.colunaFaixas>h2,.reviews>h2{margin-bottom:16px}
+.reviewLista{list-style:none;margin:0;padding:0}
+.reviewLista li{padding:19px 0;border-top:1px solid var(--lm-line)}
+.reviewAutor a{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.reviewAutor a:hover{color:var(--lm-accent)}.reviewAutor span{font-size:12px;color:var(--lm-muted)}
+.reviewTexto{margin-top:10px;font-family:var(--lm-serif);font-size:19px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.muted,.message{color:var(--lm-muted);font-size:14px}.muted a{color:var(--lm-accent);font-weight:600}
+@media(max-width:1180px){.interacoes{grid-template-columns:1fr}}
+@media(max-width:900px){.corpoAlbum{grid-template-columns:1fr}.album{grid-template-columns:minmax(135px,230px) 1fr}}
+@media(max-width:550px){.album{grid-template-columns:1fr;padding:0 0 20px;gap:20px}.cover{position:relative;top:auto;max-width:235px;margin:0 auto}.info h1{font-size:42px}.info{gap:7px}.corpoAlbum{margin-top:25px;gap:25px}}

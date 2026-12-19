@@ -31,3 +31,17 @@
 .faixas{min-width:0}
 @media(max-width:700px){.galeria{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}.dadosGaleria h3{font-size:14px}.dadosLinha{font-size:11px}.resultados>li{grid-template-columns:52px 1fr;padding:9px 4px;gap:10px}.capa,.icone{width:52px}.linkCapaGaleria::after{display:none}}
 @media(max-width:420px){.galeria{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.galeria{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:24px 16px}
+.linkCapaGaleria,.capaGaleria{border-radius:3px}
+.linkCapaGaleria::after{display:none}
+.dadosGaleria{padding-top:8px;gap:3px}
+.quickAction{z-index:3;position:absolute;top:8px;right:8px;padding:7px 9px;background:var(--lm-accent);color:var(--lm-bg);border-radius:3px;font-size:11px;transform:translateY(5px);opacity:0;transition:.22s}
+.albumGaleria:hover .quickAction,.albumGaleria:focus-within .quickAction,.quickAction:focus-visible{opacity:1;transform:none}.quickAction:hover{background:var(--lm-accent-hover);text-decoration:none}
+.resultados>li{border-radius:0;grid-template-columns:52px minmax(0,1fr);padding:10px 0;gap:10px}
+.capa,.icone{width:52px;border-radius:3px}
+.info h3{font-size:15px}
+@media(hover:none){.quickAction{position:relative;top:auto;right:auto;opacity:1;transform:none;background:none;padding:5px 0;color:var(--lm-accent);display:inline-block}}
+@media(max-width:700px){.galeria{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}}
+@media(max-width:430px){.galeria{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(hover:hover){.quickAction{pointer-events:none}.albumGaleria:hover .quickAction,.albumGaleria:focus-within .quickAction,.quickAction:focus-visible{pointer-events:auto}}

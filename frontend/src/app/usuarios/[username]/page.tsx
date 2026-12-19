@@ -3,6 +3,7 @@ import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visua
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
+import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { FavoritosPerfil } from "@/components/favoritos-perfil";
 import { obterUsuarioAutenticado } from "@/lib/sessao";
@@ -66,6 +67,10 @@ async function ReviewsPerfil({ reviews }: { reviews: ReviewRecente[] }) {
   );
 }
 
+async function CapaColecaoPerfil({id,titulo}:{id:number;titulo:string}){
+  const albuns=await previaListaPublica(id);
+  return <VitrineLista listaId={id} titulo={titulo} compacta albuns={albuns}/>;
+}
 async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
   const { username } = await params;
   const [resultado, usuario] = await Promise.all([consultarPerfilPublico(username), obterUsuarioAutenticado()]);
@@ -79,7 +84,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
 
   return (
     <>
-      <header className={styles.perfilHero}>
+      <div className={styles.profileSpread}><header className={styles.perfilHero}>
         <div className={styles.identidade}>
           <div className={styles.avatar} aria-label={"Initial of " + perfil.nome_exibicao} role="img">{inicial}</div>
           <div className={styles.informacoes}>
@@ -102,7 +107,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
           albuns={perfil.albuns_favoritos}
           dono={usuario?.id === perfil.id}
         />
-      ) : null}
+      ) : null}</div>
 
       <section className={styles.discografia} aria-labelledby="albuns-recentes">
         <div className={styles.tituloSecao}>
@@ -146,7 +151,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
               {perfil.listas_publicas.map((lista) => (
                 <li key={lista.id}>
                   <Link href={"/listas/" + lista.id} className={styles.capaColecao} aria-label={"Open list " + lista.titulo}>
-                    <VitrineLista listaId={lista.id} titulo={lista.titulo} compacta />
+                    <Suspense fallback={<VitrineLista listaId={lista.id} titulo={lista.titulo} compacta/>}><CapaColecaoPerfil id={lista.id} titulo={lista.titulo}/></Suspense>
                   </Link>
                   <div className={styles.listaTexto}>
                     <h3><Link href={"/listas/" + lista.id}>{lista.titulo}</Link></h3>

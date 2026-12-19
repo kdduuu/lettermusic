@@ -5,12 +5,16 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FormularioCriarLista } from "@/components/formularios-listas";
 import { VitrineLista } from "@/components/vitrine-lista";
-import { minhasListas } from "@/lib/listas";
+import { minhasListas, previaMinhaLista } from "@/lib/listas";
 import { obterTokenSessao, obterUsuarioAutenticado } from "@/lib/sessao";
 import styles from "./page.module.css";
 
 type Parametros = Promise<{ pagina?: string | string[] }>;
 
+async function CapaMinha({id,titulo,token}:{id:number;titulo:string;token:string}){
+  const albuns=await previaMinhaLista(id,token);
+  return <VitrineLista listaId={id} titulo={titulo} albuns={albuns}/>;
+}
 async function Conteudo({ searchParams }: { searchParams: Parametros }) {
   const [usuario, token, parametros] = await Promise.all([
     obterUsuarioAutenticado(), obterTokenSessao(), searchParams,
@@ -47,7 +51,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
             {resultado.dados.listas.map((lista) => (
               <li key={lista.id}>
                 <Link className={styles.cartao} href={`/listas/${lista.id}`}>
-                  <VitrineLista listaId={lista.id} titulo={lista.titulo} />
+                  <Suspense fallback={<div className={styles.coverPending} aria-label="Loading list cover"/>}><CapaMinha id={lista.id} titulo={lista.titulo} token={token}/></Suspense>
                   <h3>{lista.titulo}</h3>{lista.descricao ? <p className={styles.descricao}>{lista.descricao}</p> : null}
                   <span className={styles.visibilidade}>{lista.publica ? "Public" : "Private"}</span>
                   

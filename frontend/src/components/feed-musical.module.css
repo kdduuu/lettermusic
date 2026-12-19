@@ -14,7 +14,7 @@
 .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--lm-muted);flex-wrap:wrap}
 .meta a{font-weight:650;color:var(--lm-text);font-size:14px}
 .meta a:hover{color:var(--lm-accent)}
-.autorMarca{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#30352b;color:var(--lm-accent);font-weight:650;font-size:13px}
+.autorMarca{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#3b2922;color:var(--lm-accent);font-weight:650;font-size:13px}
 .reviewBody{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center;min-width:0}
 .capaReview{width:64px;aspect-ratio:1;border-radius:6px}
 .reviewTituloLinha{display:flex;justify-content:space-between;align-items:start;gap:8px}
@@ -34,3 +34,26 @@
 @media(max-width:850px){.reviewsPagina{grid-template-columns:1fr}}
 @media(max-width:600px){.review{padding:13px;gap:11px}.reviewBody{grid-template-columns:54px 1fr}.capaReview{width:54px}.texto,.resumo{font-size:14px}}
 .reviewsHome{grid-template-columns:1fr}
+.reviews{gap:0}
+.review{border:none;border-bottom:1px solid var(--lm-line);background:transparent;border-radius:0;padding:19px 0;transition:none;min-width:0}
+.review:hover{border-color:var(--lm-accent)}
+.reviewBody{grid-template-columns:82px minmax(0,1fr);gap:15px;align-items:start}
+.capaReview{width:100%;aspect-ratio:1;border-radius:2px}
+.reviewArt{display:block;align-self:start}
+.reviewArt:hover img{transform:scale(1.04)}
+.reviewTituloLinha{align-items:center}
+.reviewTituloLinha h3{font-size:17px;font-weight:670;line-height:1.2}
+.artista{font-size:13px;margin-top:3px}
+.texto,.resumo{font-family:var(--lm-serif);font-size:19px;line-height:1.42;margin-top:11px;color:var(--lm-text)}
+.meta{margin-top:12px;gap:7px;font-size:11px}.meta a{font-size:12px}.autorMarca{width:24px;height:24px;border-radius:3px;background:#382a24;font-size:11px}
+.reviewsPagina{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.reviewsPagina>li:first-child{grid-column:1/-1;margin-bottom:9px;border:0;padding:24px;overflow:hidden;background:var(--lm-paper);color:var(--lm-ink);border-radius:3px}
+.reviewsPagina>li:first-child .reviewBody{grid-template-columns:minmax(130px,210px) minmax(0,1fr);gap:clamp(22px,4vw,50px);align-items:center}
+.reviewsPagina>li:first-child .reviewTituloLinha h3{font-family:var(--lm-serif);font-weight:400;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.045em}
+.reviewsPagina>li:first-child .reviewTituloLinha a:hover{color:#a74325}
+.reviewsPagina>li:first-child .texto{color:var(--lm-ink);font-size:clamp(20px,2.6vw,31px);line-height:1.35;max-width:850px}
+.reviewsPagina>li:first-child .meta,.reviewsPagina>li:first-child .artista{color:#62554a}
+.reviewsPagina>li:first-child .meta a{color:var(--lm-ink)}.reviewsPagina>li:first-child .reviewNota{color:#8f3e23}.reviewsPagina>li:first-child .autorMarca{background:#c6a98e;color:var(--lm-ink)}
+.reviewsPagina>li:not(:first-child) .reviewBody{grid-template-columns:103px minmax(0,1fr)}
+@media(max-width:1000px){.reviewsPagina{grid-template-columns:1fr}.reviewsPagina>li:first-child{grid-column:auto}}
+@media(max-width:550px){.reviewBody,.reviewsPagina>li:not(:first-child) .reviewBody{grid-template-columns:60px minmax(0,1fr);gap:11px}.reviewsPagina>li:first-child{padding:14px}.reviewsPagina>li:first-child .reviewBody{grid-template-columns:85px minmax(0,1fr);gap:13px;align-items:start}.reviewsPagina>li:first-child .reviewTituloLinha h3{font-size:23px}.reviewsPagina>li:first-child .texto{font-size:18px}.texto,.resumo{font-size:17px}.reviewTituloLinha h3{font-size:14px}}

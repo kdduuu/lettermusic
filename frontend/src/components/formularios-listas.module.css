@@ -3,7 +3,7 @@
 .form input:not([type=checkbox]),.form textarea,.adicionar select{width:100%;padding:10px 12px}
 .checkbox{display:flex;align-items:center;gap:8px}
 .form button,.adicionar button,.primario{background:var(--lm-accent);color:var(--lm-bg);border:0;border-radius:7px;font-weight:650;padding:10px 14px}
-.form button:hover,.adicionar button:hover,.primario:hover{background:#f3ffac}
+.form button:hover,.adicionar button:hover,.primario:hover{background:var(--lm-accent-hover)}
 .linha{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .linha select{flex:1;min-width:120px}
 .excluir{margin-top:14px;border-top:1px solid var(--lm-line);padding-top:12px}

@@ -35,7 +35,7 @@ export default function ReviewsPage({ searchParams }: { searchParams: Parametros
     <main className={styles.container}>
       <header className={styles.cabecalhoEditorial}>
         <div>
-          <h1>Reviews<span style={{color:"var(--lm-accent)"}}>.</span></h1><p>Music through the ears of the community.</p>
+          <h1>Reviews</h1>
         </div>
         
       </header>

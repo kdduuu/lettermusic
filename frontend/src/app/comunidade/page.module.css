@@ -1,33 +1,41 @@
-.container{max-width:var(--lm-content);margin:auto;padding:38px var(--lm-gutter) 44px}
-.cabecalho{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}
+.container{max-width:var(--lm-content);margin:auto;padding:25px var(--lm-gutter) 44px}
+.cabecalho{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}
 .cabecalho h1{font-size:var(--lm-display)}
-.cabecalho p{color:var(--lm-muted);margin-top:8px}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:clamp(22px,4vw,50px);align-items:start}
-.layout h2{margin-bottom:18px;font-size:25px}
-.atividades,.membros,.obras{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.atividade{display:grid;grid-template-columns:39px minmax(0,1fr);gap:12px;background:var(--lm-panel);border:1px solid var(--lm-line);border-radius:11px;padding:17px}
-.atividade[data-activity="avaliacao"]{background:transparent;border-color:var(--lm-line)}
-.atividade article{min-width:0}
-.avatar,.avatarMembro{width:39px;aspect-ratio:1;display:grid;place-items:center;background:#333a28;border-radius:50%;font-weight:600;color:var(--lm-accent)}
-.meta{font-size:12px;color:var(--lm-muted);overflow-wrap:anywhere}
-.meta a,.membro a{font-size:14px;font-weight:650;color:var(--lm-text)}
-.meta a:hover,.membro a:hover,.obra:hover strong,.atividade h3 a:hover{color:var(--lm-accent)}
-.atividadeMusical,.listaAtividade{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
-.atividadeMusical h3,.listaAtividade h3{line-height:1.2;font-size:17px;margin:3px 0}
-.capaFeed{width:72px;aspect-ratio:1;border-radius:7px}
+.people{padding-bottom:23px;border-bottom:1px solid var(--lm-line);margin-bottom:27px;min-width:0}
+.peopleHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.peopleHeading h2{font-size:23px}.peopleHeading>span{font-size:12px;color:var(--lm-muted)}
+.membros{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.membro{min-width:0}
+.memberLink{display:grid;justify-items:center;text-align:center;gap:4px;padding:13px 6px;background:var(--lm-panel);border:1px solid var(--lm-line);border-radius:3px;min-width:0;transition:transform .2s,border-color .2s}
+.memberLink:hover{border-color:var(--lm-accent);transform:translateY(-3px)}
+.avatar,.avatarMembro{display:grid;place-items:center;width:34px;aspect-ratio:1;color:var(--lm-ink);background:#d9ad91;font-family:var(--lm-serif);font-size:20px;border-radius:3px;flex:none}
+.avatarMembro{width:51px;font-size:32px;margin-bottom:4px}
+.membro[data-color="1"] .avatarMembro{background:#d8c2dd}.membro[data-color="2"] .avatarMembro{background:#c0d5c7}.membro[data-color="3"] .avatarMembro{background:#e1cf9f}
+.memberLink strong{font-size:14px;font-weight:650}.memberLink small{font-size:11px;overflow-wrap:anywhere;color:var(--lm-muted);line-height:1.2}.memberLink small:last-child{margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(245px,.9fr);gap:clamp(22px,3vw,45px);align-items:start}
+.layout h2{margin-bottom:17px;font-size:25px}
+.atividades,.obras{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.atividades{position:relative}.atividades::before{content:"";position:absolute;left:16px;top:16px;bottom:26px;width:1px;background:var(--lm-line)}
+.atividade{display:grid;grid-template-columns:34px minmax(0,1fr);gap:13px;padding:13px 0 17px;min-width:0}
+.atividade>.avatar{position:relative;z-index:1}
+.atividade article{min-width:0;border-bottom:1px solid var(--lm-line);padding-bottom:14px}
+.meta{font-size:12px;color:var(--lm-muted);overflow-wrap:anywhere}.meta a{font-size:14px;font-weight:680;color:var(--lm-text)}
+.meta a:hover,.obra:hover strong,.atividade h3 a:hover{color:var(--lm-accent)}
+.atividadeMusical,.listaAtividade{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;align-items:start;margin-top:9px}
+.atividadeMusical h3,.listaAtividade h3{font-size:17px;line-height:1.2;margin:3px 0}
+.capaFeed{width:68px;aspect-ratio:1;border-radius:2px}
 .acaoTexto,.listaAtividade p{color:var(--lm-muted);font-size:12px}
-.resumo{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:14px;line-height:1.6;color:var(--lm-text)}
-.nota{color:var(--lm-accent);font-weight:650;margin-top:5px}
-.lateral{display:grid;gap:30px}
-.lateral>section{background:var(--lm-panel);border:1px solid var(--lm-line);border-radius:12px;padding:20px;min-width:0}
-.membro{display:grid;grid-template-columns:38px minmax(0,1fr);gap:11px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lm-line)}
-.membro:last-child{border:0}
-.avatarMembro{width:38px}
-.obra{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:12px}
-.capa{width:58px;aspect-ratio:1;border-radius:6px}
-.obra strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
-.obra p{color:var(--lm-muted);font-size:12px}
-.maisAtividades{display:none;width:100%;padding:10px;color:var(--lm-accent);border:1px solid var(--lm-line);background:var(--lm-panel);border-radius:8px;margin-top:12px}
-.mensagem{color:var(--lm-muted);padding:16px;background:var(--lm-panel);border-radius:8px}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.lateral{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media(max-width:600px){.container{padding-top:24px}.lateral{grid-template-columns:1fr}.atividade{padding:12px;grid-template-columns:32px 1fr;gap:9px}.avatar{width:32px}.atividadeMusical,.listaAtividade{grid-template-columns:58px 1fr}.capaFeed{width:58px}.maisAtividades{display:block}.atividades[data-expanded="false"]>li:nth-child(n+6){display:none}}
+.resumo{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;font-family:var(--lm-serif);font-size:19px;line-height:1.4;color:var(--lm-text)}
+.nota{color:var(--lm-rating);font-weight:650;margin-top:5px}
+.lateral{min-width:0;position:sticky;top:90px}.lateral>section{padding-top:0;min-width:0}
+.obras{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+.obra{display:grid;gap:8px;min-width:0}
+.capa{width:100%;aspect-ratio:1;border-radius:3px}
+.obra:hover img{transform:scale(1.045)}
+.obra strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere;display:block}
+.obra p,.obra small{font-size:12px;color:var(--lm-muted);line-height:1.3;overflow-wrap:anywhere}.obra small{color:var(--lm-accent)}
+.maisAtividades{display:block;width:100%;padding:11px;color:var(--lm-accent);border:1px solid var(--lm-line);background:var(--lm-panel);border-radius:3px;margin-top:12px}
+.atividades[data-expanded=false]>li:nth-child(n+6){display:none}
+.mensagem{color:var(--lm-muted);padding:16px;background:var(--lm-panel);border-radius:3px}
+@media(max-width:1100px){.membros{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.lateral{position:static}.obras{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:450px){.membros{gap:7px}.memberLink{padding:11px 4px}.memberLink strong{font-size:12px}.membro small{font-size:10px}.obras{grid-template-columns:repeat(2,minmax(0,1fr))}.atividade{gap:9px}.atividadeMusical,.listaAtividade{grid-template-columns:54px 1fr}.capaFeed{width:54px}.resumo{font-size:17px}}
