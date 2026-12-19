@@ -177,3 +177,10 @@ export async function detalheLista(
 export async function verificarMinhaLista(listaId: number, token: string): Promise<Resultado<ListaMusical>> {
   return consulta(`/listas/minhas/${listaId}`, listaValida, token);
 }
+
+// Prévia limitada para capas de listas públicas; não consulta MusicBrainz.
+export async function previaListaPublica(id: number): Promise<ItemLista[]> {
+  if (!Number.isSafeInteger(id) || id < 1) return [];
+  const r = await consulta(`/listas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens);
+  return r.ok ? r.dados : [];
+}

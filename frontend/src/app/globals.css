@@ -1,128 +1,82 @@
-/* Identidade editorial Lettermusic F09: grafite neutro, sem fundos vermelhos. */
 :root {
   color-scheme: dark;
-  --lm-bg: #1c1c1f;
-  --lm-panel: #26252a;
-  --lm-panel-raised: #2d2b31;
-  --lm-header: #171719;
-  --lm-line: #3d3b42;
-  --lm-text: #f2eeec;
-  --lm-muted: #b4abb1;
-  --lm-accent: #c97d68;
-  --lm-accent-text: #d99581;
-  --lm-serif: Georgia, "Times New Roman", serif;
+  --lm-bg:#101012; --lm-header:#151518; --lm-panel:#19191d;
+  --lm-panel-raised:#222227; --lm-line:#303036; --lm-text:#f4f2ed;
+  --lm-muted:#a6a6ad; --lm-accent:#e8f56a; --lm-accent-text:#e8f56a;
+  --lm-rating:#e8f56a; --lm-gold:var(--lm-rating); --lm-danger:#ff9191;
+  --lm-serif:var(--font-geist-sans), Arial,sans-serif;
+  --lm-content:1480px; --lm-content-compact:1200px;
+  --lm-gutter:clamp(18px,3.4vw,52px); --lm-section:clamp(32px,5vw,64px);
+  --lm-cover-radius:8px; --lm-card-radius:12px;
+  --lm-display:clamp(40px,5.5vw,78px);
 }
-* { box-sizing: border-box; }
-html { min-height: 100%; background: var(--lm-bg); scroll-behavior: smooth; }
-body {
-  margin: 0; min-height: 100vh;
-  background: var(--lm-bg); color: var(--lm-text);
-  font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased;
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--lm-bg);scroll-padding-top:125px;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--lm-bg);color:var(--lm-text);font:15px/1.55 var(--font-geist-sans),Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{font-weight:650;line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}
+main{min-width:0}
+main h1{font-size:var(--lm-display);letter-spacing:-.065em;font-weight:700}
+main h2{font-size:clamp(23px,2.3vw,34px);letter-spacing:-.045em}
+main h3{font-size:17px}
+a{color:inherit;text-decoration:none;text-underline-offset:4px}
+a,button,summary,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;max-width:100%}
+button,summary{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.65}
+button,summary,a,input,select,textarea{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,opacity .18s,transform .18s}
+:focus-visible{outline:2px solid var(--lm-accent);outline-offset:4px}
+::selection{background:var(--lm-accent);color:#121212}
+input:not([type=hidden]):not([type=checkbox]),textarea,select{background:var(--lm-panel);color:var(--lm-text);border:1px solid var(--lm-line);border-radius:8px}
+input:not([type=hidden]):not([type=checkbox]):focus,textarea:focus,select:focus{border-color:var(--lm-accent);outline:0;box-shadow:0 0 0 2px #e8f56225}
+input::placeholder,textarea::placeholder{color:#92929b}
+input[type=checkbox]{accent-color:var(--lm-accent)}
+select{min-height:42px;padding:8px 12px;cursor:pointer}
+textarea{resize:vertical}
+button{color:inherit}
+strong{font-weight:650}
+.skip-link{position:fixed;z-index:100;top:8px;left:8px;padding:12px 20px;background:var(--lm-accent);color:#101012;transform:translateY(-160%);border-radius:6px}
+.skip-link:focus{transform:none}
+#main-content{min-height:calc(100vh - 80px)}
+main{animation:lm-enter .34s cubic-bezier(.2,.8,.25,1) both}
+@keyframes lm-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.lm-cover{position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:#25252a;color:#b4b4bc}
+.lm-cover[data-cover="loading"]{background:linear-gradient(105deg,#242428 20%,#323238 48%,#242428 78%);background-size:230% 100%;animation:lm-shimmer 1.8s ease-in-out infinite}
+.lm-cover img{object-fit:cover;opacity:0;transition:opacity .28s ease,transform .35s ease}
+.lm-cover[data-cover="ready"] img{opacity:1}
+.lm-cover[data-cover="missing"]{background:radial-gradient(circle at 50% 50%,#45454d 0 3%,#25252b 4% 11%,#34343b 12% 13%,#25252b 14% 25%,#34343b 26% 27%,#1e1e23 28% 44%,#29292f 45% 46%,#212127 47%)}
+.lm-cover-mark{font-size:clamp(15px,3vw,30px);font-weight:700;color:#b8b8c0}
+@keyframes lm-shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
+.lm-status{display:grid;gap:12px;align-content:center;justify-items:start;padding:24px;border-radius:12px;background:var(--lm-panel);border:1px solid var(--lm-line);color:var(--lm-muted);margin:8px 0}
+.lm-status strong{color:var(--lm-text);font-size:19px;letter-spacing:-.03em}
+.lm-status a,.lm-status button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--lm-accent);border:1px solid var(--lm-accent);color:#161713;font-weight:650;border-radius:7px}
+.lm-status a:hover,.lm-status button:hover{background:#f2ffa4}
+.lm-status-icon{display:grid;place-items:center;width:36px;height:36px;background:#2c2d24;border-radius:50%;color:var(--lm-accent);font-size:18px}
+.lm-skeleton{margin:12px 0 24px;display:grid;gap:16px}
+.lm-skeleton-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px}
+.lm-skeleton-item{display:grid;gap:9px;min-width:0}
+.lm-skeleton-piece{display:block;border-radius:8px;background:linear-gradient(100deg,#202025 20%,#303037 48%,#202025 78%);background-size:230% 100%;animation:lm-shimmer 1.8s ease-in-out infinite}
+.lm-skeleton-art{aspect-ratio:1}
+.lm-skeleton-line{height:11px;width:78%}
+.lm-skeleton-line.short{width:48%;height:9px}
+.lm-skeleton[data-kind="rows"] .lm-skeleton-grid{grid-template-columns:1fr}
+.lm-skeleton[data-kind="rows"] .lm-skeleton-item{grid-template-columns:56px minmax(0,1fr);align-items:center}
+.lm-skeleton[data-kind="rows"] .lm-skeleton-line.short{grid-column:2}
+.lm-skeleton[data-kind="hero"] .lm-skeleton-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lm-skeleton[data-kind="hero"] .lm-skeleton-art{aspect-ratio:1.2}
+.lm-skeleton .lm-skeleton-label{font-size:13px;color:var(--lm-muted)}
+.lm-footer{max-width:var(--lm-content);margin:45px auto 0;padding:24px var(--lm-gutter) 30px;border-top:1px solid var(--lm-line);color:var(--lm-muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lm-footer strong{color:var(--lm-text)}
+.lm-footer a:hover{color:var(--lm-accent)}
+@media(max-width:700px){
+  html{scroll-padding-top:130px}
+  :root{--lm-gutter:16px;--lm-section:35px;--lm-display:42px}
+  body{font-size:14px}
+  .lm-skeleton-grid{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lm-skeleton[data-kind="hero"] .lm-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lm-skeleton[data-kind="hero"] .lm-skeleton-item:last-child{display:none}
 }
-button, input, textarea, select { font-family: inherit; }
-button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-::selection { background: #754638; color: #fff; }
-:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-
-/* F09.6 — escala AOTY: densidade nativa em 100%, nunca zoom global. */
-:root { --lm-content: 1120px; --lm-content-compact: 1030px; }
-body { font-size: 14px; line-height: 1.45; }
-
-
-/* F09.8 — controles nativos, com seta e estados coerentes em todo o site. */
-select:not([multiple]):not([size]) {
-  appearance: none;
-  color-scheme: dark;
-  padding-inline-end: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23b4abb1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px;
-}
-select option { background: var(--lm-panel-raised); color: var(--lm-text); }
-select:not(:disabled) { cursor: pointer; }
-
-
-/* F09.9 — mesmo menu de seleção em todos os formulários.
-   Melhoria progressiva: preserva o select nativo, inclusive teclado e validação. */
-select:not([multiple]):not([size]) {
-  min-height: 38px;
-  border-radius: 6px;
-  border: 1px solid #56505a;
-  background-color: var(--lm-panel-raised);
-  color: var(--lm-text);
-}
-select:not([multiple]):not([size]):hover:not(:disabled) { border-color: #807681; }
-@supports (appearance: base-select) and selector(::picker(select)) {
-  select:not([multiple]):not([size]) {
-    appearance: base-select;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    background-image: none;
-  }
-  select:not([multiple]):not([size])::picker(select) {
-    appearance: base-select;
-    margin-block: 5px;
-    padding: 4px;
-    border: 1px solid #56505a;
-    border-radius: 7px;
-    background: var(--lm-panel);
-    color: var(--lm-text);
-    box-shadow: 0 8px 24px #0006;
-    max-block-size: min(320px, 55vh);
-    overflow: auto;
-  }
-  select:not([multiple]):not([size])::picker-icon {
-    color: var(--lm-muted);
-    font-size: 12px;
-  }
-  select:not([multiple]):not([size]):open::picker-icon { rotate: 180deg; }
-  select:not([multiple]):not([size]) option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 34px;
-    padding: 8px 10px;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--lm-text);
-    font-size: 13px;
-    cursor: pointer;
-  }
-  select:not([multiple]):not([size]) option:checked {
-    background: #3b383f;
-    color: var(--lm-text);
-  }
-  select:not([multiple]):not([size]) option:is(:hover, :focus-visible):not(:disabled) {
-    background: #464149;
-    color: var(--lm-text);
-  }
-  select:not([multiple]):not([size]) option::checkmark {
-    order: 1;
-    margin-inline-start: auto;
-    color: var(--lm-accent);
-  }
-  select:not([multiple]):not([size]) option:disabled {
-    color: var(--lm-muted);
-    opacity: .65;
-    cursor: default;
-  }
-}
-
-/* F09.12 — refinamento final. */
-button:disabled { cursor: not-allowed; }
-input, select, textarea { max-width: 100%; }
-@media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; }
-}
-
-/* Editorial system: a shared rhythm and restrained, warm-neutral paper tones. */
-:root { --lm-bg:#1b1b1e; --lm-panel:#25252a; --lm-panel-raised:#2d2d32; --lm-line:#3b3b40; --lm-text:#f3efea; --lm-muted:#b9b4b6; --lm-accent:#c97d68; --lm-rating:var(--lm-accent); --lm-gold:var(--lm-rating); --lm-gutter:15px; --lm-section:34px; --lm-cover-radius:4px; }
-body { background:var(--lm-bg); }
-a { text-underline-offset:3px; }
-@media(max-width:650px) { :root { --lm-gutter:12px; --lm-section:26px; } }
-
-:root { --lm-card-radius:7px; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.lm-cover[data-cover="missing"][data-edition="1"]{background:radial-gradient(circle,#544b5a 0 3%,#2c2731 4% 11%,#46394b 12% 13%,#2c2731 14% 25%,#46394b 26% 27%,#241f2a 28% 44%,#3d3344 45% 46%,#2b2632 47%)}
+.lm-cover[data-cover="missing"][data-edition="2"]{background:radial-gradient(circle,#4e5848 0 3%,#293329 4% 11%,#43503f 12% 13%,#293329 14% 25%,#43503f 26% 27%,#202920 28% 44%,#374538 45% 46%,#263127 47%)}
+.lm-cover[data-cover="missing"][data-edition="3"]{background:radial-gradient(circle,#635246 0 3%,#392d29 4% 11%,#524139 12% 13%,#392d29 14% 25%,#524139 26% 27%,#2b2321 28% 44%,#483931 45% 46%,#342924 47%)}

@@ -26,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <SiteHeader />
-        {children}
+        <div id="main-content">{children}</div>
+        <footer className="lm-footer"><strong>Lettermusic.</strong><span>Discover, log, rate and share music.</span><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz</a></footer>
       </body>
     </html>
   );

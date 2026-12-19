@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requisitarBackend } from "@/lib/backend";
 import { CapaAlbum } from "@/components/capa-album";
 import { obterCapaAlbum } from "@/lib/catalogo";
-import { TentarNovamente } from "@/components/tentar-novamente";
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { MBID_VALIDO } from "@/lib/estado-album";
 import { obterTokenSessao, obterUsuarioAutenticado } from "@/lib/sessao";
 import styles from "./page.module.css";
@@ -194,9 +194,9 @@ async function ConteudoBiblioteca({ searchParams }: { searchParams: Parametros }
         ))}
       </nav>
       <section className={styles.libraryContent} aria-label={categoria.titulo}>
-        {itens === null ? <p role="alert" className={styles.mensagem}>Unable to load your collection. <TentarNovamente /></p>
-          : !itens.length ? <p className={styles.mensagem}>Nothing here yet.</p>
-          : <Suspense fallback={<p className={styles.mensagem}>Loading covers…</p>}>
+        {itens === null ? <ErrorState message="Unable to load your collection."/>
+          : !itens.length ? <EmptyState title="Nothing here yet" message="Start building your music library." href="/albuns" action="Explore albums"/>
+          : <Suspense fallback={<LoadingState label="Loading collection…" count={6}/>}>
               <Collection registros={itens} tipo={categoria.tipo} />
             </Suspense>}
         {itens !== null && (pagina > 1 || itens.length === 20) ? (
@@ -218,7 +218,7 @@ export default function BibliotecaPage({
 }) {
   return (
     <main className={styles.container}>
-      <Suspense fallback={<p className={styles.mensagem}>Loading library…</p>}>
+      <Suspense fallback={<LoadingState label="Loading library…" count={6}/>}>
         <ConteudoBiblioteca searchParams={searchParams} />
       </Suspense>
     </main>

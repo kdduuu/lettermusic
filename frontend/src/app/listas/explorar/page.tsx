@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { obterListasPublicas } from "@/lib/listas-publicas";
 import { VitrineLista } from "@/components/vitrine-lista";
@@ -38,15 +39,9 @@ async function Conteudo({
 
       <section className={styles.listagem}>
         {!resultado.ok ? (
-          <p role="alert" className={styles.erro}>
-            {resultado.mensagem}
-          </p>
+          <ErrorState message={resultado.mensagem}/>
         ) : resultado.dados.resultados.length === 0 ? (
-          <p className={styles.vazio}>
-            {pagina > 1
-              ? "No more lists."
-              : "No public lists yet."}
-          </p>
+          <EmptyState title={pagina > 1 ? "No more lists" : "No public lists yet"} href="/listas" action="Create a list"/>
         ) : (
           <ul className={styles.grade}>
             {resultado.dados.resultados.map((lista) => (
@@ -56,7 +51,7 @@ async function Conteudo({
                   href={`/listas/${lista.id}`}
                 >
                   <VitrineLista listaId={lista.id} titulo={lista.titulo} />
-                  <h3>{lista.titulo}</h3>
+                  <h3>{lista.titulo}</h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
                   <span className={styles.visibilidade}>
                     {lista.total_itens} {lista.total_itens === 1
                       ? "album" : "albums"}
@@ -107,7 +102,7 @@ export default function ExplorarListasPage({
     <main className={styles.container}>
       <Suspense
         fallback={
-          <p className={styles.vazio}>Loading lists…</p>
+          <LoadingState label="Loading lists…" count={4}/>
         }
       >
         <Conteudo searchParams={searchParams} />
@@ -115,3 +110,4 @@ export default function ExplorarListasPage({
     </main>
   );
 }
+

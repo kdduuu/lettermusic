@@ -1,49 +1,20 @@
-.form { display: grid; gap: 10px; }
-.form label, .adicionar label { font-size: 14px; font-weight: 600; }
-.form input:not([type="checkbox"]), .form textarea, .adicionar select, .buscar input {
-  width: 100%; font: inherit; color: #f5f5f5; background: #292929;
-  border: 1px solid #595959; border-radius: 7px; padding: 12px 13px;
-}
-.form textarea { resize: vertical; }
-.checkbox { display: flex; gap: 9px; align-items: center; margin-top: 6px; }
-.checkbox input { accent-color: var(--lm-accent); width: 16px; height: 16px; }
-.ajuda { color: #b3b3b3; font-size: 12px; margin: 0; }
-.form button, .adicionar button, .botaoBusca button, .controles button, .excluir button {
-  font: inherit; font-size: 13px; cursor: pointer; color: #f5f5f5;
-  border: 1px solid #747474; background: #262626; border-radius: 7px; padding: 10px 14px;
-}
-.form button:hover, .adicionar button:hover, .botaoBusca button:hover, .controles button:hover { background: #393939; }
-.form button:disabled, .adicionar button:disabled, .botaoBusca button:disabled, .controles button:disabled, .excluir button:disabled { opacity: .6; cursor: progress; }
-.form .primario { background: #f2f2f2; color: #191919; border-color: #f2f2f2; justify-self: start; }
-.sucesso, .erro { color: #b4d9b8; font-size: 13px; margin: 0; }
-.erro { color: #ffa2a9; }
-.excluir { margin-top: 25px; border-top: 1px solid #4e4e4e; padding-top: 18px; }
-.excluir summary { cursor: pointer; color: #ed9fa5; font-size: 13px; }
-.excluir p { font-size: 13px; color: #c6c6c6; }
-.excluir form { display: grid; justify-items: start; gap: 9px; }
-.excluir .perigo { border-color: #9b5660; color: #ffc4c8; }
-.adicionar { display: grid; gap: 10px; margin-top: 20px; max-width: 620px; }
-.linha { display: flex; gap: 10px; flex-wrap: wrap; }
-.linha select { flex: 1; min-width: 200px; }
-.botaoBusca { display: grid; gap: 5px; margin-top: 10px; }
-.botaoBusca button { justify-self: start; }
-.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.controles button { padding: 7px 10px; font-size: 12px; }
-.controles .sucesso, .controles .erro { flex-basis: 100%; }
-.form input:focus-visible, .form textarea:focus-visible, .form button:focus-visible,
-.adicionar select:focus-visible, .adicionar button:focus-visible, .controles button:focus-visible,
-.botaoBusca button:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 2px; }
-
-/* F09 - inputs e ações sempre dentro da paleta neutra. */
-.form input:not([type="checkbox"]), .form textarea, .adicionar select { background: #302d34; color: #f1edef; border-color: #625962; border-radius: 7px; }
-.form button, .adicionar button, .botaoBusca button, .controles button, .excluir button { background: #37333a; color: #f2eaee; border-color: #625b65; }
-.form .primario { background: #ede5e8; color: #232026; border-color: #ede5e8; }
-.ajuda { color: #b3aab1; }
-.excluir { border-color: #49454e; }
-
-
-/* F09.6 — edição de listas compacta sem ocultar ações. */
-.form { gap: 9px; }
-.form label,.adicionar label { font-size: 12px; }
-.form input:not([type="checkbox"]),.form textarea,.adicionar select,.buscar input { padding: 9px 11px; font-size: 13px; }
-.form button,.adicionar button,.botaoBusca button,.controles button,.excluir button { font-size: 12px; padding: 9px 12px; }
+.form,.adicionar{display:grid;gap:10px;margin-top:10px}
+.form label,.adicionar label{font-size:13px;font-weight:600;color:var(--lm-text)}
+.form input:not([type=checkbox]),.form textarea,.adicionar select{width:100%;padding:10px 12px}
+.checkbox{display:flex;align-items:center;gap:8px}
+.form button,.adicionar button,.primario{background:var(--lm-accent);color:var(--lm-bg);border:0;border-radius:7px;font-weight:650;padding:10px 14px}
+.form button:hover,.adicionar button:hover,.primario:hover{background:#f3ffac}
+.linha{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.linha select{flex:1;min-width:120px}
+.excluir{margin-top:14px;border-top:1px solid var(--lm-line);padding-top:12px}
+.excluir summary{color:var(--lm-danger);font-size:13px;font-weight:600}
+.perigo{background:#44282f!important;color:#ffb3b3!important;border:1px solid #824957!important}
+.controles{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.controles form{margin:0}
+.controles button,.botaoBusca button{display:grid;place-items:center;background:var(--lm-panel-raised);border:1px solid var(--lm-line);border-radius:6px;width:32px;height:32px}
+.controles button:hover,.botaoBusca button:hover{color:var(--lm-accent);border-color:var(--lm-accent)}
+.botaoBusca{display:flex;align-items:center;gap:8px}
+.erro,.sucesso{padding:8px;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
+.erro{background:#38262b;color:#ffb9b9}.sucesso{background:#2b3823;color:#d9efb2}
+.ajuda,.buscar{font-size:13px;color:var(--lm-muted)}
+.buscar:hover{color:var(--lm-accent)}

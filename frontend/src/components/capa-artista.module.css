@@ -1,19 +1,6 @@
-.capa {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #56565d;
-  border-radius: 7px;
-  background: #373a40;
-  color: var(--lm-text);
-}
-.mini { width: 80px; height: 80px; flex: 0 0 80px; }
-.grande { width: 156px; height: 156px; flex: 0 0 156px; border-radius: 9px; }
-.monograma { font: 700 34px/1 var(--lm-serif); }
-.grande .monograma { font-size: 74px; }
-@media(max-width:560px) {
-  .mini { width: 65px; height: 65px; flex-basis: 65px; }
-  .mini .monograma { font-size: 28px; }
-  .grande { width: 108px; height: 108px; flex-basis: 108px; }
-  .grande .monograma { font-size: 52px; }
-}
+.capa{display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 25% 20%,#383e39,#1e2220 55%,#171a18);color:var(--lm-accent);border:1px solid #414a3c;border-radius:50%;flex:none}
+.capa::after{content:"";position:absolute;inset:8%;border:1px solid #e8f56126;border-radius:50%}
+.monograma{font-weight:350;letter-spacing:-.065em;font-size:35px;line-height:1}
+.mini{width:clamp(52px,5vw,68px);aspect-ratio:1}
+.grande{width:clamp(110px,17vw,210px);aspect-ratio:1}
+.grande .monograma{font-size:clamp(65px,11vw,140px)}

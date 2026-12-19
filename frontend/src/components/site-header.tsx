@@ -51,14 +51,16 @@ async function AreaConta() {
 
   return (
     <div className={styles.conta}>
-      <Link href={`/usuarios/${encodeURIComponent(usuario.username)}`} title={`View profile of ${usuario.nome_exibicao}`}>
-        {usuario.username}
-      </Link>
-      <Link href="/biblioteca">Library</Link>
-      <Link href="/conta">Account</Link>
-      <form action={sair}>
-        <button type="submit">Sign out</button>
-      </form>
+      <details>
+        <summary><span>{usuario.nome_exibicao}</span></summary>
+        <div className={styles.contaMenu}>
+          <Link href={`/usuarios/${encodeURIComponent(usuario.username)}`}>My profile</Link>
+          <Link href="/biblioteca">Library</Link>
+          <Link href="/listas">My lists</Link>
+          <Link href="/conta">Account</Link>
+          <form action={sair}><button type="submit">Sign out</button></form>
+        </div>
+      </details>
     </div>
   );
 }

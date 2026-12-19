@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
 import { catalogoLocal, obterPagina } from "@/lib/exploracao";
@@ -19,7 +20,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
   const pagina = obterPagina(params.pagina);
   const [resultado, notas] = await Promise.all([
     catalogoLocal(termo, tipo, pagina),
-    consultarDestaques("melhor-avaliadas"),
+    consultarDestaques("melhor-avaliadas", 24),
   ]);
   const avaliacoes = Object.fromEntries(
     notas.ok ? notas.dados
@@ -56,7 +57,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
             </div>
             <Paginacao pagina={pagina} temProxima={resultado.dados.tem_proxima} endereco={`/albuns?${p}`} />
           </>
-        ) : <p role="alert" className={styles.message}>{resultado.mensagem}</p>}
+        ) : <ErrorState message={resultado.mensagem}/>}
       </section>
     </>
   );
@@ -67,13 +68,14 @@ export default function AlbunsPage({ searchParams }: { searchParams: Parametros 
     <main className={styles.container}>
       <section className={styles.hero + " " + styles.catalogoHero}>
         
-        <h1>Albums</h1>
+        <div><h1>Albums<span style={{color:"var(--lm-accent)"}}>.</span></h1><p>Explore the music cataloged by the community.</p></div>
         
         <Link href="/buscar" className={styles.linkExternoCatalogo}>Search full catalog</Link>
       </section>
-      <Suspense fallback={<p className={styles.message}>Loading catalog…</p>}>
+      <Suspense fallback={<LoadingState label="Loading catalog…" count={12}/>}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
+

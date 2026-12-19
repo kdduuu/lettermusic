@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
@@ -54,10 +55,10 @@ async function ResultadosDiscografia({ id, pagina, tipo, ordem, endereco }: {
             {itens.length ? categories.map(group=>{
               const records=itens.filter(item=>category(item)===group.key);
               return records.length?<section key={group.key} className={visual.releaseGroup}><h3>{group.label}</h3><ResultadosMusicais itens={records} categoria="albuns" apresentacao="galeria"/></section>:null;
-            }):<p className={styles.message}>No releases found.</p>}
+            }):<EmptyState title="No releases found" message="Try a different release type."/>}
             <Paginacao pagina={pagina} temProxima={obras.dados.tem_proxima} endereco={endereco} />
           </>
-        ) : <p role="alert" className={styles.message}>{obras.mensagem}</p>}
+        ) : <ErrorState message={obras.mensagem}/>}
     </>
   );
 }
@@ -73,7 +74,7 @@ async function Conteudo({ params, searchParams }: Props) {
   const ordem = filtros.ordem === "antigos" || filtros.ordem === "recentes" ? filtros.ordem : "catalogo";
   const endereco = `/artistas/${id}?${new URLSearchParams({ tipo, ordem })}`;
   const perfil = await artista(id);
-  if (!perfil.ok) return <p role="alert" className={styles.message}>{perfil.mensagem}</p>;
+  if (!perfil.ok) return <ErrorState message={perfil.mensagem}/>;
 
   return (
     <>
@@ -101,7 +102,7 @@ async function Conteudo({ params, searchParams }: Props) {
         </form>
         <Suspense
           key={`${id}-${pagina}-${tipo}-${ordem}`}
-          fallback={<p className={styles.message}>Loading discography…</p>}
+          fallback={<LoadingState label="Loading discography…" count={6}/>}
         >
           <ResultadosDiscografia id={id} pagina={pagina} tipo={tipo} ordem={ordem} endereco={endereco} />
         </Suspense>
@@ -114,9 +115,10 @@ export default function ArtistaPage(props: Props) {
   return (
     <main className={styles.container}>
       <Link href="/buscar" className={visual.voltar}>← Search</Link>
-      <Suspense fallback={<p className={styles.message}>Loading artist…</p>}>
+      <Suspense fallback={<LoadingState label="Loading artist…" kind="hero" count={2}/>}>
         <Conteudo {...props} />
       </Suspense>
     </main>
   );
 }
+

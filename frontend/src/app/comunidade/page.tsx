@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
 import { VitrineLista } from "@/components/vitrine-lista";
@@ -74,7 +75,7 @@ async function EmAlta({ obras }: { obras: ObraEmAlta[] }) {
 
 async function ConteudoComunidade() {
   const resultado = await consultarComunidade();
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
   const { dados } = resultado;
   return (
     <div className={styles.layout}>
@@ -82,7 +83,7 @@ async function ConteudoComunidade() {
         <h2 id="atividades">Recent activity</h2>
         {dados.atividades.length ? <AtividadesResponsivas total={dados.atividades.length}>
           {dados.atividades.map((item) => <ItemAtividade key={`${item.tipo}-${item.id}`} item={item} />)}
-        </AtividadesResponsivas> : <p className={styles.mensagem}>No public activity yet.</p>}
+        </AtividadesResponsivas> : <EmptyState title="No public activity yet" href="/albuns" action="Explore albums"/>}
         
       </section>
       <aside className={styles.lateral} aria-label="Community highlights">
@@ -104,7 +105,7 @@ async function ConteudoComunidade() {
         <section aria-labelledby="em-alta">
           <h2 id="em-alta">Trending</h2>
           
-          {dados.em_alta.length ? <Suspense fallback={<p className={styles.mensagem}>Loading covers…</p>}><EmAlta obras={dados.em_alta} /></Suspense> : <p className={styles.mensagem}>Nothing trending yet.</p>}
+          {dados.em_alta.length ? <Suspense fallback={<LoadingState label="Loading albums…" kind="rows" count={4}/>}><EmAlta obras={dados.em_alta} /></Suspense> : <p className={styles.mensagem}>Nothing trending yet.</p>}
         </section>
       </aside>
     </div>
@@ -117,11 +118,11 @@ export default function ComunidadePage() {
       <header className={styles.cabecalho}>
         <div>
           
-          <h1>Community</h1>
+          <h1>Community<span style={{color:"var(--lm-accent)"}}>.</span></h1><p>Discover the people behind the music.</p>
         </div>
         
       </header>
-      <Suspense fallback={<p className={styles.mensagem}>Loading community…</p>}>
+      <Suspense fallback={<LoadingState label="Loading community…" kind="rows" count={5}/>}>
         <ConteudoComunidade />
       </Suspense>
     </main>

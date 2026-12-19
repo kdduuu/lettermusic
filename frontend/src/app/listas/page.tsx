@@ -1,3 +1,4 @@
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -32,22 +33,22 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
       </div>
 
       <details className={styles.nova}>
-        <summary aria-label="New list" title="New list"><UiIcon name="plus"/></summary>
+        <summary aria-label="New list" title="New list"><UiIcon name="plus"/> New list</summary>
         <div className={styles.formulario}><FormularioCriarLista /></div>
       </details>
 
       <section className={styles.listagem} aria-label="My lists">
         {!resultado.ok ? (
-          <p role="alert" className={styles.erro}>{resultado.mensagem}</p>
+          <ErrorState message={resultado.mensagem}/>
         ) : resultado.dados.listas.length === 0 ? (
-          <p className={styles.vazio}>{pagina > 1 ? "No more lists." : "No lists yet."}</p>
+          <EmptyState title={pagina > 1 ? "No more lists" : "No lists yet"} message="Create a list to collect albums that belong together."/>
         ) : (
           <ul className={styles.grade}>
             {resultado.dados.listas.map((lista) => (
               <li key={lista.id}>
                 <Link className={styles.cartao} href={`/listas/${lista.id}`}>
                   <VitrineLista listaId={lista.id} titulo={lista.titulo} />
-                  <h3>{lista.titulo}</h3>
+                  <h3>{lista.titulo}</h3>{lista.descricao ? <p className={styles.descricao}>{lista.descricao}</p> : null}
                   <span className={styles.visibilidade}>{lista.publica ? "Public" : "Private"}</span>
                   
                 </Link>
@@ -70,7 +71,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
 export default function ListasPage({ searchParams }: { searchParams: Parametros }) {
   return (
     <main className={styles.container}>
-      <Suspense fallback={<p className={styles.vazio}>Loading lists…</p>}>
+      <Suspense fallback={<LoadingState label="Loading lists…" count={4}/>}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
     </main>

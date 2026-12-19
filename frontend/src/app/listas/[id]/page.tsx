@@ -1,3 +1,4 @@
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,9 +86,9 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
   const resultado = await detalheLista(id, token, pagina);
   if (!resultado.ok) {
     if (resultado.status === 404) notFound();
-    return <p role="alert" className={styles.erro}>{resultado.mensagem}</p>;
+    return <ErrorState message={resultado.mensagem} retry={resultado.status >= 500}/>;
   }
-  const { lista, itens, dono, temProxima } = resultado.dados;
+  const { lista, itens, destaques, dono, temProxima } = resultado.dados;
   const ultimaPosicao = itens.length ? itens[itens.length - 1].posicao : 0;
 
   return (
@@ -98,7 +99,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
       </nav>
 
       <section className={styles.hero} aria-labelledby="titulo-lista">
-        <ColagemEditorialLista listaId={lista.id} titulo={lista.titulo} />
+        <ColagemEditorialLista listaId={lista.id} titulo={lista.titulo} albuns={destaques} />
         <div className={styles.info}>
           <span className={styles.traco} aria-hidden="true" />
           <p className={styles.etiqueta}>{lista.publica ? "Public" : "Private"}</p>
@@ -117,20 +118,20 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
           </div>
           {dono ? <div className={styles.listToolbar}>
             <details className={styles.editPopover}>
-              <summary title="Edit list" aria-label="Edit list"><UiIcon name="pen"/></summary>
+              <summary title="Edit list" aria-label="Edit list"><UiIcon name="pen"/> Edit list</summary>
               <div className={styles.editPanel}><FormularioEditarLista key={lista.atualizada_em ?? lista.criada_em} lista={lista}/><FormularioExcluirLista id={lista.id}/></div>
             </details>
-            <Link href={"/buscar?lista="+lista.id} className={styles.iconLink} title="Add an album" aria-label="Add an album"><UiIcon name="plus"/></Link>
+            <Link href={"/buscar?lista="+lista.id} className={styles.iconLink} title="Add an album" aria-label="Add an album"><UiIcon name="plus"/> Add album</Link>
           </div> : null}
         </div>
         {itens.length ? (
-          <Suspense fallback={<p className={styles.vazio}>Loading albums…</p>}>
+          <Suspense fallback={<LoadingState label="Loading albums…" kind="rows" count={5}/>}>
             <GradeDeAlbuns
               itens={itens} dono={dono} listaId={lista.id}
               ultimaPosicao={ultimaPosicao} temProxima={temProxima} pagina={pagina}
             />
           </Suspense>
-        ) : <p className={styles.vazio}>No albums on this page.</p>}
+        ) : <EmptyState title="No albums on this page" href={dono?"/buscar?lista="+lista.id:undefined} action={dono?"Add an album":undefined}/>}
 
         {pagina > 1 || temProxima ? (
           <nav className={styles.paginacao} aria-label="List pages">
@@ -148,10 +149,11 @@ export default function ListaDetalhePage({ params, searchParams }: { params: Par
   return (
     <main className={styles.container}>
       <div className={styles.interior}>
-        <Suspense fallback={<p className={styles.vazio}>Loading list…</p>}>
+        <Suspense fallback={<LoadingState label="Loading list…" kind="hero" count={2}/>}>
           <Conteudo params={params} searchParams={searchParams} />
         </Suspense>
       </div>
     </main>
   );
 }
+

@@ -63,7 +63,7 @@ function Editor({albuns, fechar}: {albuns: AlbumFavorito[]; fechar: () => void})
 
 export function FavoritosPerfil({albuns,dono}: {albuns: AlbumFavorito[]; dono: boolean}) {
   const [editing,setEditing] = useState(false);
-  return <section className={styles.section} aria-label="Favorite albums">
+  return <section className={styles.section} aria-label="Favorite albums"><h2>Favorite albums</h2>
     <div className={styles.line}>
       <div className={styles.grid}>
         {albuns.map(album=><Link href={"/albuns/"+encodeURIComponent(album.id_musicbrainz)} key={album.id_musicbrainz} title={album.titulo+" — "+(album.artista??"Unknown artist")} aria-label={album.titulo+" — "+(album.artista??"Unknown artist")} className={styles.album}><Cover album={album}/></Link>)}
@@ -74,3 +74,4 @@ export function FavoritosPerfil({albuns,dono}: {albuns: AlbumFavorito[]; dono: b
     {editing&&dono?<Editor albuns={albuns} fechar={()=>setEditing(false)}/>:null}
   </section>;
 }
+

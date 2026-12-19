@@ -1,211 +1,32 @@
-.header {
-  background: #171717;
-  color: #fff;
-}
-
-.inner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 14px 28px;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  flex-wrap: wrap;
-}
-
-.brand {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -1px;
-  color: #fff;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.brand span { color: var(--lm-accent); }
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.5vw, 24px);
-  flex: 1;
-  flex-wrap: wrap;
-  font-size: 14px;
-}
-
-.nav a { color: #fff; text-decoration: none; }
-.nav span { color: #9e9e9e; cursor: default; }
-
-.search {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  width: min(100%, 290px);
-}
-
-.search input {
-  font: inherit;
-  min-width: 0;
-  flex: 1;
-  border-radius: 8px;
-  border: 1px solid #414141;
-  padding: 11px 13px;
-  color: #fff;
-  background: #2e2e2e;
-}
-
-.search input::placeholder { color: #c2c2c2; }
-
-.search button {
-  font: inherit;
-  color: #fff;
-  background: #2e2e2e;
-  border: 1px solid #414141;
-  border-radius: 8px;
-  padding: 11px 14px;
-  cursor: pointer;
-}
-
-.heroSearch { width: min(100%, 560px); margin-top: 28px; }
-.heroSearch input { background: #fff; border-color: #d7d4d2; color: #171717; }
-.heroSearch input::placeholder { color: #777; }
-.heroSearch button { background: #171717; border-color: #171717; color: #fff; }
-
-.conta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-}
-.conta a { color: #fff; text-decoration: none; white-space: nowrap; }
-.conta a:hover { text-decoration: underline; }
-.conta button {
-  background: none;
-  border: 0;
-  color: #c0c0c0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-}
-.aguardando { color: #999; font-size: 13px; }
-
-.search input:focus-visible,
-.search button:focus-visible,
-.nav a:focus-visible,
-.brand:focus-visible,
-.conta a:focus-visible,
-.conta button:focus-visible {
-  outline: 2px solid var(--lm-accent);
-  outline-offset: 2px;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (max-width: 1120px) {
-  .inner { gap: 18px; }
-  .nav { order: 3; width: 100%; flex-basis: 100%; }
-  .search { margin-left: auto; }
-}
-@media (max-width: 650px) {
-  .inner { padding: 16px; }
-  .brand { font-size: 24px; }
-  .search { width: 100%; order: 4; }
-  .nav { font-size: 12px; }
-}
-/* F09 - cabeçalho consistente em todas as rotas. */
-.header { background: #171719; border-bottom: 1px solid #302d33; }
-.inner { max-width: 1360px; padding: 18px 28px; gap: clamp(16px, 2vw, 32px); }
-.brand { font-size: 29px; letter-spacing: -.045em; }
-.brand span { color: var(--lm-accent); }
-.nav { gap: clamp(12px, 1.6vw, 25px); }
-.nav a { position: relative; padding: 7px 0; font-size: 13px; color: #ddd6da; transition: color .2s ease; }
-.nav a:hover, .nav a:focus-visible { color: #fff; }
-.nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: var(--lm-accent); transition: right .2s ease; }
-.nav a:hover::after, .nav a:focus-visible::after { right: 0; }
-.search input { background: #29272e; border-color: #48444c; border-radius: 7px; }
-.search button { background: #302e34; border-color: #4a464f; border-radius: 7px; }
-.search button:hover { background: #3b3840; }
-.heroSearch { width: min(100%, 560px); }
-.heroSearch input { background: #29272e; color: #f4eff1; border-color: #57505a; }
-.heroSearch input::placeholder { color: #a9a0a7; }
-.heroSearch button { background: #eee7e9; color: #1e1c20; border-color: #eee7e9; }
-.heroSearch button:hover { background: #fff; }
-.conta { gap: 15px; }
-.conta a { color: #d9d1d6; }
-.conta a:hover { color: #fff; }
-@media (max-width: 650px) { .inner { padding: 15px 18px; } .nav { row-gap: 10px; } .nav a { font-size: 12px; } }
-
-/* F09.5 — navegação mais legível em escalas menores. */
-.nav a { font-size: 14px; }
-.conta { font-size: 14px; }
-@media(max-width: 650px) { .nav a { font-size: 13px; } }
-
-
-/* F09.6 — cabeçalho mais fino, a música ocupa mais da primeira dobra. */
-.inner { max-width: 1180px; padding: 12px 22px; gap: 19px; }
-.brand { font-size: 24px; }
-.nav { gap: clamp(12px,1.35vw,21px); }
-.nav a { font-size: 12px; padding: 5px 0; }
-.conta { font-size: 12px; gap: 11px; }
-.search { width: min(100%,253px); gap: 7px; }
-.search input { padding: 8px 10px; font-size: 12px; }
-.search button { padding: 8px 11px; font-size: 12px; }
-@media(max-width:1120px) { .nav { gap: 16px; } .inner { gap: 14px; } }
-@media(max-width:650px) {
-  .inner { padding: 12px 16px; }
-  .brand { font-size: 23px; }
-  .nav a { font-size: 13px; }
-  .search { width: 100%; }
-  .search input, .search button { padding: 10px 12px; }
-}
-
-/* F09.10 — foco visível sem moldura vermelha agressiva. */
-.nav a:focus-visible, .brand:focus-visible, .conta a:focus-visible, .conta button:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 3px; border-radius: 4px; }
-
-/* F09.11 — um único indicador de foco na navegação, sem contorno duplicado. */
-.nav a:focus-visible, .brand:focus-visible, .conta a:focus-visible, .conta button:focus-visible {
-  outline: 2px solid transparent;
-  text-decoration: underline;
-  text-decoration-color: var(--lm-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-.nav a:focus-visible::after { right: 100%; }
-@media(forced-colors:active) {
-  .nav a:focus-visible, .brand:focus-visible, .conta a:focus-visible, .conta button:focus-visible { outline-color: Highlight; }
-}
-
-/* F09.12 — refinamento final. */
-.nav a[aria-current] { color: var(--lm-text); }
-.nav a[aria-current]::after { right: 0; }
-.nav a:focus-visible { outline: 2px solid var(--lm-accent); outline-offset: 3px; text-decoration: none; }
-.nav a:focus-visible::after { right: 100%; }
-.nav a[aria-current]:focus-visible::after { right: 0; }
-.nav a, .conta { font-size: 13px; }
-.conta { flex-wrap: wrap; }
-@media(max-width:650px) { .nav { gap: 10px 15px; } .conta { gap: 10px; } .search { flex-basis: 100%; margin-left: 0; } }
-@media(prefers-reduced-motion:reduce) { .nav a, .nav a::after { transition: none; } }
-
-/* The masthead follows the same horizontal measure as the content. */
-.inner { max-width:var(--lm-content); gap:17px; }
-.brand { font-size:26px; letter-spacing:-.065em; }
-.header { border-bottom-color:var(--lm-line); }
-.nav { gap:16px; }
-.nav a { font-weight:500; }
-.search { width:min(100%,218px); }
-.search input,.search button { border-radius:4px; }
-@media(max-width:1120px) { .inner { gap:12px; } }
-@media(max-width:650px) { .inner { padding:12px 16px; } .search { width:100%; } .nav { gap:10px 16px; } }
-
-.search button { display:grid; place-items:center; min-width:35px; min-height:34px; padding:7px; }
+.header{position:sticky;top:0;z-index:30;background:#101012ed;backdrop-filter:blur(18px);border-bottom:1px solid var(--lm-line)}
+.inner{max-width:var(--lm-content);margin:auto;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(140px,250px) auto;align-items:center;gap:clamp(16px,2.1vw,34px);padding:15px var(--lm-gutter);min-height:72px}
+.brand{font-size:24px;letter-spacing:-.07em;font-weight:750;white-space:nowrap;line-height:1}
+.brand span{color:var(--lm-accent);font-size:30px;vertical-align:-2px}
+.nav{display:flex;gap:clamp(12px,1.7vw,26px);align-items:center;white-space:nowrap;min-width:0}
+.nav a{font-size:13px;font-weight:570;color:var(--lm-muted);position:relative;padding:10px 0}
+.nav a:hover,.nav a[aria-current]{color:var(--lm-text)}
+.nav a[aria-current]::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--lm-accent);border-radius:2px}
+.search{display:flex;align-items:center;border:1px solid var(--lm-line);border-radius:8px;background:var(--lm-panel);min-width:0}
+.search:focus-within{border-color:var(--lm-accent)}
+.search input{min-width:0;width:100%;padding:10px 0 10px 12px;font-size:13px;background:transparent!important;border:0!important;box-shadow:none!important}
+.search button{border:none;background:none;padding:8px 12px;color:var(--lm-muted);display:grid;place-items:center}
+.search button:hover{color:var(--lm-accent)}
+.conta{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.conta>a,.conta button{font-size:13px;font-weight:600}
+.conta>a:last-child{background:var(--lm-accent);color:#101012;padding:9px 13px;border-radius:7px}
+.conta>a:hover{color:var(--lm-accent)}.conta>a:last-child:hover{color:#101012;background:#f3ffad}
+.conta details{position:relative}
+.conta details summary{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--lm-line);border-radius:8px;max-width:190px}
+.conta details summary::-webkit-details-marker{display:none}
+.conta details summary span{overflow:hidden;text-overflow:ellipsis}
+.conta details summary::after{content:"⌄";color:var(--lm-accent)}
+.contaMenu{position:absolute;right:0;top:calc(100% + 10px);min-width:200px;background:var(--lm-panel-raised);border:1px solid var(--lm-line);padding:6px;border-radius:10px;box-shadow:0 16px 40px #0006;display:grid;gap:2px}
+.contaMenu a,.contaMenu button{display:block;text-align:left;padding:10px 12px;background:none;border:0;border-radius:6px;width:100%;font-size:14px;color:var(--lm-text)}
+.contaMenu a:hover,.contaMenu button:hover{background:#303037;color:var(--lm-accent)}
+.aguardando{color:var(--lm-muted);font-size:13px}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.heroSearch{max-width:600px}
+@media(max-width:1120px){.inner{grid-template-columns:auto 1fr auto;gap:12px 20px}.nav{grid-row:2;grid-column:1/-1;justify-content:center}.search{grid-column:2;grid-row:1}.conta{grid-column:3;grid-row:1}.inner{padding-block:12px}.nav a{padding:4px 0}}
+@media(max-width:600px){.inner{grid-template-columns:auto 1fr auto;gap:8px;padding:10px 14px}.brand{font-size:20px}.brand span{font-size:24px}.nav{justify-content:space-between;overflow:auto;gap:17px}.nav a{font-size:12px}.search input{padding:9px 0 9px 8px;font-size:12px}.search button{padding:8px}.conta{gap:6px}.conta>a,.conta button{font-size:12px}.conta>a:last-child{padding:7px 9px}.conta details summary{max-width:95px;padding:7px}.conta .signin{display:none}}
+@media(max-width:385px){.brand{font-size:18px}.search input::placeholder{color:transparent}.nav{gap:11px}}
+:global(body:has(main[data-page="search"])) .search{visibility:hidden}

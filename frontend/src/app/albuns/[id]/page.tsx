@@ -1,3 +1,4 @@
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ async function BlocoSocial({ id }: { id: string }) {
   ]);
 
   return (
-    <section className={styles.social} aria-label="Album activity">
+    <section id="album-actions" className={styles.social} aria-label="Album activity">
       <div className={styles.resumo}>
         <h2>Ratings</h2>
         {resumo.ok ? (
@@ -37,7 +38,7 @@ async function BlocoSocial({ id }: { id: string }) {
               <span> · {resumo.dados.quantidade_avaliacoes} {resumo.dados.quantidade_avaliacoes === 1 ? "rating" : "ratings"}</span>
             </p>
           ) : <p className={styles.muted}>No ratings yet.</p>
-        ) : <p className={styles.muted} role="status">{resumo.mensagem}</p>}
+        ) : <ErrorState message={resumo.mensagem}/>}
       </div>
 
       {usuario ? (
@@ -86,9 +87,7 @@ async function BlocoSocial({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-        ) : <p className={styles.muted}>
-          {resumo.ok ? "No reviews yet." : "Reviews temporarily unavailable."}
-        </p>}
+        ) : resumo.ok ? <EmptyState title="No reviews yet"/> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
       </div>
     </section>
   );
@@ -99,14 +98,20 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
   const resultado = await detalharAlbum(id);
 
   if (!resultado.ok) {
-    return <p className={styles.message} role="alert">{resultado.mensagem}</p>;
+    const temporario = resultado.status !== 404 && resultado.status !== 422;
+    return <>
+      <ErrorState message={resultado.mensagem} retry={temporario}/>
+      {temporario ? <Suspense fallback={<LoadingState label="Loading community activity…" kind="rows" count={3}/>}>
+        <BlocoSocial id={id}/>
+      </Suspense> : null}
+    </>;
   }
 
   const { obra } = resultado;
   return (
     <>
       <article className={styles.album}>
-        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} />
+        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} sizes="(max-width: 550px) 260px, 340px" priority />
         <div className={styles.info}>
           <span className={styles.accent} aria-hidden="true" />
           <h1>{obra.titulo}</h1>
@@ -130,13 +135,13 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
         </div>
       </article>
       <div className={styles.corpoAlbum}>
-        <div className={styles.colunaFaixas}>
-          <Suspense fallback={<p className={styles.message}>Loading tracks…</p>}>
+        <div className={styles.colunaFaixas}><h2>Tracklist</h2>
+          <Suspense fallback={<LoadingState label="Loading tracks…" kind="rows" count={7}/>}>
             <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} />
           </Suspense>
         </div>
         <aside className={styles.colunaSocial}>
-          <Suspense fallback={<p className={styles.message}>Loading activity…</p>}>
+          <Suspense fallback={<LoadingState label="Loading activity…" kind="rows" count={3}/>}>
             <BlocoSocial id={id} />
           </Suspense>
         </aside>
@@ -149,7 +154,7 @@ export default function AlbumPage({ params }: { params: ParametrosAlbum }) {
   return (
     <main className={styles.container}>
       <Link href="/albuns" className={styles.back}>← Albums</Link>
-      <Suspense fallback={<p className={styles.message}>Loading album…</p>}>
+      <Suspense fallback={<LoadingState label="Loading album…" kind="hero" count={2}/>}>
         <ConteudoAlbum params={params} />
       </Suspense>
     </main>

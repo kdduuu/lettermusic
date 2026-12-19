@@ -2,9 +2,9 @@ import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
-import { buscar, obterPagina, type Categoria, type Item } from "@/lib/exploracao";
+import { buscar, catalogoLocal, obterPagina, type Categoria, type Item } from "@/lib/exploracao";
 import { MBID_VALIDO } from "@/lib/estado-album";
-import { TentarNovamente } from "@/components/tentar-novamente";
+import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { idPositivo, verificarMinhaLista } from "@/lib/listas";
 import { obterTokenSessao } from "@/lib/sessao";
 import styles from "../page.module.css";
@@ -71,7 +71,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
             </nav>
           ) : null}
 
-          <Suspense fallback={<p className={styles.message}>Searching…</p>} key={`${termo}-${categoria}-${pagina}-${artistaId ?? ""}`}>
+          <Suspense fallback={<LoadingState label="Searching…" count={4}/>} key={`${termo}-${categoria}-${pagina}-${artistaId ?? ""}`}>
             <Resultados termo={termo} categoria={categoria} pagina={pagina} listaId={permitida?.id} listaContexto={listaId ?? undefined} artistaId={artistaId} />
           </Suspense>
         </>
@@ -142,6 +142,10 @@ function escolherArtista(
   return null;
 }
 
+function vinculoLocal(artistaId?: string, artista?: Item | null) {
+  return Boolean(artistaId || artista);
+}
+
 async function SecaoResultado({
   tarefa, termo, tipo, geral, pagina,
   listaId, endereco, contexto, artistaId,
@@ -158,6 +162,8 @@ async function SecaoResultado({
 }) {
   const resultado = await tarefa;
   const artista = contexto ? await contexto : null;
+  const local = !resultado.ok && tipo === "albuns" && !vinculoLocal(artistaId, artista)
+    ? await catalogoLocal(termo, "todos", 1, 12) : null;
 
   if (geral && resultado.ok && !resultado.dados.resultados.length) {
     return null;
@@ -224,6 +230,7 @@ async function SecaoResultado({
             <ResultadosMusicais
               itens={destaque ? itens.slice(1) : itens}
               categoria={tipo}
+              apresentacao={tipo === "albuns" && !listaId ? "galeria" : "lista"}
               listaId={listaId}
             />
           )}
@@ -254,10 +261,15 @@ async function SecaoResultado({
           ) : null}
         </>
       ) : (
-        <p role="alert" className={styles.message}>
-          {resultado.mensagem}{" "}
-          <TentarNovamente />
-        </p>
+        <>
+          <ErrorState message={resultado.mensagem}/>
+          {local?.ok && local.dados.resultados.length > 0 ? (
+            <div className={styles.localFallback}>
+              <h3>From the community catalog</h3>
+              <ResultadosMusicais itens={local.dados.resultados} categoria="albuns" apresentacao={listaId ? "lista" : "galeria"} listaId={listaId}/>
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   );
@@ -271,16 +283,7 @@ async function AvisoSemResultados({
   const resultados = await Promise.all(tarefas);
 
   return resultados.every(r => r.ok && r.dados.resultados.length === 0)
-    ? <p className={styles.message}>
-        No results found.{" "}
-        <Link
-          href="https://musicbrainz.org/release/add"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Add release to MusicBrainz
-        </Link>.
-      </p>
+    ? <><EmptyState title="No results found" message="Try a different title, artist or track."/><p className={styles.message}>Missing a release? <Link href="https://musicbrainz.org/release/add" target="_blank" rel="noopener noreferrer">Add release to MusicBrainz</Link>.</p></>
     : null;
 }
 
@@ -317,7 +320,7 @@ function Resultados({
         termo,
         tipo,
         geral ? 1 : pagina,
-        geral ? 3 : 12,
+        geral ? (tipo === "albuns" ? 6 : 3) : 12,
         escolhido?.id_musicbrainz ?? artistaId,
       );
     });
@@ -351,9 +354,7 @@ function Resultados({
 
         return (
           <Suspense key={tipo} fallback={
-            <p className={styles.message}>
-              Searching {TITULOS[tipo].toLowerCase()}…
-            </p>
+            <LoadingState label={`Searching ${TITULOS[tipo].toLowerCase()}…`} kind={tipo==="albuns"?"grid":"rows"} count={3}/>
           }>
             <SecaoResultado
               tarefa={tarefa}
@@ -381,13 +382,14 @@ function Resultados({
 
 export default function BuscarPage({ searchParams }: { searchParams: Parametros }) {
   return (
-    <main className={styles.container}>
+    <main className={styles.container} data-page="search">
       <section className={styles.searchPage}>
         <h1>Search</h1>
-        <Suspense fallback={<p className={styles.message}>Loading search…</p>}>
+        <Suspense fallback={<LoadingState label="Loading search…" kind="rows" count={3}/>}>
           <Conteudo searchParams={searchParams} />
         </Suspense>
       </section>
     </main>
   );
 }
+

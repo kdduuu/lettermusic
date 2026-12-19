@@ -141,7 +141,8 @@ export function faixasAlbum(id: string) {
   return consultar(`/albuns/${encodeURIComponent(id)}/faixas`, faixasValidas);
 }
 
-export function catalogoLocal(termo: string, tipo: string, pagina: number) {
-  const params = new URLSearchParams({ termo, tipo, pagina: String(pagina) });
+export function catalogoLocal(termo: string, tipo: string, pagina: number, limite = 24) {
+  const params = new URLSearchParams({ termo, tipo, pagina: String(pagina), limite: String(limite) });
   return consultar(`/local?${params}`, paginaValida);
 }
+

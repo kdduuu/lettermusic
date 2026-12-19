@@ -1,3 +1,4 @@
+import { LoadingState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { FormularioRedefinicao } from "@/components/formularios-recuperacao";
@@ -16,9 +17,10 @@ export default function RedefinirSenhaPage() {
       <p className={styles.introducao}>
         Choose a new password.
       </p>
-      <Suspense fallback={<p>Loading form…</p>}>
+      <Suspense fallback={<LoadingState label="Loading form…" kind="rows" count={1}/>}>
         <FormularioRedefinicao />
       </Suspense>
     </main>
   );
 }
+

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
@@ -70,7 +71,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
   const [resultado, usuario] = await Promise.all([consultarPerfilPublico(username), obterUsuarioAutenticado()]);
   if (!resultado.ok) {
     if (resultado.status === 404) notFound();
-    return <p role="alert" className={styles.erro}>{resultado.mensagem}</p>;
+    return <ErrorState message={resultado.mensagem}/>;
   }
   const { perfil } = resultado;
   const inicial = Array.from(perfil.nome_exibicao.trim()).slice(0, 1).join("").toLocaleUpperCase("en-US") || "♪";
@@ -84,7 +85,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
           <div className={styles.informacoes}>
             {ano ? <p className={styles.sobretitulo}>Since {ano}</p> : null}
             <h1>{perfil.nome_exibicao}</h1>
-            <p className={styles.username}>@{perfil.username}</p>
+            <p className={styles.username}>@{perfil.username}</p>{usuario?.id===perfil.id?<Link href="/conta" style={{color:"var(--lm-accent)",fontSize:13}}>Account settings ↗</Link>:null}
             {perfil.bio ? <p className={styles.bio}>{perfil.bio}</p> : null}
           </div>
         </div>
@@ -112,10 +113,10 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
           
         </div>
         {perfil.albuns_recentes.length ? (
-          <Suspense fallback={<p className={styles.vazio}>Loading covers…</p>}>
+          <Suspense fallback={<LoadingState label="Loading albums…" count={4}/>}>
             <CapasRecentes albuns={perfil.albuns_recentes} />
           </Suspense>
-        ) : <p className={styles.vazio}>No recent activity.</p>}
+        ) : <EmptyState title="No recent activity"/>}
       </section>
 
       <div className={styles.corpoEditorial}>
@@ -127,10 +128,10 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
             </div>
           </div>
           {perfil.reviews_recentes.length ? (
-            <Suspense fallback={<p className={styles.vazio}>Loading reviews…</p>}>
+            <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}>
               <ReviewsPerfil reviews={perfil.reviews_recentes} />
             </Suspense>
-          ) : <p className={styles.vazio}>No reviews yet.</p>}
+          ) : <EmptyState title="No reviews yet"/>}
         </section>
 
         <aside className={styles.listas} aria-labelledby="listas-publicas">
@@ -155,7 +156,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
                 </li>
               ))}
             </ol>
-          ) : <p className={styles.vazio}>No public lists.</p>}
+          ) : <EmptyState title="No public lists"/>}
         </aside>
       </div>
     </>
@@ -169,10 +170,11 @@ export default function PerfilPage({ params }: { params: ParametrosPerfil }) {
         <nav className={styles.breadcrumb} aria-label="Navigation">
           <Link href="/">Discover</Link><span aria-hidden="true">/</span><span>Profile</span>
         </nav>
-        <Suspense fallback={<p className={styles.vazio}>Loading profile…</p>}>
+        <Suspense fallback={<LoadingState label="Loading profile…" kind="hero" count={2}/>}>
           <ConteudoPerfil params={params} />
         </Suspense>
       </div>
     </main>
   );
 }
+

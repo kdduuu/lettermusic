@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState, ErrorState } from "./estados-visuais";
 import { CapaAlbum } from "@/components/capa-album";
 import { CapaArtista } from "@/components/capa-artista";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
@@ -17,7 +18,7 @@ export function ResultadosMusicais({
   apresentacao?: "lista" | "galeria";
   avaliacoes?: Record<string, { media: number; quantidade: number }>;
 }) {
-  if (!itens.length) return <p className={styles.mensagem}>No results found.</p>;
+  if (!itens.length) return <EmptyState title="No results found" message="Try another title or artist."/>;
 
   if (categoria === "albuns" && apresentacao === "galeria") {
     return (
@@ -31,6 +32,7 @@ export function ResultadosMusicais({
                   url={enderecoCapaAlbum(item.id_musicbrainz)}
                   titulo={item.titulo}
                   className={styles.capaGaleria}
+                  sizes="(max-width: 420px) 46vw, (max-width: 700px) 30vw, 200px"
                 />
               </Link>
               <div className={styles.dadosGaleria}>
@@ -50,6 +52,7 @@ export function ResultadosMusicais({
                     </strong>
                   ) : null}
                 </div>
+                <Link className={styles.quickAction} prefetch={false} href={endereco + "#album-actions"}>Log / rate ↗</Link>
               </div>
             </li>
           );
@@ -144,12 +147,13 @@ export async function FaixasDoAlbum({
   return (
     <section className={styles.faixas} aria-label="Tracks">
       {!resultado.ok ? (
-        <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>
+        <ErrorState message={resultado.mensagem}/>
       ) : !resultado.dados.faixas.length ? (
-        <p className={styles.mensagem}>Tracks unavailable for this release.</p>
+        <EmptyState title="Tracklist unavailable" message="No track information was found for this release."/>
       ) : (
         <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} />
       )}
     </section>
   );
 }
+
