@@ -28,11 +28,16 @@
 .authShell .container{margin:0;border-radius:0 4px 4px 0;max-width:none;align-content:center;display:grid;box-shadow:none}
 .authArtwork{isolation:isolate;overflow:hidden;position:relative;min-height:460px;display:grid;align-items:end;padding:clamp(26px,4vw,52px);background:#202120;border:1px solid #464743;border-right:0;border-radius:4px 0 0 4px}
 .printLines{position:absolute;inset:0;isolation:isolate;overflow:hidden;z-index:-1}
-.printLines i:first-child{position:absolute;aspect-ratio:1;width:112%;right:-33%;top:-27%;border-radius:50%;background:repeating-radial-gradient(circle,#2d2e2b 0 3px,#393b36 4px 5px,#2d2e2b 6px 9px);border:1px solid #4b4c47}
-.printLines i:nth-child(2){position:absolute;width:24%;aspect-ratio:1;top:12%;right:8%;background:#c26a46;border-radius:50%;display:grid;place-items:center}
-.printLines i:nth-child(2)::after{content:"";width:10%;aspect-ratio:1;border-radius:50%;background:#202120}
+
+
+
 .wordmark{position:relative;font-weight:760;font-size:clamp(49px,6.5vw,90px);line-height:.79;letter-spacing:-.09em;color:#f3f0e8}
 .wordmark span{color:var(--lm-accent)}
 .authShell .container::before{display:none}
 .container{border-radius:4px}.form button,.form input,.form textarea{border-radius:3px}
-@media(max-width:760px){.authShell{grid-template-columns:1fr;max-width:550px;margin:24px auto}.authArtwork{min-height:150px;border-right:1px solid #464743;border-bottom:0;border-radius:4px 4px 0 0;padding:24px}.printLines i:first-child{width:72%;right:-8%;top:-80%}.printLines i:nth-child(2){width:17%;top:10%;right:18%}.wordmark{font-size:44px}.authShell .container{border-radius:0 0 4px 4px;padding:24px}}
+@media(max-width:760px){.authShell{grid-template-columns:1fr;max-width:550px;margin:24px auto}.authArtwork{min-height:150px;border-right:1px solid #464743;border-bottom:0;border-radius:4px 4px 0 0;padding:24px}.wordmark{font-size:44px}.authShell .container{border-radius:0 0 4px 4px;padding:24px}}
+
+.printLines .authRecord{position:absolute;width:112%;right:-33%;top:-27%}
+@media(max-width:760px){.printLines .authRecord{width:72%;right:-8%;top:-80%}}
+
+.account::before{display:none}.account{box-shadow:none}.account h2{overflow-wrap:anywhere}.form input,.form textarea{min-width:0}

@@ -14,9 +14,12 @@
 .sortButton{border:1px solid var(--lm-line);border-radius:7px;background:var(--lm-panel-raised);padding:10px 16px}
 .sortButton:hover{color:var(--lm-accent)}
 .releaseGroup{margin-top:28px}
-.releaseGroup h3{margin-bottom:14px;font-size:22px}
+.releaseGroup>h3{margin-bottom:14px;font-size:22px}
 @media(max-width:550px){.artistaHero{padding:18px;gap:15px}.identidade h1{font-size:36px}.releaseTabs a{font-size:12px;padding:8px 10px}}
 .artistaHero{background:none;border:none;border-radius:0;border-bottom:1px solid var(--lm-line);padding:0 0 25px;gap:25px}
 .identidade h1{font-family:var(--lm-serif);font-size:clamp(36px,4.6vw,66px);font-weight:400;letter-spacing:-.05em}
 .releaseTabs a{border-radius:0;padding:9px 10px;border-bottom:2px solid transparent}
 .releaseTabs a[aria-current]{background:none;color:var(--lm-accent);border-bottom-color:var(--lm-accent)}
+
+.sortButton{padding:10px 15px;border-radius:3px;background:var(--lm-accent);border-color:var(--lm-accent);color:var(--lm-bg);font-weight:650}.sortButton:hover{background:var(--lm-accent-hover);color:var(--lm-bg)}
+.identidade h1{overflow-wrap:anywhere}.releaseGroup>h3{font-size:22px}

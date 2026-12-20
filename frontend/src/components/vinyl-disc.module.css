@@ -1,0 +1,16 @@
+/* A single reusable, static record: the label and spindle share the disc's centre. */
+.disc {
+  --record-label:#c97950;
+  position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
+  background:repeating-radial-gradient(circle,#191919 0 2px,#2e2e2b 3px 4px,#1c1c1a 5px 8px);
+  border:1px solid #43433f;box-shadow:inset 0 0 0 3px #191919;
+  min-width:0;
+}
+.disc[data-label="red"]{--record-label:#a65349}
+.disc[data-label="lavender"]{--record-label:#777084}
+.disc[data-label="cream"]{--record-label:#ded8cb}
+.disc[data-label="olive"]{--record-label:#737e69}
+.disc[data-label="graphite"]{--record-label:#484848}
+.disc[data-label="gold"]{--record-label:#af9469}
+.label{width:32%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--record-label)}
+.label i{width:9%;aspect-ratio:1;border-radius:50%;background:#151515}

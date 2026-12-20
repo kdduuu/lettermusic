@@ -17,13 +17,6 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
   const tipo = ["Album", "Single", "EP"].includes(String(params.tipo)) ? String(params.tipo) : "todos";
   const pagina = obterPagina(params.pagina);
   const resultado = await catalogoLocal(termo, tipo, pagina);
-  const avaliacoes = Object.fromEntries(
-    resultado.ok ? resultado.dados.resultados.flatMap(obra =>
-      obra.media_avaliacoes != null && (obra.quantidade_avaliacoes ?? 0) > 0
-        ? [[obra.id_musicbrainz, { media: obra.media_avaliacoes, quantidade: obra.quantidade_avaliacoes ?? 0 }]]
-        : []
-    ) : []
-  );
   const p = new URLSearchParams({ termo, tipo });
 
   return (
@@ -47,7 +40,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
         {resultado.ok ? (
           <>
             <div className={styles.catalogoResultados}>
-              <ResultadosMusicais itens={resultado.dados.resultados} categoria="albuns" apresentacao="galeria" catalogo avaliacoes={avaliacoes} />
+              <ResultadosMusicais itens={resultado.dados.resultados} categoria="albuns" apresentacao="galeria" catalogo />
             </div>
             <Paginacao pagina={pagina} temProxima={resultado.dados.tem_proxima} endereco={`/albuns?${p}`} />
           </>

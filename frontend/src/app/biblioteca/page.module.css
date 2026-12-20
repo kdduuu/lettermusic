@@ -43,3 +43,7 @@
 .libraryHeader{padding-bottom:12px;border-bottom:1px solid var(--lm-line)}
 .libraryTabs a{border-radius:0}.libraryTabs a[aria-current]{background:none;color:var(--lm-accent);border-bottom:2px solid var(--lm-accent)}
 .capaVitrine{border-radius:3px}.collection>li{background:none;border-radius:0}
+
+.collection{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr))}.diary li{min-width:0;border:0;border-bottom:1px solid var(--lm-line);background:none;border-radius:0;padding:14px 0}.reviewTexto{font-family:var(--lm-serif);font-size:18px}.historyEntries li{min-width:0}
+@media(max-width:650px){.collection{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){.collection{grid-template-columns:repeat(2,minmax(0,1fr))}}

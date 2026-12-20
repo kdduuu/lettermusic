@@ -36,7 +36,7 @@
 .traco{display:block;width:34px;height:3px;background:var(--lm-accent);border-radius:2px;margin-bottom:12px}
 .spread{display:grid;grid-template-columns:minmax(215px,290px) minmax(0,1fr);gap:clamp(25px,4vw,54px);align-items:start}
 .hero{grid-template-columns:1fr;gap:22px;padding:0;background:none;border:none;border-radius:0;position:sticky;top:90px;align-items:start}
-.hero>div:first-child{max-width:100%;box-shadow:8px 9px 0 #332b25}
+.hero>div:first-child{max-width:100%;box-shadow:none}
 .info{gap:9px}.info h1{font-family:var(--lm-serif);font-size:clamp(31px,3.4vw,50px);font-weight:400;line-height:1.02;letter-spacing:-.045em}
 .descricao{font-size:15px;color:var(--lm-muted)}
 .conteudo{margin:0;min-width:0}
@@ -48,4 +48,15 @@
 .detalheAlbum h3{font-size:15px}.detalheAlbum p{margin-top:3px}.acoesAlbum{margin-top:2px}
 @media(max-width:1120px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.spread{grid-template-columns:1fr;gap:24px}.hero{position:static;grid-template-columns:minmax(110px,155px) minmax(0,1fr);gap:16px}.hero>div:first-child{max-width:155px;margin:0}.info h1{font-size:28px}.info .descricao{font-size:12px}.etiqueta{font-size:10px}.gradeAlbuns{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 11px}.detalheAlbum h3{font-size:13px}.editPanel{right:auto;left:0}}
+@media(max-width:430px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.gradeAlbuns{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 16px}
+.listMeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--lm-muted);font-size:13px}
+.listMeta a{color:var(--lm-text);font-weight:600}.listMeta a:hover{color:var(--lm-accent)}
+.info h1,.detalheAlbum h3,.breadcrumb span{overflow-wrap:anywhere}
+.cardAlbum .acoesAlbum{margin-top:auto}
+@media(max-width:1560px){.gradeAlbuns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1120px){.gradeAlbuns{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.gradeAlbuns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:430px){.gradeAlbuns{grid-template-columns:repeat(2,minmax(0,1fr))}}

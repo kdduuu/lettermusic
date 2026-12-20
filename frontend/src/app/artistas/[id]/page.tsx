@@ -54,7 +54,7 @@ async function ResultadosDiscografia({ id, pagina, tipo, ordem, endereco }: {
           <>
             {itens.length ? categories.map(group=>{
               const records=itens.filter(item=>category(item)===group.key);
-              return records.length?<section key={group.key} className={visual.releaseGroup}><h3>{group.label}</h3><ResultadosMusicais itens={records} categoria="albuns" apresentacao="galeria"/></section>:null;
+              return records.length?<section key={group.key} className={visual.releaseGroup}><h3>{group.label}</h3><ResultadosMusicais itens={records} categoria="albuns" apresentacao="galeria" catalogo/></section>:null;
             }):<EmptyState title="No releases found" message="Try a different release type."/>}
             <Paginacao pagina={pagina} temProxima={obras.dados.tem_proxima} endereco={endereco} />
           </>
@@ -98,7 +98,7 @@ async function Conteudo({ params, searchParams }: Props) {
           <select className={controles.selecao} id="ordem-discografia" name="ordem" defaultValue={ordem}>
             <option value="catalogo">Catalog order</option><option value="antigos">Oldest first</option><option value="recentes">Newest first</option>
           </select>
-          <button className={visual.sortButton} type="submit" title="Apply sort" aria-label="Apply sort">↵</button>
+          <button className={visual.sortButton} type="submit" title="Apply sort">Apply</button>
         </form>
         <Suspense
           key={`${id}-${pagina}-${tipo}-${ordem}`}

@@ -88,6 +88,14 @@ class ListaPublica(BaseModel):
     atualizada_em: datetime | None
 
 
+class ListaDetalhePublica(ListaPublica):
+    """Metadados de leitura, apenas depois da verificacao de acesso."""
+
+    username: str
+    nome_exibicao: str
+    total_itens: int
+
+
 # -----------------------------------------
 # ITENS DAS LISTAS
 # -----------------------------------------

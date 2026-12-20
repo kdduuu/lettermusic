@@ -1,49 +1,36 @@
-.container{max-width:var(--lm-content);margin:auto;padding:24px var(--lm-gutter) 45px}
+.container{max-width:var(--lm-content);margin:auto;padding:24px var(--lm-gutter) 45px;--lm-album-column:clamp(285px,34%,420px);--lm-album-gap:clamp(24px,4vw,56px)}
 .back{display:inline-flex;color:var(--lm-muted);font-size:13px;padding:3px 0 20px}.back:hover{color:var(--lm-accent)}
-.album{display:grid;grid-template-columns:minmax(185px,300px) minmax(0,1fr);align-items:start;gap:clamp(22px,3.5vw,55px);border-bottom:1px solid var(--lm-line);padding-bottom:25px}
-.cover{width:100%;aspect-ratio:1;border-radius:2px;position:sticky;top:90px}
+.album{display:grid;grid-template-columns:var(--lm-album-column) minmax(0,1.4fr);align-items:center;gap:var(--lm-album-gap);border-bottom:1px solid var(--lm-line);padding-bottom:27px}
+.cover{width:100%;max-width:375px;aspect-ratio:1;border-radius:2px;position:relative}
 .info{min-width:0;display:grid;gap:9px;align-items:start}
-.info h1{font-family:var(--lm-serif);font-weight:400;font-size:clamp(37px,5.1vw,76px);line-height:.98;letter-spacing:-.045em}
-.artist{font-size:clamp(18px,2vw,27px);font-weight:560;line-height:1.2;color:var(--lm-text)}.artist a:hover{color:var(--lm-accent)}
+.info h1{font-family:var(--lm-serif);font-weight:400;font-size:clamp(37px,5.1vw,76px);line-height:.98;letter-spacing:-.045em;overflow-wrap:anywhere;hyphens:auto}
+.artist{font-size:clamp(18px,2vw,27px);font-weight:560;line-height:1.2;color:var(--lm-text);overflow-wrap:anywhere}.artist a:hover{color:var(--lm-accent)}
 .meta{font:12px var(--font-geist-mono),monospace;color:var(--lm-accent);text-transform:uppercase;letter-spacing:.03em}
-.social{display:grid;gap:14px;scroll-margin-top:90px;min-width:0;margin-top:12px;align-items:start}
-.resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--lm-line);border-bottom:1px solid var(--lm-line)}
-.resumo h2{font-size:15px;letter-spacing:0;color:var(--lm-muted);font-weight:550}
-.resumo p{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--lm-muted);font-size:13px}
-.resumo strong{font-size:31px;font-weight:680;letter-spacing:-.06em;color:var(--lm-rating)}
-.interacoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-.logCTA{display:flex;align-items:center;gap:10px;justify-self:start;padding:11px 16px;border-radius:4px;background:var(--lm-accent);color:var(--lm-bg);font-weight:700;font-size:14px}.logCTA:hover{background:var(--lm-accent-hover)}
-.listasDoAlbum{border-bottom:1px solid var(--lm-line);padding:10px 0}
-.listAction{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;list-style:none;justify-content:start}.listAction>span{flex:0 1 auto}.listAction:hover{color:var(--lm-accent)}
-.albumJump{display:flex;gap:18px;color:var(--lm-muted);font-size:13px;font-weight:600;margin-top:8px}.albumJump a:hover{color:var(--lm-accent)}
-.corpoAlbum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(23px,3vw,45px);margin-top:32px;align-items:start}
-.colunaFaixas,.reviews{min-width:0;scroll-margin-top:84px}.colunaFaixas>h2,.reviews>h2{margin-bottom:16px}
-.reviewLista{list-style:none;margin:0;padding:0}
-.reviewLista li{padding:19px 0;border-top:1px solid var(--lm-line)}
-.reviewAutor a{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.reviewAutor a:hover{color:var(--lm-accent)}.reviewAutor span{font-size:12px;color:var(--lm-muted)}
-.reviewTexto{margin-top:10px;font-family:var(--lm-serif);font-size:19px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.muted,.message{color:var(--lm-muted);font-size:14px}.muted a{color:var(--lm-accent);font-weight:600}
-@media(max-width:1180px){.interacoes{grid-template-columns:1fr}}
-@media(max-width:900px){.corpoAlbum{grid-template-columns:1fr}.album{grid-template-columns:minmax(135px,230px) 1fr}}
-@media(max-width:550px){.album{grid-template-columns:1fr;padding:0 0 20px;gap:20px}.cover{position:relative;top:auto;max-width:235px;margin:0 auto}.info h1{font-size:42px}.info{gap:7px}.corpoAlbum{margin-top:25px;gap:25px}}
-
-/* Matching album and tracklist columns; reviews occupy the editorial column. */
-.container{--lm-album-column:clamp(285px,34%,420px);--lm-album-gap:clamp(24px,4vw,56px)}
-.album,.corpoAlbum{grid-template-columns:var(--lm-album-column) minmax(0,1.4fr);gap:var(--lm-album-gap)}
-.cover{position:relative;top:auto;max-width:375px;box-shadow:none}
-.album{align-items:center;padding-bottom:27px}
-.resumo{justify-content:start;gap:9px 24px;padding:14px 0}
-.resumo h2{font-size:14px}
-.resumo p{gap:10px}.resumo strong{font-size:35px;line-height:1.15}
-.social{margin-top:8px}.albumJump{gap:12px;margin-top:4px}
-.colunaFaixas>h2,.reviews>h2{font-size:25px}.colunaFaixas>h2{padding-bottom:12px;border-bottom:1px solid var(--lm-line);margin-bottom:4px}
-.reviewTexto{max-width:76ch}
-@media(max-width:900px){.container{--lm-album-column:minmax(175px,.75fr);--lm-album-gap:24px}.corpoAlbum{grid-template-columns:1fr}.cover{max-width:260px}.album{align-items:start}}
-@media(max-width:550px){.album{grid-template-columns:1fr;gap:22px}.cover{max-width:250px}.info h1{font-size:clamp(32px,9vw,46px)}.corpoAlbum{gap:28px}.resumo{gap:8px 16px}}
-
-/* The tracklist starts directly below the sleeve; reviews are their own section. */
-.corpoAlbum{display:block;margin-top:24px}
-.colunaFaixas{max-width:min(100%,720px)}
+.resumo{display:flex;align-items:center;justify-content:start;gap:9px 24px;flex-wrap:wrap;padding:14px 0;margin-top:8px;border-top:1px solid var(--lm-line);border-bottom:1px solid var(--lm-line)}
+.resumo p{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--lm-muted);font-size:13px}
+.resumo strong{font-size:35px;font-weight:680;letter-spacing:-.06em;color:var(--lm-rating);line-height:1.15}
+.corpoAlbum{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--lm-album-gap);margin-top:24px;align-items:start}
+.colunaFaixas,.reviews{min-width:0;scroll-margin-top:84px}
+.colunaFaixas>h2,.reviews>h2{font-size:25px;margin-bottom:16px}
+.colunaFaixas>h2{padding-bottom:12px;border-bottom:1px solid var(--lm-line);margin-bottom:4px}
+.social{min-width:0;max-width:440px;scroll-margin-top:90px;padding:12px 0 0}
+.guestAction{display:grid;justify-items:start;gap:14px;width:fit-content;border:1px solid var(--lm-line);padding:16px;border-radius:4px}
+.guestAction:hover{border-color:var(--lm-accent)}
+.guestIcons{display:flex;gap:20px;align-items:center;color:var(--lm-muted);flex-wrap:wrap}
+.guestAction:hover .guestIcons{color:var(--lm-accent)}
+.logCTA{display:inline-flex;align-items:center;gap:8px;color:var(--lm-accent);font-weight:650;font-size:14px}
 .reviews{border-top:1px solid var(--lm-line);margin-top:28px;padding-top:24px}
-.reviewLista{max-width:900px}
-.info h1{overflow-wrap:anywhere;hyphens:auto}
+.reviewLista{list-style:none;margin:0;padding:0;max-width:940px}
+.reviewLista li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:14px;padding:19px 0;border-top:1px solid var(--lm-line)}
+.reviewAvatarLink{display:block}.reviewAvatar{display:grid;place-items:center;width:44px;aspect-ratio:1;border-radius:3px;font:24px var(--lm-serif)}
+.reviewContent{min-width:0}
+.reviewMeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
+.reviewMeta time{font-size:12px;color:var(--lm-muted)}
+.reviewAutor:hover{color:var(--lm-accent)}.reviewAutor{overflow-wrap:anywhere}
+.reviewRating{font-size:14px;color:var(--lm-rating);white-space:nowrap}
+.reviewTexto{margin-top:9px;font-family:var(--lm-serif);font-size:19px;line-height:1.45;max-width:76ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.muted{color:var(--lm-muted);font-size:14px}
+@media(max-width:1120px){.corpoAlbum{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px}}
+@media(max-width:900px){.container{--lm-album-column:minmax(175px,.75fr);--lm-album-gap:24px}.cover{max-width:260px}.album{align-items:start}}
+@media(max-width:760px){.corpoAlbum{grid-template-columns:1fr;gap:24px}.social{grid-row:1;max-width:none;padding-top:0;scroll-margin-top:125px}.guestAction{width:100%;padding:12px}.guestIcons{gap:16px}}
+@media(max-width:550px){.album{grid-template-columns:1fr;padding-bottom:20px;gap:22px}.cover{max-width:250px;margin:auto}.info h1{font-size:clamp(32px,9vw,46px)}.info{gap:7px}.resumo{gap:8px 16px}.reviewLista li{grid-template-columns:36px minmax(0,1fr);gap:10px}.reviewAvatar{width:36px;font-size:21px}.reviewTexto{font-size:17px}}

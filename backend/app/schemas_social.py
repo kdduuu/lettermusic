@@ -8,6 +8,7 @@ class ReviewPublicaResumo(BaseModel):
     nome_exibicao: str
     texto: str
     criada_em: datetime
+    nota: float | None = None
 
 
 class ResumoSocialAlbum(BaseModel):

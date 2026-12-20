@@ -25,7 +25,8 @@ function acrossYears(records: Item[], limit: number): Item[] {
     }
     if (chosen.length === limit) break;
   }
-  return [...chosen, ...records.filter(record => !chosen.includes(record))].slice(0, limit);
+  return [...chosen, ...records.filter(record => !chosen.includes(record))].slice(0, limit)
+    .sort((a, b) => (a.data || "9999").localeCompare(b.data || "9999"));
 }
 
 async function Charts() {

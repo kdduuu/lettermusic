@@ -9,6 +9,9 @@ export type ListaMusical = {
   publica: boolean;
   criada_em: string;
   atualizada_em: string | null;
+  username?: string;
+  nome_exibicao?: string;
+  total_itens?: number;
 };
 
 export type ItemLista = {
@@ -51,7 +54,10 @@ function listaValida(valor: unknown): valor is ListaMusical {
     (valor.descricao === null || typeof valor.descricao === "string") &&
     typeof valor.publica === "boolean" &&
     typeof valor.criada_em === "string" &&
-    (valor.atualizada_em === null || typeof valor.atualizada_em === "string");
+    (valor.atualizada_em === null || typeof valor.atualizada_em === "string") &&
+    (valor.username === undefined || typeof valor.username === "string") &&
+    (valor.nome_exibicao === undefined || typeof valor.nome_exibicao === "string") &&
+    (valor.total_itens === undefined || (typeof valor.total_itens === "number" && Number.isSafeInteger(valor.total_itens) && valor.total_itens >= 0));
 }
 
 function itemValido(valor: unknown): valor is ItemLista {

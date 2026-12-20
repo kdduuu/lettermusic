@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewText } from "@/components/review-text";
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { requisitarBackend } from "@/lib/backend";
@@ -66,7 +67,7 @@ function Complemento({ registro, tipo }: { registro: Registro; tipo: Categoria["
     return <span className={styles.detalhe}>★ {registro.nota.toLocaleString("en-US")}</span>;
   }
   if (tipo === "reviews" && typeof registro.texto === "string") {
-    return <p className={styles.reviewTexto}>{registro.texto}</p>;
+    return <ReviewText className={styles.reviewTexto} text={registro.texto} lines={5}/>;
   }
   return null;
 }

@@ -6,9 +6,8 @@ import { Suspense, cache } from "react";
 import { tipoMusicalEmPortugues } from "@/lib/visual-metadados";
 import { CapaAlbum } from "@/components/capa-album";
 import { FaixasDoAlbum } from "@/components/exploracao-musical";
-import { FormularioInteracoes } from "@/components/formulario-interacoes";
-import { FormularioAvaliacao } from "@/components/formulario-avaliacao";
-import { FormularioAdicionarAlbum } from "@/components/formularios-listas";
+import { AlbumActivity } from "@/components/album-activity";
+import { MemberAvatar } from "@/components/member-avatar";
 import { detalharAlbum, enderecoCapaAlbum } from "@/lib/catalogo";
 import { obterEstadoAlbum, obterResumoAlbum } from "@/lib/estado-album";
 import { obterTokenSessao, obterUsuarioAutenticado } from "@/lib/sessao";
@@ -18,83 +17,66 @@ import styles from "./page.module.css";
 type ParametrosAlbum = Promise<{ id: string }>;
 const resumoDaObra = cache(obterResumoAlbum);
 
+async function NotaComunidade({ id }: { id:string }) {
+  const resumo = await resumoDaObra(id);
+  return <div className={styles.resumo} aria-label="Community rating">
+    {resumo.ok ? (
+      resumo.dados.quantidade_avaliacoes > 0 ? (
+        <p><strong>{resumo.dados.media_avaliacoes?.toLocaleString("en-US", { maximumFractionDigits: 2 })} ★</strong>
+          <span>{resumo.dados.quantidade_avaliacoes} {resumo.dados.quantidade_avaliacoes === 1 ? "rating" : "ratings"}</span></p>
+      ) : <p className={styles.muted}>No ratings yet.</p>
+    ) : <ErrorState message={resumo.mensagem} compact/>}
+  </div>;
+}
+
 async function BlocoSocial({ id }: { id: string }) {
-  const [resumo, usuario] = await Promise.all([
-    resumoDaObra(id),
-    obterUsuarioAutenticado(),
-  ]);
+  const usuario = await obterUsuarioAutenticado();
   const token = usuario ? await obterTokenSessao() : null;
-  const [estado, listas] = await Promise.all([
-    token ? obterEstadoAlbum(id, token) : Promise.resolve(null),
-    token ? listasParaAdicionar(token) : Promise.resolve(null),
-  ]);
+  return <aside id="album-actions" className={styles.social} aria-label="Album activity">
+    {token ? <AtividadeAutenticada id={id} token={token}/> : (
+      <Link href="/entrar" className={styles.guestAction}>
+        <span className={styles.guestIcons} aria-hidden="true">
+          <UiIcon name="check-circle" size={23}/><UiIcon name="heart" size={23}/><UiIcon name="bookmark" size={23}/>
+          <UiIcon name="headphones" size={23}/><UiIcon name="pen" size={23}/><UiIcon name="list-plus" size={23}/>
+        </span>
+        <span className={styles.logCTA}>Sign in to rate or log <UiIcon name="arrow-up-right" size={16}/></span>
+      </Link>
+    )}
+  </aside>;
+}
 
-  return (
-    <section id="album-actions" className={styles.social} aria-label="Album activity">
-      <div className={styles.resumo} aria-label="Community rating">
-        {resumo.ok ? (
-          resumo.dados.quantidade_avaliacoes > 0 ? (
-            <p>
-              <strong>{resumo.dados.media_avaliacoes?.toLocaleString("en-US")} ★</strong>
-              <span>{resumo.dados.quantidade_avaliacoes} {resumo.dados.quantidade_avaliacoes === 1 ? "rating" : "ratings"}</span>
-            </p>
-          ) : <p className={styles.muted}>No ratings yet.</p>
-        ) : <ErrorState message={resumo.mensagem} compact/>}
-      </div>
-
-      {usuario ? (
-        estado?.ok ? (
-          <div className={styles.interacoes}>
-            <FormularioInteracoes id={id} estado={estado.dados} />
-            <FormularioAvaliacao id={id} estado={estado.dados} />
-          </div>
-        ) : <p className={styles.muted} role="status">
-          {estado?.mensagem ?? "Unable to load your activity."}
-        </p>
-      ) : (
-        <Link href="/entrar" className={styles.logCTA}><UiIcon name="pen" size={18}/> Sign in to rate or log <UiIcon name="arrow-up-right" size={16}/></Link>
-      )}
-
-      {usuario && listas ? (
-        <details className={styles.listasDoAlbum}>
-          <summary className={styles.listAction}><UiIcon name="list-plus"/><span>Add to a list</span><UiIcon name="chevron-right"/></summary>
-          {listas.ok && listas.dados.length ? (
-            <FormularioAdicionarAlbum idMusicBrainz={id} listas={listas.dados} />
-          ) : (
-            <p className={styles.muted}>
-              {listas.ok ? "You have no lists yet." : listas.mensagem}{" "}
-              <Link href="/listas">Manage lists</Link>
-            </p>
-          )}
-          
-        </details>
-      ) : null}
-
-
-    </section>
-  );
+async function AtividadeAutenticada({id,token}:{id:string;token:string}) {
+  const [estado, listas] = await Promise.all([obterEstadoAlbum(id, token), listasParaAdicionar(token)]);
+  if (!estado.ok) return <ErrorState message={estado.mensagem} compact/>;
+  return <AlbumActivity id={id} estado={estado.dados} listas={listas.ok?listas.dados:[]} erroListas={listas.ok?undefined:listas.mensagem}/>;
 }
 
 async function BlocoReviews({id}:{id:string}) {
   const resumo=await resumoDaObra(id);
   return <section className={styles.reviews} id="album-reviews">
-        <h2>Reviews</h2>
-        {resumo.ok && resumo.dados.reviews.length ? (
-          <ul className={styles.reviewLista}>
-            {resumo.dados.reviews.map((review, indice) => (
-              <li key={`${review.username}-${review.criada_em}-${indice}`}>
-                <p className={styles.reviewAutor}>
-                  <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>
-                    <strong>{review.nome_exibicao}</strong>
-                    <span> @{review.username}</span>
-                  </Link>
-                </p>
-                <ReviewText className={styles.reviewTexto} text={review.texto} lines={6}/>
-              </li>
-            ))}
-          </ul>
-        ) : resumo.ok ? <p className={styles.muted}>No reviews yet.</p> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
-      </section>;
+    <h2>Reviews</h2>
+    {resumo.ok && resumo.dados.reviews.length ? (
+      <ul className={styles.reviewLista}>
+        {resumo.dados.reviews.map((review, indice) => (
+          <li key={`${review.username}-${review.criada_em}-${indice}`}>
+            <Link className={styles.reviewAvatarLink} href={`/usuarios/${encodeURIComponent(review.username)}`} aria-label={`View ${review.nome_exibicao}'s profile`}>
+              <MemberAvatar name={review.nome_exibicao} username={review.username} className={styles.reviewAvatar}/>
+            </Link>
+            <div className={styles.reviewContent}>
+              <div className={styles.reviewMeta}>
+                <Link className={styles.reviewAutor} href={`/usuarios/${encodeURIComponent(review.username)}`}>
+                  <strong>{review.nome_exibicao}</strong>
+                </Link>
+                {review.nota!==null?<strong className={styles.reviewRating} aria-label={`Rating ${review.nota} out of 5`}>★ {review.nota.toFixed(1)}</strong>:null}
+                <time dateTime={review.criada_em}>{review.criada_em.slice(0,10)}</time>
+              </div>
+              <ReviewText className={styles.reviewTexto} text={review.texto} lines={6}/>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : resumo.ok ? <p className={styles.muted}>No reviews yet.</p> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
+  </section>;
 }
 
 async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
@@ -106,7 +88,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
     return <>
       <ErrorState message={resultado.mensagem} retry={temporario}/>
       {temporario ? <Suspense fallback={<LoadingState label="Loading community activity…" kind="rows" count={3}/>}>
-        <BlocoSocial id={id}/><BlocoReviews id={id}/>
+        <NotaComunidade id={id}/><BlocoSocial id={id}/><BlocoReviews id={id}/>
       </Suspense> : null}
     </>;
   }
@@ -115,7 +97,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
   return (
     <>
       <article className={styles.album}>
-        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} sizes="(max-width: 550px) 260px, 300px" priority />
+        <CapaAlbum key={id} url={enderecoCapaAlbum(id)} titulo={obra.titulo ?? "Album"} className={styles.cover} sizes="(max-width: 550px) 250px, (max-width: 900px) 260px, 375px" priority />
         <div className={styles.info}>
           <p className={styles.meta}>{[obra.data_lancamento?.slice(0,4),tipoMusicalEmPortugues(obra.tipo)].filter(Boolean).join(" · ")}</p>
           <h1>{obra.titulo}</h1>
@@ -133,7 +115,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
               ))
             ) : obra.artista ?? "Unknown artist"}
           </p>
-          <Suspense fallback={<LoadingState label="Loading album activity…" kind="rows" count={2}/>}><BlocoSocial id={id}/></Suspense>
+          <Suspense fallback={<LoadingState label="Loading rating…" kind="rows" count={1}/>}><NotaComunidade id={id}/></Suspense>
         </div>
       </article>
       <div className={styles.corpoAlbum}>
@@ -142,8 +124,9 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
             <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} />
           </Suspense>
         </div>
-        <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}><BlocoReviews id={id}/></Suspense>
+        <Suspense fallback={<LoadingState label="Loading album activity…" kind="rows" count={2}/>}><BlocoSocial id={id}/></Suspense>
       </div>
+      <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}><BlocoReviews id={id}/></Suspense>
     </>
   );
 }

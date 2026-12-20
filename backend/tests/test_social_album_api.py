@@ -124,6 +124,7 @@ def test_resumo_publico_traz_media_reviews_e_autor(ambiente):
     assert len(dados["reviews"]) == 1
     assert dados["reviews"][0]["username"] == "usuario_a"
     assert dados["reviews"][0]["texto"] == "Um clássico."
+    assert dados["reviews"][0]["nota"] == 4.5
     assert "senha_hash" not in str(dados)
     assert "email" not in str(dados)
 
@@ -157,3 +158,17 @@ def test_estado_usuario_nao_vaza_interacoes_de_outro(ambiente):
 def test_mbid_invalido_recebe_422(ambiente):
     cliente, _ = ambiente
     assert cliente.get("/catalogo/musicbrainz/errado/social").status_code == 422
+
+
+def test_review_sem_avaliacao_nao_recebe_nota_de_outro_usuario(ambiente):
+    cliente, motor = ambiente
+    _, b_id, obra_id = adicionar_dados(motor)
+    with Session(motor) as sessao:
+        avaliacao = sessao.scalar(select(Avaliacao).where(Avaliacao.usuario_id == b_id))
+        sessao.delete(avaliacao)
+        sessao.add(Review(usuario_id=b_id, obra_id=obra_id, texto="Sem nota."))
+        sessao.commit()
+    resposta = cliente.get(f"/catalogo/musicbrainz/{MBID}/social")
+    assert resposta.status_code == 200
+    notas = {review["username"]: review["nota"] for review in resposta.json()["reviews"]}
+    assert notas == {"usuario_a": 4.5, "usuario_b": None}

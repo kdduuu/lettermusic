@@ -1,15 +1,12 @@
+import { VinylDisc, vinylLabels } from "./vinyl-disc";
 import styles from "./vitrine-lista.module.css";
 
 type Props = { listaId: number; titulo: string; compacta?: boolean; ampla?: boolean };
 
-// Eight fixed graphic sleeves, reused as-is. No interpretation of list contents.
-const sleeves = ["eclipse", "stairs", "spindle", "arch", "fold", "pendulum", "aperture", "ripple"] as const;
-
+// Fixed selection, stable for each list; it never depends on genre or content.
 export function VitrineLista({ listaId, compacta = false, ampla = false }: Props) {
-  const sleeve = sleeves[((listaId % sleeves.length) + sleeves.length) % sleeves.length];
-  return (
-    <div className={styles.arte} data-size={compacta ? "compact" : ampla ? "full" : "sleeve"} data-sleeve={sleeve} aria-hidden="true">
-      <div className={styles.print}><i/><i/><i/><i/></div>
-    </div>
-  );
+  const label = vinylLabels[((listaId % vinylLabels.length) + vinylLabels.length) % vinylLabels.length];
+  return <div className={styles.arte} data-size={compacta ? "compact" : ampla ? "full" : "sleeve"} aria-hidden="true">
+    <VinylDisc label={label} className={styles.record}/>
+  </div>;
 }

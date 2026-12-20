@@ -101,8 +101,12 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
       <div className={styles.spread}><section className={styles.hero} aria-labelledby="titulo-lista">
         <VitrineLista listaId={lista.id} titulo={lista.titulo} ampla />
         <div className={styles.info}>
-          <p className={styles.etiqueta}>{lista.publica ? "Public collection" : "Private collection"}</p>
+          {dono && !lista.publica?<p className={styles.etiqueta}>Private list</p>:null}
           <h1 id="titulo-lista">{lista.titulo}</h1>
+          <div className={styles.listMeta}>
+            {lista.username && lista.nome_exibicao?<Link href={"/usuarios/"+encodeURIComponent(lista.username)}>{lista.nome_exibicao}</Link>:null}
+            {lista.total_itens!==undefined?<span>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span>:null}
+          </div>
           {lista.descricao ? <p className={styles.descricao}>{lista.descricao}</p> : null}
           
           
