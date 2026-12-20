@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
@@ -68,9 +67,8 @@ export default function AlbunsPage({ searchParams }: { searchParams: Parametros 
     <main className={styles.container}>
       <section className={styles.hero + " " + styles.catalogoHero}>
         
-        <div><h1>Albums</h1><p>Community catalog</p></div>
+        <div><h1>Albums</h1></div>
         
-        <Link href="/buscar" className={styles.linkExternoCatalogo}>Search full catalog</Link>
       </section>
       <Suspense fallback={<LoadingState label="Loading catalog…" count={12}/>}>
         <Conteudo searchParams={searchParams} />

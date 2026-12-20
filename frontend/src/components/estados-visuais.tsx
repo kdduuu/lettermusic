@@ -16,10 +16,10 @@ export function LoadingState({ label = "Loading…", kind = "grid", count = 5 }:
   </div>;
 }
 
-export function ErrorState({ message, retry = true }: {message: string; retry?: boolean}) {
-  return <div className="lm-status" role="alert">
+export function ErrorState({ message, retry = true, compact = false }: {message: string; retry?: boolean; compact?: boolean}) {
+  return <div className="lm-status" data-compact={compact} role="alert">
     <span className="lm-status-icon" aria-hidden="true">↺</span>
-    <strong>Couldn’t load this section</strong>
+    {!compact && <strong>Couldn’t load this section</strong>}
     <p>{message}</p>
     {retry ? <TentarNovamente/> : null}
   </div>;

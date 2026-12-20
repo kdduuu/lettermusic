@@ -6,7 +6,6 @@ import { RecordSpotlight } from "@/components/record-spotlight";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
 import { consultarDestaques } from "@/lib/feed";
 import { obterListasPublicas } from "@/lib/listas-publicas";
-import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { CardsReviews } from "@/components/feed-musical";
 import { consultarFeedReviews } from "@/lib/feed";
@@ -39,7 +38,7 @@ async function Charts() {
         {rated.dados.slice(0,6).map(o=><li key={o.id_musicbrainz}>
           <Link href={`/albuns/${o.id_musicbrainz}`} className={styles.recordLink}>
             <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.recordCover} sizes="(max-width:760px) 31vw, 230px"/>
-            <span className={styles.recordScore}>★ {o.media?.toFixed(1)}</span>
+            {o.media !== undefined && <span className={styles.recordScore}>★ {o.media.toFixed(1)}</span>}
             <strong>{o.titulo}</strong><small>{o.artista??"Unknown artist"}</small>
           </Link>
         </li>)}
@@ -57,9 +56,8 @@ async function PublicLists(){
   const r=await obterListasPublicas(1);
   if(!r.ok)return <ErrorState message={r.mensagem}/>;
   const lists=r.dados.resultados.slice(0,4);
-  const previews=await Promise.all(lists.map(l=>previaListaPublica(l.id)));
   return <section className={styles.homeLists}><div className={styles.sectionHead}><h2>Record collections</h2><Link href="/listas/explorar">All lists <UiIcon name="arrow-up-right" size={16}/></Link></div>
-    {lists.length?<ul className={styles.homeListGrid}>{lists.map((l,i)=><li key={l.id}><Link href={`/listas/${l.id}`} className={styles.homeListLink}><VitrineLista listaId={l.id} titulo={l.titulo} albuns={previews[i]}/><strong>{l.titulo}</strong></Link><p><Link href={`/usuarios/${encodeURIComponent(l.username)}`}>{l.nome_exibicao}</Link> · {l.total_itens} albums</p></li>)}</ul>:<EmptyState title="No collections yet" href="/listas" action="Create a list"/>}
+    {lists.length?<ul className={styles.homeListGrid}>{lists.map(l=><li key={l.id}><Link href={`/listas/${l.id}`} className={styles.homeListLink}><VitrineLista listaId={l.id} titulo={l.titulo}/><strong>{l.titulo}</strong></Link><p><Link href={`/usuarios/${encodeURIComponent(l.username)}`}>{l.nome_exibicao}</Link> · {l.total_itens} albums</p></li>)}</ul>:<EmptyState title="No collections yet" href="/listas" action="Create a list"/>}
   </section>;
 }
 export default function Home(){

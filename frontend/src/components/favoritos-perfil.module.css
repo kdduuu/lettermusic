@@ -27,3 +27,10 @@
 .section{margin-top:0;padding:16px;background:var(--lm-panel);border:none;border-left:2px solid var(--lm-accent);border-radius:0}
 .section h2{font-size:19px;margin-bottom:12px}
 .cover,.empty{border-radius:3px}.grid{gap:8px}
+
+.album{position:relative;align-content:start}
+.favoriteCaption{position:absolute;inset:auto 0 0;padding:24px 8px 8px;background:linear-gradient(transparent,#100e0ff5 30%);color:#fff5ed;opacity:0;transform:translateY(3px);transition:opacity .2s,transform .2s;min-width:0;overflow:hidden}
+.favoriteCaption strong,.favoriteCaption small{display:block;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
+.favoriteCaption strong{font-size:13px}.favoriteCaption small{font-size:12px;color:#ddd0c6}
+.album:hover .favoriteCaption,.album:focus-visible .favoriteCaption{opacity:1;transform:none}
+@media(hover:none){.favoriteCaption{position:static;background:none;padding:3px 0 0;opacity:1;transform:none}.favoriteCaption strong{font-size:12px}.favoriteCaption small{font-size:11px}}

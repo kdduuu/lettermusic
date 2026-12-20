@@ -18,7 +18,7 @@
 .signup:hover{background:var(--lm-accent-hover)}
 .signin:hover{border-color:var(--lm-accent);color:var(--lm-accent)}
 .personal{display:grid;gap:2px}.personal>a:last-child{min-width:0}.personal>a:last-child span:last-child{overflow:hidden;text-overflow:ellipsis}
-.initial{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--lm-paper);color:var(--lm-ink);font-size:12px;font-weight:800;flex:none}
+.initial{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:12px;font-weight:800;flex:none}
 .accountLinks{display:flex;justify-content:space-between;gap:6px;padding:4px 7px;color:var(--lm-muted);font-size:12px}
 .accountLinks button{padding:0;background:none;border:0;color:inherit}.accountLinks a:hover,.accountLinks button:hover{color:var(--lm-accent)}
 .sideFoot{font-size:10px;color:var(--lm-muted);padding:0 7px;line-height:1.4}.sideFoot a:hover{color:var(--lm-text)}
@@ -36,3 +36,7 @@
 @media(max-width:390px){.nav a svg{display:none}.nav a{padding-inline:7px}.brand{font-size:20px}.signin,.signup{font-size:10px;padding:6px}.signup{white-space:nowrap}}
 .contextLink{color:var(--lm-muted);display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}.contextLink:hover{color:var(--lm-accent)}
 @media(max-width:760px){.conta:has(.personal){display:grid;gap:0}.accountLinks{display:flex;padding:0 4px;font-size:10px;justify-content:flex-end;gap:10px}.accountLinks button{font-size:10px}}
+
+.sideFoot{font-size:11px}.search input{font-size:15px}
+@media(max-width:760px){.search input{font-size:13px}.nav a{font-size:12px;min-height:38px}.utility{min-height:52px}}
+@media(max-width:390px){.nav a{font-size:11px;padding-inline:6px}}

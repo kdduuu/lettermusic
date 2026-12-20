@@ -23,7 +23,7 @@
 .reviewNota{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .artista{font-size:12px;color:var(--lm-muted);margin-top:3px}
 .texto,.resumo{color:var(--lm-text);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:15px}
-.resumo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
 .reviewConteudo{min-width:0}
 .verAlbum{font-size:12px;color:var(--lm-accent);font-weight:600;justify-self:start}
 .verAlbum:hover{text-decoration:underline}
@@ -47,13 +47,24 @@
 .texto,.resumo{font-family:var(--lm-serif);font-size:19px;line-height:1.42;margin-top:11px;color:var(--lm-text)}
 .meta{margin-top:12px;gap:7px;font-size:11px}.meta a{font-size:12px}.autorMarca{width:24px;height:24px;border-radius:3px;background:#382a24;font-size:11px}
 .reviewsPagina{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.reviewsPagina>li:first-child{grid-column:1/-1;margin-bottom:9px;border:0;padding:24px;overflow:hidden;background:var(--lm-paper);color:var(--lm-ink);border-radius:3px}
+.reviewsPagina>li:first-child{grid-column:1/-1;margin-bottom:9px;border:0;padding:24px;overflow:hidden;background:linear-gradient(115deg,#30252d,#402d32 75%,#523336);color:var(--lm-feature-text);border-top:1px solid var(--lm-feature-line);border-radius:3px}
 .reviewsPagina>li:first-child .reviewBody{grid-template-columns:minmax(130px,210px) minmax(0,1fr);gap:clamp(22px,4vw,50px);align-items:center}
 .reviewsPagina>li:first-child .reviewTituloLinha h3{font-family:var(--lm-serif);font-weight:400;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.045em}
-.reviewsPagina>li:first-child .reviewTituloLinha a:hover{color:#a74325}
-.reviewsPagina>li:first-child .texto{color:var(--lm-ink);font-size:clamp(20px,2.6vw,31px);line-height:1.35;max-width:850px}
-.reviewsPagina>li:first-child .meta,.reviewsPagina>li:first-child .artista{color:#62554a}
-.reviewsPagina>li:first-child .meta a{color:var(--lm-ink)}.reviewsPagina>li:first-child .reviewNota{color:#8f3e23}.reviewsPagina>li:first-child .autorMarca{background:#c6a98e;color:var(--lm-ink)}
+.reviewsPagina>li:first-child .reviewTituloLinha a:hover{color:var(--lm-accent-hover)}
+.reviewsPagina>li:first-child .texto{color:var(--lm-feature-text);font-size:clamp(20px,2.6vw,31px);line-height:1.35;max-width:850px}
+.reviewsPagina>li:first-child .meta,.reviewsPagina>li:first-child .artista{color:var(--lm-feature-muted)}
+.reviewsPagina>li:first-child .meta a{color:var(--lm-feature-text)}.reviewsPagina>li:first-child .reviewNota{color:var(--lm-accent-hover)}.reviewsPagina>li:first-child .autorMarca{background:#684149;color:var(--lm-feature-text)}
 .reviewsPagina>li:not(:first-child) .reviewBody{grid-template-columns:103px minmax(0,1fr)}
 @media(max-width:1000px){.reviewsPagina{grid-template-columns:1fr}.reviewsPagina>li:first-child{grid-column:auto}}
 @media(max-width:550px){.reviewBody,.reviewsPagina>li:not(:first-child) .reviewBody{grid-template-columns:60px minmax(0,1fr);gap:11px}.reviewsPagina>li:first-child{padding:14px}.reviewsPagina>li:first-child .reviewBody{grid-template-columns:85px minmax(0,1fr);gap:13px;align-items:start}.reviewsPagina>li:first-child .reviewTituloLinha h3{font-size:23px}.reviewsPagina>li:first-child .texto{font-size:18px}.texto,.resumo{font-size:17px}.reviewTituloLinha h3{font-size:14px}}
+
+.reviewsPagina{align-items:stretch}
+.reviewsPagina>li:not(:first-child) .reviewBody{height:100%;align-items:start}
+.reviewConteudo{display:flex;flex-direction:column;min-width:0;height:100%}
+.reviewConteudo .meta{margin-top:auto;padding-top:12px}
+.reviewTituloLinha{align-items:start}
+.reviewTituloLinha h3{min-width:0;overflow-wrap:anywhere}
+.meta{font-size:12px}.meta a{font-size:13px}.artista{font-size:13px}
+.reviewsPagina>li:first-child .reviewBody{align-items:start}
+.reviewsPagina>li:first-child .reviewConteudo{justify-content:center}
+.reviewsPagina>li:first-child .meta{margin-top:12px;padding-top:0}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
-import { ColagemEditorialLista } from "@/components/vitrine-lista";
+import { VitrineLista } from "@/components/vitrine-lista";
 import {
   ControlesItemLista,
   FormularioEditarLista,
@@ -88,7 +88,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
     if (resultado.status === 404) notFound();
     return <ErrorState message={resultado.mensagem} retry={resultado.status >= 500}/>;
   }
-  const { lista, itens, destaques, dono, temProxima } = resultado.dados;
+  const { lista, itens, dono, temProxima } = resultado.dados;
   const ultimaPosicao = itens.length ? itens[itens.length - 1].posicao : 0;
 
   return (
@@ -99,7 +99,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
       </nav>
 
       <div className={styles.spread}><section className={styles.hero} aria-labelledby="titulo-lista">
-        <ColagemEditorialLista listaId={lista.id} titulo={lista.titulo} albuns={destaques} />
+        <VitrineLista listaId={lista.id} titulo={lista.titulo} ampla />
         <div className={styles.info}>
           <p className={styles.etiqueta}>{lista.publica ? "Public collection" : "Private collection"}</p>
           <h1 id="titulo-lista">{lista.titulo}</h1>

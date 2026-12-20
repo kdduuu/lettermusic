@@ -1,3 +1,4 @@
+import { MemberAvatar } from "./member-avatar";
 import Link from "next/link";
 import { Suspense } from "react";
 import { sair } from "@/app/acoes";
@@ -16,7 +17,7 @@ async function AreaConta() {
     <div className={styles.personal}>
       <Link href="/biblioteca"><UiIcon name="library" size={19}/> Library</Link>
       <Link href="/listas"><UiIcon name="bookmark" size={19}/> My lists</Link>
-      <Link href={`/usuarios/${encodeURIComponent(usuario.username)}`}><span className={styles.initial}>{usuario.nome_exibicao.trim().slice(0,1).toUpperCase()}</span><span>{usuario.nome_exibicao}</span></Link>
+      <Link href={`/usuarios/${encodeURIComponent(usuario.username)}`}><MemberAvatar className={styles.initial} name={usuario.nome_exibicao} username={usuario.username}/><span>{usuario.nome_exibicao}</span></Link>
     </div>
     <div className={styles.accountLinks}><Link href="/conta">Settings</Link><form action={sair}><button type="submit">Sign out</button></form></div>
   </div>;

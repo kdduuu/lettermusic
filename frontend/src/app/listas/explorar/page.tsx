@@ -2,7 +2,6 @@ import Link from "next/link";
 import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { obterListasPublicas } from "@/lib/listas-publicas";
-import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import styles from "../page.module.css";
 
@@ -10,10 +9,6 @@ type Parametros = Promise<{
   pagina?: string | string[];
 }>;
 
-async function CapaPublica({id,titulo}:{id:number;titulo:string}){
-  const albuns=await previaListaPublica(id);
-  return <VitrineLista listaId={id} titulo={titulo} albuns={albuns}/>;
-}
 
 async function Conteudo({
   searchParams,
@@ -52,20 +47,19 @@ async function Conteudo({
           <ul className={styles.grade+" "+styles.publicGrade}>
             {resultado.dados.resultados.map((lista) => (
               <li key={lista.id}>
-                <Link
-                  className={styles.cartao}
+                <div className={styles.cartao}><Link
+                  className={styles.artLink}
+                  aria-label={`Open list ${lista.titulo}`}
                   href={`/listas/${lista.id}`}
                 >
-                  <Suspense fallback={<div className={styles.coverPending} aria-label="Loading list cover"/>}><CapaPublica id={lista.id} titulo={lista.titulo}/></Suspense>
-                  <div className={styles.listCopy}><h3>{lista.titulo}</h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
-                  <span className={styles.visibilidade}>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span></div>
-                  
-                </Link>
+                  <VitrineLista listaId={lista.id} titulo={lista.titulo}/></Link>
+                  <div className={styles.listCopy}><h3><Link href={`/listas/${lista.id}`}>{lista.titulo}</Link></h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
+                  <span className={styles.visibilidade}>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span>
                 <p className={styles.autorPublico}>
                   <Link href={`/usuarios/${encodeURIComponent(lista.username)}`}>
                     {lista.nome_exibicao}
                   </Link>
-                </p>
+                </p></div></div>
               </li>
             ))}
           </ul>

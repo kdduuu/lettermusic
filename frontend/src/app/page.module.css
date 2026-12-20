@@ -109,3 +109,17 @@
 .searchResults[data-general=true] .searchColumn[data-kind=artistas] .tituloDescoberta h2{font-size:18px}
 .searchResults .searchColumn[data-kind=albuns] .tituloDescoberta{margin-bottom:17px}
 @media(max-width:940px){.searchResults[data-general=true]{grid-template-columns:1fr;gap:22px}.searchResults[data-general=true] .searchColumn[data-kind=artistas]{border-right:none;padding:0}.searchResults[data-general=true] .searchColumn[data-kind=faixas]{grid-column:auto}}
+
+.recordLink strong{font-size:15px}.recordLink small{font-size:13px}
+.chartCopy small{font-size:13px}.chartCount small{font-size:11px}
+.homeListGrid li>p{font-size:13px}.homeListLink strong{overflow-wrap:anywhere}
+.homeListLink:focus-visible{outline-offset:5px}
+.localFallback{margin-top:0;margin-bottom:19px}.localFallback h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.searchColumn:empty{display:none}
+.searchResults[data-general=true] .searchColumn[data-kind=artistas]:empty + .searchColumn[data-kind=albuns]{grid-column:1/-1}
+.searchResults[data-general=true]>.searchColumn[data-kind=artistas] .tituloDescoberta{margin-top:0}
+.searchResults[data-general=true]>.searchColumn[data-kind=artistas] section>ul + .tituloDescoberta{margin-top:20px}
+.searchResults[data-general=true]>.lm-status{grid-column:1/-1}
+@media(max-width:520px){.recordLink strong{font-size:13px}.recordLink small{font-size:12px}.sectionHead h2{font-size:22px}}
+
+.pendingSearch{font-size:13px;color:var(--lm-muted);margin:12px 0;padding:10px 0;border-top:1px solid var(--lm-line)}

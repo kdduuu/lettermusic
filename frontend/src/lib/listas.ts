@@ -28,7 +28,6 @@ type Resultado<T> =
 export type DetalheLista = {
   lista: ListaMusical;
   itens: ItemLista[];
-  destaques: ItemLista[];
   dono: boolean;
   pagina: number;
   temProxima: boolean;
@@ -154,21 +153,11 @@ export async function detalheLista(
     dono ? token : null,
   );
   if (!itens.ok) return itens;
-  // A colagem sempre representa o inicio da lista, mesmo ao paginar.
-  const destaques = pagina === 1
-    ? { ok: true as const, dados: itens.dados.slice(0, 4) }
-    : await consulta(
-      `${prefixo}?pagina=1&por_pagina=4`,
-      listaDeItens,
-      dono ? token : null,
-    );
-  if (!destaques.ok) return destaques;
   return {
     ok: true,
     dados: {
       lista,
       itens: itens.dados,
-      destaques: destaques.dados,
       dono,
       pagina,
       temProxima: itens.dados.length === porPagina,
@@ -178,17 +167,4 @@ export async function detalheLista(
 
 export async function verificarMinhaLista(listaId: number, token: string): Promise<Resultado<ListaMusical>> {
   return consulta(`/listas/minhas/${listaId}`, listaValida, token);
-}
-
-// Prévia limitada para capas de listas públicas; não consulta MusicBrainz.
-export async function previaListaPublica(id: number): Promise<ItemLista[]> {
-  if (!Number.isSafeInteger(id) || id < 1) return [];
-  const r = await consulta(`/listas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens, null, 4000);
-  return r.ok ? r.dados : [];
-}
-
-export async function previaMinhaLista(id: number, token: string): Promise<ItemLista[]> {
-  if (!Number.isSafeInteger(id) || id < 1) return [];
-  const r = await consulta(`/listas/minhas/${id}/itens?pagina=1&por_pagina=4`, listaDeItens, token, 4000);
-  return r.ok ? r.dados : [];
 }

@@ -1,8 +1,9 @@
+import { MemberAvatar } from "@/components/member-avatar";
+import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
-import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { obterCapaAlbum } from "@/lib/catalogo";
 import { consultarComunidade, type Atividade, type ObraEmAlta } from "@/lib/comunidade";
@@ -21,15 +22,11 @@ function album(id: string) {
   return `/albuns/${encodeURIComponent(id)}`;
 }
 
-async function CapaAtividade({id,titulo}:{id:number;titulo:string}){
-  const albuns=await previaListaPublica(id);
-  return <VitrineLista listaId={id} titulo={titulo} compacta albuns={albuns}/>;
-}
 async function ItemAtividade({ item }: { item: Atividade }) {
   const capa = item.tipo === "lista" ? null : await obterCapaAlbum(item.id_musicbrainz);
   return (
     <li className={styles.atividade} data-activity={item.tipo}>
-      <div className={styles.avatar} aria-hidden="true">{Array.from(item.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US") || "♪"}</div>
+      <Link className={styles.avatarLink} href={perfil(item.username)} aria-label={item.nome_exibicao}><MemberAvatar className={styles.avatar} name={item.nome_exibicao} username={item.username}/></Link>
       <article>
         <p className={styles.meta}>
           <Link href={perfil(item.username)}>{item.nome_exibicao}</Link>
@@ -37,7 +34,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
         </p>
         {item.tipo === "lista" ? (
           <div className={styles.listaAtividade}>
-            <Suspense fallback={<VitrineLista listaId={item.id} titulo={item.titulo} compacta/>}><CapaAtividade id={item.id} titulo={item.titulo}/></Suspense>
+            <Link href={`/listas/${item.id}`} aria-label={item.titulo}><VitrineLista listaId={item.id} titulo={item.titulo} compacta/></Link>
             <div>
               <p>Published a list</p>
               <h3><Link href={"/listas/" + item.id}>{item.titulo}</Link></h3>
@@ -53,7 +50,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
               <h3><Link href={album(item.id_musicbrainz)}>{item.titulo}</Link></h3>
               {item.artista ? <p className={styles.meta}>{item.artista}</p> : null}
               {item.tipo === "review" ? (
-                <p className={styles.resumo}>{item.texto}</p>
+                <ReviewText className={styles.resumo} text={item.texto} lines={4}/>
               ) : <p className={styles.nota}>★ {item.nota.toLocaleString("en-US", { maximumFractionDigits: 1 })}/5</p>}
             </div>
           </div>
@@ -65,7 +62,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
 
 async function EmAlta({ obras }: { obras: ObraEmAlta[] }) {
   const capas = await Promise.all(obras.map((obra) => obterCapaAlbum(obra.id_musicbrainz)));
-  return <ul className={styles.obras}>
+  return <ol className={styles.obras}>
     {obras.map((obra, i) => (
       <li key={obra.id_musicbrainz}>
         <Link href={album(obra.id_musicbrainz)} className={styles.obra}>
@@ -75,7 +72,7 @@ async function EmAlta({ obras }: { obras: ObraEmAlta[] }) {
         
       </li>
     ))}
-  </ul>;
+  </ol>;
 }
 
 async function ConteudoComunidade() {
@@ -86,10 +83,10 @@ async function ConteudoComunidade() {
     <section className={styles.people} aria-labelledby="membros">
       <div className={styles.peopleHeading}><h2 id="membros">Active members</h2><span>Last {dados.janela_dias} days</span></div>
       {dados.membros_ativos.length?<ul className={styles.membros}>
-        {dados.membros_ativos.map((membro,i)=><li className={styles.membro} key={membro.username} data-color={i%4}>
+        {dados.membros_ativos.map(membro=><li className={styles.membro} key={membro.username}>
           <Link href={perfil(membro.username)} className={styles.memberLink}>
-            <span className={styles.avatarMembro} aria-hidden="true">{Array.from(membro.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US")||"♪"}</span>
-            <strong>{membro.nome_exibicao}</strong><small>@{membro.username}</small><small>{plural(membro.contribuicoes,"contribution","contributions")}</small>
+            <MemberAvatar className={styles.avatarMembro} name={membro.nome_exibicao} username={membro.username}/>
+            <div className={styles.memberDetails}><strong>{membro.nome_exibicao}</strong><small>@{membro.username}</small><small>{plural(membro.contribuicoes,"contribution","contributions")}</small></div>
           </Link>
         </li>)}
       </ul>:<p className={styles.mensagem}>No contributions yet.</p>}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UiIcon } from "./ui-icon";
 import { EmptyState, ErrorState } from "./estados-visuais";
 import { CapaAlbum } from "@/components/capa-album";
 import { CapaArtista } from "@/components/capa-artista";
@@ -35,7 +36,7 @@ export function ResultadosMusicais({
                   sizes="(max-width: 420px) 46vw, (max-width: 700px) 30vw, 200px"
                 />
               </Link>
-              <Link className={styles.quickAction} prefetch={false} href={endereco+"#album-actions"} aria-label={`Log or rate ${item.titulo}`}>+ Log / rate</Link>
+              <Link className={styles.quickAction} prefetch={false} href={endereco+"#album-actions"} aria-label={`Log or rate ${item.titulo}`}><UiIcon name="plus" size={13}/> Log / rate</Link>
               <div className={styles.dadosGaleria}>
                 <h3><Link prefetch={false} href={endereco}>{item.titulo}</Link></h3>
                 <p>{item.artista ?? "Unknown artist"}</p>
@@ -148,9 +149,9 @@ export async function FaixasDoAlbum({
   return (
     <section className={styles.faixas} aria-label="Tracks">
       {!resultado.ok ? (
-        <ErrorState message={resultado.mensagem}/>
+        <ErrorState message={resultado.mensagem} compact/>
       ) : !resultado.dados.faixas.length ? (
-        <EmptyState title="Tracklist unavailable" message="No track information was found for this release."/>
+        <EmptyState title="Tracklist unavailable"/>
       ) : (
         <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} />
       )}

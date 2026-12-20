@@ -1,3 +1,5 @@
+import { MemberAvatar } from "./member-avatar";
+import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
 import { ErrorState, EmptyState } from "./estados-visuais";
 import { AlbumShelf } from "./album-shelf";
@@ -77,9 +79,9 @@ export async function CardsReviews({
                 {review.nota!==null?<strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>★ {formatarNota(review.nota)}</strong>:null}
               </div>
               <p className={styles.artista}>{review.artista??"Unknown artist"}</p>
-              <p className={resumo?styles.resumo:styles.texto}>{review.texto}</p>
+              <ReviewText className={styles.texto} text={review.texto} lines={resumo ? 3 : 5}/>
               <div className={styles.meta}>
-                <span className={styles.autorMarca} aria-hidden="true">{Array.from(review.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US")||"♪"}</span>
+                <MemberAvatar className={styles.autorMarca} name={review.nome_exibicao} username={review.username}/>
                 <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>{review.nome_exibicao}</Link>
                 <time dateTime={review.criada_em}>{formatarData(review.criada_em)}</time>
               </div>

@@ -1,9 +1,10 @@
+import { MemberAvatar } from "@/components/member-avatar";
+import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
-import { previaListaPublica } from "@/lib/listas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { FavoritosPerfil } from "@/components/favoritos-perfil";
 import { obterUsuarioAutenticado } from "@/lib/sessao";
@@ -36,6 +37,7 @@ async function CapasRecentes({ albuns }: { albuns: AlbumRecente[] }) {
           <CapaAlbum url={urls[indice]} titulo={album.titulo} className={styles.capa} />
           <span className={styles.nomeAlbum}>{album.titulo}</span>
           <span className={styles.artistaAlbum}>{album.artista ?? "Unknown artist"}</span>
+          <time className={styles.activityDate} dateTime={album.registrado_em}>{dataResumida(album.registrado_em)}</time>
         </Link>
       ))}
     </div>
@@ -58,7 +60,7 @@ async function ReviewsPerfil({ reviews }: { reviews: ReviewRecente[] }) {
               <time dateTime={review.criada_em}>{dataResumida(review.criada_em)}</time>
             </div>
             <p className={styles.reviewArtista}>{review.artista ?? "Unknown artist"}</p>
-            <p className={styles.reviewTexto}>{review.texto}</p>
+            <ReviewText className={styles.reviewTexto} text={review.texto} lines={5}/>
 
           </div>
         </li>
@@ -67,10 +69,6 @@ async function ReviewsPerfil({ reviews }: { reviews: ReviewRecente[] }) {
   );
 }
 
-async function CapaColecaoPerfil({id,titulo}:{id:number;titulo:string}){
-  const albuns=await previaListaPublica(id);
-  return <VitrineLista listaId={id} titulo={titulo} compacta albuns={albuns}/>;
-}
 async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
   const { username } = await params;
   const [resultado, usuario] = await Promise.all([consultarPerfilPublico(username), obterUsuarioAutenticado()]);
@@ -79,14 +77,13 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
     return <ErrorState message={resultado.mensagem}/>;
   }
   const { perfil } = resultado;
-  const inicial = Array.from(perfil.nome_exibicao.trim()).slice(0, 1).join("").toLocaleUpperCase("en-US") || "♪";
   const ano = anoCadastro(perfil.criado_em);
 
   return (
     <>
       <div className={styles.profileSpread}><header className={styles.perfilHero}>
         <div className={styles.identidade}>
-          <div className={styles.avatar} aria-label={"Initial of " + perfil.nome_exibicao} role="img">{inicial}</div>
+          <MemberAvatar className={styles.avatar} name={perfil.nome_exibicao} username={perfil.username}/>
           <div className={styles.informacoes}>
             {ano ? <p className={styles.sobretitulo}>Since {ano}</p> : null}
             <h1>{perfil.nome_exibicao}</h1>
@@ -147,20 +144,19 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
             </div>
           </div>
           {perfil.listas_publicas.length ? (
-            <ol className={styles.listaColecoes}>
+            <ul className={styles.listaColecoes}>
               {perfil.listas_publicas.map((lista) => (
                 <li key={lista.id}>
                   <Link href={"/listas/" + lista.id} className={styles.capaColecao} aria-label={"Open list " + lista.titulo}>
-                    <Suspense fallback={<VitrineLista listaId={lista.id} titulo={lista.titulo} compacta/>}><CapaColecaoPerfil id={lista.id} titulo={lista.titulo}/></Suspense>
+                    <VitrineLista listaId={lista.id} titulo={lista.titulo}/>
                   </Link>
                   <div className={styles.listaTexto}>
                     <h3><Link href={"/listas/" + lista.id}>{lista.titulo}</Link></h3>
-                    
+                    {lista.descricao && <p>{lista.descricao}</p>}
                   </div>
-                  <Link href={"/listas/" + lista.id} aria-label={"Open " + lista.titulo} className={styles.seta}>↗</Link>
                 </li>
               ))}
-            </ol>
+            </ul>
           ) : <EmptyState title="No public lists"/>}
         </aside>
       </div>

@@ -1,17 +1,18 @@
-import { CapaAlbum } from "./capa-album";
-import { enderecoCapaAlbum } from "@/lib/catalogo";
+import { visualSeed } from "@/lib/visual-identity";
 import styles from "./vitrine-lista.module.css";
 
-type ObraLista = { id_musicbrainz: string | null; titulo: string | null };
-type Props = { listaId: number; titulo?: string; compacta?: boolean; albuns?: ObraLista[] };
-function ArteDaLista({listaId,titulo,compacta=false,albuns=[],ampla=false}: Props & {ampla?:boolean}) {
-  const obras = albuns.filter(o=>o.id_musicbrainz).slice(0,4);
-  return <div role="img" aria-label={`Cover for list ${titulo ?? "music"}`}
-    data-edition={Math.abs(listaId)%4} className={[styles.arte,ampla?styles.ampla:compacta?styles.compacta:styles.miniatura].join(" ")}>
-    {obras.length ? <div className={styles.colagem} data-count={obras.length} aria-hidden="true">
-      {obras.map(o=><CapaAlbum key={o.id_musicbrainz} url={enderecoCapaAlbum(o.id_musicbrainz!)} className={styles.capa} titulo={o.titulo??"Album"} sizes="160px"/>)}
-    </div> : <div className={styles.grafismo} aria-hidden="true"><span>{compacta? (titulo??"Music").slice(0,1).toUpperCase() : titulo??"Music"}</span></div>}
-  </div>;
+type Props = { listaId: number; titulo: string; compacta?: boolean; ampla?: boolean };
+
+// Original, deterministic sleeves: independent of album order and pagination.
+export function VitrineLista({ listaId, titulo, compacta = false, ampla = false }: Props) {
+  const seed = visualSeed(String(listaId));
+  return (
+    <div className={styles.arte} data-size={compacta ? "compact" : ampla ? "full" : "sleeve"}
+      data-color={seed % 8} data-pattern={Math.floor(seed / 8) % 8} aria-hidden="true">
+      <div className={styles.print}>
+        <div className={styles.pattern}><i/><i/><i/><i/></div>
+        {!compacta ? <span className={styles.title}>{titulo}</span> : null}
+      </div>
+    </div>
+  );
 }
-export function VitrineLista(props: Props) {return <ArteDaLista {...props}/>;}
-export function ColagemEditorialLista(props: Props) {return <ArteDaLista {...props} ampla/>;}

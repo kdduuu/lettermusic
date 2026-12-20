@@ -1,3 +1,4 @@
+import { ReviewText } from "@/components/review-text";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
@@ -36,10 +37,10 @@ async function BlocoSocial({ id }: { id: string }) {
           resumo.dados.quantidade_avaliacoes > 0 ? (
             <p>
               <strong>{resumo.dados.media_avaliacoes?.toLocaleString("en-US")} ★</strong>
-              <span> · {resumo.dados.quantidade_avaliacoes} {resumo.dados.quantidade_avaliacoes === 1 ? "rating" : "ratings"}</span>
+              <span>{resumo.dados.quantidade_avaliacoes} {resumo.dados.quantidade_avaliacoes === 1 ? "rating" : "ratings"}</span>
             </p>
           ) : <p className={styles.muted}>No ratings yet.</p>
-        ) : <ErrorState message={resumo.mensagem}/>}
+        ) : <ErrorState message={resumo.mensagem} compact/>}
       </div>
 
       {usuario ? (
@@ -89,7 +90,7 @@ async function BlocoReviews({id}:{id:string}) {
                     <span> @{review.username}</span>
                   </Link>
                 </p>
-                <p className={styles.reviewTexto}>{review.texto}</p>
+                <ReviewText className={styles.reviewTexto} text={review.texto} lines={6}/>
               </li>
             ))}
           </ul>
@@ -138,13 +139,12 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
         </div>
       </article>
       <div className={styles.corpoAlbum}>
-        <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}><BlocoReviews id={id}/></Suspense>
         <div className={styles.colunaFaixas} id="album-tracks"><h2>Tracklist</h2>
           <Suspense fallback={<LoadingState label="Loading tracks…" kind="rows" count={7}/>}>
             <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} />
           </Suspense>
         </div>
-
+        <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={3}/>}><BlocoReviews id={id}/></Suspense>
       </div>
     </>
   );

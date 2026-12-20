@@ -19,7 +19,8 @@ export function RecordSpotlight({records}:{records:Record[]}) {
     return ()=>clearInterval(timer);
   },[paused,hover,focused,records.length]);
   if(!records.length)return null;
-  const record=records[index%records.length];
+  const currentIndex=index%records.length;
+  const record=records[currentIndex];
   function choose(i:number){setPaused(true);setIndex((i+records.length)%records.length);}
   return <section className={styles.spotlight} aria-label="Album spotlight" onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}}>
     <div className={styles.content}>
@@ -30,14 +31,14 @@ export function RecordSpotlight({records}:{records:Record[]}) {
         <Link className={styles.action} href={`/albuns/${record.id}`}>Explore record <UiIcon name="arrow-up-right" size={18}/></Link>
       </div>
       {records.length>1?<div className={styles.controls}>
-        {records.map((r,i)=><button type="button" key={r.id} aria-label={`Show ${r.title}`} aria-pressed={i===index} onClick={()=>choose(i)} className={styles.dot}/>)}
+        {records.map((r,i)=><button type="button" key={r.id} aria-label={`Show ${r.title}`} aria-pressed={i===currentIndex} onClick={()=>choose(i)} className={styles.dot}/>)}
         <button type="button" className={styles.pause} onClick={()=>setPaused(p=>!p)} aria-label={paused?"Resume automatic rotation":"Pause automatic rotation"}>{paused?"▶":"Ⅱ"}</button>
-        <span className={styles.counter}>{index+1} / {records.length}</span>
+        <span className={styles.counter}>{currentIndex+1} / {records.length}</span>
       </div>:null}
     </div>
     <Link className={styles.art} href={`/albuns/${record.id}`} aria-label={`Explore ${record.title}`}>
       <span className={styles.vinyl} aria-hidden="true"><i/></span>
-      <CapaAlbum key={record.id} url={record.cover} titulo={record.title} className={styles.cover} sizes="(max-width:760px) 54vw, 280px" priority={index===0}/>
+      <CapaAlbum key={record.id} url={record.cover} titulo={record.title} className={styles.cover} sizes="(max-width:760px) 54vw, 280px" priority={currentIndex===0}/>
     </Link>
   </section>;
 }
