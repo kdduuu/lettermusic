@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AuthRouteMarker } from "@/components/auth-route-marker";
 import { SiteHeader } from "@/components/site-header";
 import { UtilityBar } from "@/components/utility-bar";
+import { SiteIntro } from "@/components/site-intro";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
+        <SiteIntro/>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <div className="lm-shell">
           <Suspense fallback={null}><AuthRouteMarker/></Suspense>

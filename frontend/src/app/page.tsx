@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
-import { CapaAlbum } from "@/components/capa-album";
+import { DiscoverShelves, DiscoverYears, DiscoverCollections, type DiscoverRecord } from "@/components/discover-sections";
 import { RecordSpotlight } from "@/components/record-spotlight";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
 import { catalogoLocal, type Item } from "@/lib/exploracao";
 import { obterListasPublicas } from "@/lib/listas-publicas";
-import { VitrineLista } from "@/components/vitrine-lista";
 import { CardsReviews } from "@/components/feed-musical";
 import { consultarFeedReviews } from "@/lib/feed";
 import { UiIcon } from "@/components/ui-icon";
@@ -35,35 +34,20 @@ async function Charts() {
   const records = result.dados.resultados;
   if (!records.length) return <EmptyState title="No records yet" href="/buscar" action="Explore music"/>;
   const featured = records.slice(0, Math.min(5, Math.max(1, Math.ceil(records.length / 3))));
-  const shelf = records.slice(featured.length, featured.length + 5);
-  const years = acrossYears(records.slice(featured.length + shelf.length), 6);
+  const shelf = records.slice(featured.length);
+  const remaining = records.slice(featured.length + Math.min(5, shelf.length));
+  const firstYears = acrossYears(remaining, 6);
+  const years = [...firstYears, ...remaining.filter(record => !firstYears.includes(record))];
+  const toRecord = (o: Item): DiscoverRecord => ({
+    id: o.id_musicbrainz, title: o.titulo, artist: o.artista ?? "Unknown artist",
+    cover: enderecoCapaAlbum(o.id_musicbrainz), year: o.data?.slice(0, 4),
+  });
   return <>
     <div className={styles.discoverMain}>
       <RecordSpotlight records={featured.map(o=>({id:o.id_musicbrainz,title:o.titulo,artist:o.artista??"Unknown artist",cover:enderecoCapaAlbum(o.id_musicbrainz),score:o.media_avaliacoes??undefined,ratings:o.quantidade_avaliacoes}))}/>
-      {shelf.length > 0 && <section className={styles.chart} aria-labelledby="from-shelves">
-        <div className={styles.sectionHead}><h2 id="from-shelves">From the shelves</h2><Link href="/albuns" aria-label="Browse albums"><UiIcon name="arrow-up-right" size={20}/></Link></div>
-        <ul className={styles.chartList}>
-          {shelf.map(o=><li key={o.id_musicbrainz}>
-            <Link href={`/albuns/${o.id_musicbrainz}`} className={styles.chartLink}>
-              <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.chartCover} sizes="56px"/>
-              <div className={styles.chartCopy}><strong>{o.titulo}</strong><small>{o.artista??"Unknown artist"}</small></div>
-              <span className={styles.chartCount}>{o.data?.slice(0,4)}</span>
-            </Link>
-          </li>)}
-        </ul>
-      </section>}
+      {shelf.length > 0 && <DiscoverShelves records={shelf.map(toRecord)}/>}
     </div>
-    {years.length > 0 && <section className={styles.recordSection} aria-labelledby="across-years">
-      <div className={styles.sectionHead}><h2 id="across-years">Across the years</h2><Link href="/albuns">Explore albums <UiIcon name="arrow-up-right" size={16}/></Link></div>
-      <ul className={styles.recordGrid}>
-        {years.map(o=><li key={o.id_musicbrainz}>
-          <Link href={`/albuns/${o.id_musicbrainz}`} className={styles.recordLink}>
-            <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.recordCover} sizes="(max-width:760px) 31vw, 230px"/>
-            <strong>{o.titulo}</strong><small>{[o.artista??"Unknown artist",o.data?.slice(0,4)].filter(Boolean).join(" · ")}</small>
-          </Link>
-        </li>)}
-      </ul>
-    </section>}
+    {years.length > 0 && <DiscoverYears records={years.map(toRecord)}/>}
   </>;
 }
 async function CommunityNotes(){
@@ -75,9 +59,10 @@ async function CommunityNotes(){
 async function PublicLists(){
   const r=await obterListasPublicas(1);
   if(!r.ok)return <ErrorState message={r.mensagem}/>;
-  const lists=r.dados.resultados.slice(0,4);
+  const lists=r.dados.resultados;
+  if(lists.length) return <DiscoverCollections lists={lists}/>;
   return <section className={styles.homeLists}><div className={styles.sectionHead}><h2>Record collections</h2><Link href="/listas/explorar">All lists <UiIcon name="arrow-up-right" size={16}/></Link></div>
-    {lists.length?<ul className={styles.homeListGrid}>{lists.map(l=><li key={l.id}><Link href={`/listas/${l.id}`} className={styles.homeListLink}><VitrineLista listaId={l.id} titulo={l.titulo}/><strong>{l.titulo}</strong></Link><p><Link href={`/usuarios/${encodeURIComponent(l.username)}`}>{l.nome_exibicao}</Link> · {l.total_itens} albums</p></li>)}</ul>:<EmptyState title="No collections yet" href="/listas" action="Create a list"/>}
+    <EmptyState title="No collections yet" href="/listas" action="Create a list"/>
   </section>;
 }
 export default function Home(){

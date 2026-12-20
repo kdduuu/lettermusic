@@ -24,4 +24,7 @@
 .dot[aria-pressed=true]{width:30px}.pause{width:29px;height:29px}.counter{font-size:11px}
 .topline>span:first-child{color:var(--spotlight-ink)}.copy p{color:var(--spotlight-ink)}
 .copy h2 a:focus-visible{outline-offset:3px}
+.spotlight{transition:background-color .45s ease,color .35s ease,border-color .35s ease}
+.vinyl{animation:vinyl-in .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes vinyl-in{from{opacity:.65;transform:translate(7%,-50%) rotate(-20deg)}to{opacity:1;transform:translateY(-50%) rotate(0)}}
 @media(max-width:490px){.spotlight{grid-template-columns:1fr;gap:14px;padding:18px;min-height:0}.art{grid-row:1;min-height:195px;height:auto;padding-right:16%;max-width:320px;width:100%;justify-self:center}.vinyl{width:68%;right:6%}.cover{width:64%;max-width:205px}.content{gap:15px}.copy h2{font-size:clamp(28px,9vw,42px)}.topline small{display:inline}.controls{gap:4px}}

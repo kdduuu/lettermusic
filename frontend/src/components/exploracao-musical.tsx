@@ -139,11 +139,12 @@ export function Paginacao({
 }
 
 export async function FaixasDoAlbum({
-  id, artista, album,
+  id, artista, album, ano,
 }: {
   id: string;
   artista: string;
   album: string;
+  ano?: string | null;
 }) {
   const resultado = await faixasAlbum(id);
   const capa = enderecoCapaAlbum(id);
@@ -154,7 +155,7 @@ export async function FaixasDoAlbum({
       ) : !resultado.dados.faixas.length ? (
         <EmptyState title="Tracklist unavailable"/>
       ) : (
-        <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} />
+        <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} ano={ano} />
       )}
     </section>
   );

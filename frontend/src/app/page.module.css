@@ -127,3 +127,23 @@
 .chartLink{grid-template-columns:54px minmax(0,1fr) auto;gap:12px}
 .chartCover{width:54px}
 .chartCount{color:var(--lm-muted);font-weight:500;font-size:12px}
+
+/* Independent motion within the approved Discover layout. */
+.sectionActions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:none}
+.sectionActions>a{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--lm-muted);font-weight:600;white-space:nowrap}
+.sectionActions>a:hover{color:var(--lm-accent)}
+.motionButton{display:grid;place-items:center;border:1px solid transparent;background:transparent;color:var(--lm-muted);width:29px;height:29px;border-radius:3px;padding:0;font-size:13px;line-height:1}
+.motionButton:hover,.motionButton[aria-pressed=true]{color:var(--lm-accent);border-color:var(--lm-line)}
+.motionButton>span{display:flex}.reverseArrow{transform:rotate(180deg)}
+.chartWindow{position:relative;flex:1;overflow:hidden;min-height:calc(var(--visible-rows,5) * 69px)}
+.rollingChart{position:absolute;inset:0;grid-auto-rows:calc(100% / var(--visible-rows,5));align-content:start}
+.rollingChart .chartLink{height:100%}
+.rollingChart[data-moving=true]{animation:shelf-roll .44s cubic-bezier(.22,.7,.28,1) forwards}
+@keyframes shelf-roll{to{transform:translateY(-20%)}}
+.yearsRail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 75px)/6);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0;scroll-behavior:auto}
+.yearsRail::-webkit-scrollbar{display:none}.yearsRail>li{scroll-snap-align:start}
+.yearsRail .recordLink:focus-visible{outline-offset:-2px}
+.collectionReveal{animation:collection-in .32s ease both}
+@keyframes collection-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:1050px){.yearsRail{grid-template-columns:none;grid-auto-columns:calc((100% - 30px)/3)}}
+@media(max-width:520px){.yearsRail{grid-template-columns:none;grid-auto-columns:calc((100% - 24px)/3)}.sectionHead{flex-wrap:wrap;gap:6px}.sectionActions{gap:4px}.sectionActions>a{font-size:11px}.motionButton{width:28px;height:32px}}

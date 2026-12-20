@@ -121,7 +121,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
       <div className={styles.corpoAlbum}>
         <div className={styles.colunaFaixas} id="album-tracks"><h2>Tracklist</h2>
           <Suspense fallback={<LoadingState label="Loading tracks…" kind="rows" count={7}/>}>
-            <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} />
+            <FaixasDoAlbum id={id} artista={obra.artista ?? "Unknown artist"} album={obra.titulo ?? "Album"} ano={obra.data_lancamento?.slice(0, 4)} />
           </Suspense>
         </div>
         <Suspense fallback={<LoadingState label="Loading album activity…" kind="rows" count={2}/>}><BlocoSocial id={id}/></Suspense>

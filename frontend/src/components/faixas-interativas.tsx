@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapaAlbum } from "@/components/capa-album";
 import styles from "./faixas-interativas.module.css";
 
@@ -19,19 +19,23 @@ function duracao(ms: number | null) {
 }
 
 export function FaixasInterativas({
-  faixas, artista, capa, album,
+  faixas, artista, capa, album, ano,
 }: {
   faixas: FaixaAlbum[];
   artista: string;
   capa: string | null;
   album: string;
+  ano?: string | null;
 }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const [selecionada, setSelecionada] = useState<(FaixaAlbum & { numeroVisual: number }) | null>(null);
 
+  useEffect(() => {
+    if (selecionada && dialogo.current && !dialogo.current.open) dialogo.current.showModal();
+  }, [selecionada]);
+
   function abrir(faixa: FaixaAlbum, numeroVisual: number) {
     setSelecionada({ ...faixa, numeroVisual });
-    if (dialogo.current && !dialogo.current.open) dialogo.current.showModal();
   }
   function fechar() {
     dialogo.current?.close();
@@ -66,15 +70,17 @@ export function FaixasInterativas({
         aria-labelledby="titulo-faixa-modal"
       >
         <div className={styles.card}>
-          <button type="button" className={styles.fechar} onClick={fechar} aria-label="Close">×</button>
           {selecionada ? (
             <>
-              <CapaAlbum url={capa} titulo={album} className={styles.capa} />
-              <div className={styles.info}>
+              <div className={styles.cardHeader}>
                 <span className={styles.numeroModal}>{String(selecionada.numeroVisual).padStart(2, "0")}</span>
+                <button type="button" className={styles.fechar} onClick={fechar} aria-label="Close track details">×</button>
+              </div>
+              <CapaAlbum url={capa} titulo={album} className={styles.capa} sizes="213px" />
+              <div className={styles.info}>
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>
-                <p className={styles.tempo}>{album}{duracao(selecionada.duracao_ms) ? ` · ${duracao(selecionada.duracao_ms)}` : ""}</p>
+                <p className={styles.album}>{[album, ano].filter(Boolean).join(" · ")}</p>
                 <Link className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording ↗</Link>
               </div>
             </>

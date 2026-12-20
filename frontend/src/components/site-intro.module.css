@@ -1,0 +1,13 @@
+.intro{position:fixed;inset:0;z-index:1000;background:#111010;display:grid;place-items:center;pointer-events:none;animation:intro-out 1.4s cubic-bezier(.2,.7,.3,1) both}
+.intro[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:clamp(12px,3vw,24px);animation:brand-in .58s cubic-bezier(.2,.8,.25,1) both}
+.disc{position:relative;width:clamp(52px,11vw,86px);aspect-ratio:1;border:2px solid var(--lm-accent);border-radius:50%;display:grid;place-items:center}
+.disc i{position:absolute;width:68%;aspect-ratio:1;border-radius:50%;border:1px solid var(--lm-accent)}
+.disc i:nth-child(2){width:35%}.disc i:nth-child(3){width:11%;background:var(--lm-accent)}
+.disc::after{content:"";position:absolute;inset:-2px;border:2px solid transparent;border-top-color:var(--lm-accent-hover);border-radius:50%;animation:disc-turn .85s ease-in-out both}
+.wordmark{font-size:clamp(46px,10vw,80px);font-weight:800;letter-spacing:-.095em;line-height:.85;color:var(--lm-text)}
+.wordmark span{color:var(--lm-accent)}
+@keyframes brand-in{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes disc-turn{from{transform:rotate(-110deg)}to{transform:rotate(220deg)}}
+@keyframes intro-out{0%,65%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.intro{display:none!important}}

@@ -102,12 +102,9 @@ main{animation:lm-enter .34s cubic-bezier(.2,.8,.25,1) both}
 .lm-status[data-compact="true"] button{font-size:12px;padding:7px 10px;margin:0;flex:none}
 .lm-status[data-compact="true"] .lm-status-icon{width:24px;height:24px;flex:none;background:none}
 
-.lm-member-avatar[data-tone="0"]{background:#50352b;color:#ffd4b8;border:1px solid #8c5b43}
-.lm-member-avatar[data-tone="1"]{background:#3c304a;color:#ebd5f6;border:1px solid #705981}
-.lm-member-avatar[data-tone="2"]{background:#253d37;color:#c4e5d3;border:1px solid #4e7868}
-.lm-member-avatar[data-tone="3"]{background:#30394b;color:#d1e0f7;border:1px solid #546e95}
-.lm-member-avatar[data-tone="4"]{background:#463a23;color:#f2dfaa;border:1px solid #877244}
-.lm-member-avatar[data-tone="5"]{background:#492d3b;color:#f7ccd8;border:1px solid #885369}
+/* Identidade monocromatica dos perfis, reviews, comunidade e navegacao. */
+span.lm-member-avatar[data-avatar="graphite"]{position:relative;display:grid;place-items:center;background:#262523;color:#e7dfd3;border:1px solid #4d4942;border-radius:3px;font-family:var(--font-geist-sans),Arial,sans-serif;font-weight:600;letter-spacing:-.07em;line-height:1;overflow:hidden;flex:none}
+span.lm-member-avatar[data-avatar="graphite"]::after{content:"";position:absolute;bottom:0;left:0;width:35%;height:2px;background:var(--lm-accent);pointer-events:none}
 
 /* Only the current route (not a cached page) switches to the focused auth layout. */
 .lm-shell:has(>[data-auth-route="true"]){display:block}
