@@ -3,7 +3,7 @@
   --lm-bg:#111010; --lm-header:#171615; --lm-panel:#1c1a19;
   --lm-panel-raised:#292622; --lm-line:#3a3630; --lm-text:#f4eee4;
   --lm-muted:#c0b7ae; --lm-accent:#ff875e; --lm-accent-hover:#ffad8c; --lm-accent-text:#ff875e;
-  --lm-feature:#34252b; --lm-feature-text:#fff1e8; --lm-feature-muted:#dfc3bc; --lm-feature-line:#805963;
+  --lm-feature:#252626; --lm-feature-text:#f5f2ec; --lm-feature-muted:#ccc9c1; --lm-feature-line:#484947;
   --lm-rating:#ffb786; --lm-gold:var(--lm-rating); --lm-danger:#ff9191;
   --lm-serif:Georgia, "Times New Roman", serif;
   --lm-content:1600px; --lm-content-compact:1200px;
@@ -110,3 +110,8 @@ main{animation:lm-enter .34s cubic-bezier(.2,.8,.25,1) both}
 .lm-member-avatar[data-tone="3"]{background:#30394b;color:#d1e0f7;border:1px solid #546e95}
 .lm-member-avatar[data-tone="4"]{background:#463a23;color:#f2dfaa;border:1px solid #877244}
 .lm-member-avatar[data-tone="5"]{background:#492d3b;color:#f7ccd8;border:1px solid #885369}
+
+/* Authentication is focused; a home link in AuthShell preserves navigation. */
+.lm-shell:has([data-auth-shell]){display:block}
+.lm-shell:has([data-auth-shell])>aside,.lm-shell:has([data-auth-shell])>.lm-workspace>header{display:none}
+.lm-shell:has([data-auth-shell]) #main-content{min-height:calc(100dvh - 95px);display:grid;align-items:center}

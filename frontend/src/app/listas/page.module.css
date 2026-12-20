@@ -31,7 +31,7 @@
 .cartao{display:grid;gap:7px;min-width:0}.cartao h3{font-size:19px;font-weight:650}
 .coverPending{aspect-ratio:1.25;background:var(--lm-panel-raised);border-radius:3px;animation:lm-shimmer 1.8s linear infinite}
 .publicGrade{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
-.publicGrade>li:first-child{grid-column:span 2;position:relative;background:linear-gradient(135deg,#392b35,#30282a);border-top:1px solid var(--lm-feature-line);padding:18px;border:0;border-radius:3px;color:var(--lm-feature-text)}
+.publicGrade>li:first-child{grid-column:span 2;position:relative;background:var(--lm-feature);border-top:1px solid var(--lm-feature-line);padding:18px;border:0;border-radius:3px;color:var(--lm-feature-text)}
 .publicGrade>li:first-child .cartao{grid-template-columns:minmax(145px,1fr) minmax(0,1fr);align-items:center;gap:20px}
 .publicGrade>li:first-child .cartao h3{font-family:var(--lm-serif);font-weight:400;font-size:clamp(26px,3.3vw,43px);line-height:1.03}
 .publicGrade>li:first-child .descricao,.publicGrade>li:first-child .visibilidade,.publicGrade>li:first-child .autorPublico{color:var(--lm-feature-muted)}
@@ -52,3 +52,5 @@
 .descricao,.visibilidade{font-size:13px}.listCopy{gap:6px}
 @media(max-width:1120px){.publicGrade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.publicGrade{gap:16px 12px}.publicGrade>li:first-child .cartao{grid-template-columns:1fr;gap:12px}.publicGrade>li:first-child .cartao h3{font-size:30px}.cartao h3{font-size:16px}.descricao,.visibilidade,.autorPublico{font-size:12px}}
+
+.publicGrade>li:first-child{border:1px solid var(--lm-feature-line)}

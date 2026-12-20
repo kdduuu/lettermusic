@@ -4,7 +4,7 @@ import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visua
 import { CapaAlbum } from "@/components/capa-album";
 import { RecordSpotlight } from "@/components/record-spotlight";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
-import { consultarDestaques } from "@/lib/feed";
+import { catalogoLocal, type Item } from "@/lib/exploracao";
 import { obterListasPublicas } from "@/lib/listas-publicas";
 import { VitrineLista } from "@/components/vitrine-lista";
 import { CardsReviews } from "@/components/feed-musical";
@@ -12,38 +12,57 @@ import { consultarFeedReviews } from "@/lib/feed";
 import { UiIcon } from "@/components/ui-icon";
 import styles from "./page.module.css";
 
+function acrossYears(records: Item[], limit: number): Item[] {
+  const chosen: Item[] = [];
+  const decades = new Set<number>();
+  for (const record of records) {
+    const year = Number(record.data?.slice(0, 4));
+    if (!Number.isInteger(year) || year < 1000) continue;
+    const decade = Math.floor(year / 10);
+    if (!decades.has(decade)) {
+      decades.add(decade);
+      chosen.push(record);
+    }
+    if (chosen.length === limit) break;
+  }
+  return [...chosen, ...records.filter(record => !chosen.includes(record))].slice(0, limit);
+}
+
 async function Charts() {
-  const [rated,logged]=await Promise.all([consultarDestaques("melhor-avaliadas",12),consultarDestaques("mais-ouvidas",8)]);
-  const feature=rated.ok&&rated.dados.length?rated.dados.slice(0,5):logged.ok?logged.dados.slice(0,5):[];
+  const result = await catalogoLocal("", "todos", 1, 24, "rotacao");
+  if (!result.ok) return <ErrorState message={result.mensagem}/>;
+  const records = result.dados.resultados;
+  if (!records.length) return <EmptyState title="No records yet" href="/buscar" action="Explore music"/>;
+  const featured = records.slice(0, Math.min(5, Math.max(1, Math.ceil(records.length / 3))));
+  const shelf = records.slice(featured.length, featured.length + 5);
+  const years = acrossYears(records.slice(featured.length + shelf.length), 6);
   return <>
     <div className={styles.discoverMain}>
-      {feature.length?<RecordSpotlight records={feature.map(o=>({id:o.id_musicbrainz,title:o.titulo,artist:o.artista??"Unknown artist",cover:enderecoCapaAlbum(o.id_musicbrainz),score:o.media,ratings:o.quantidade_avaliacoes}))}/>:<div className={styles.spotlightEmpty}>{rated.ok&&logged.ok?<EmptyState title="Find your first record" href="/buscar" action="Explore music"/>:<ErrorState message="Unable to load album highlights."/>}</div>}
-      <section className={styles.chart} aria-labelledby="most-logged">
-        <div className={styles.sectionHead}><h2 id="most-logged">Most logged</h2><Link href="/albuns" aria-label="Browse albums"><UiIcon name="arrow-up-right" size={20}/></Link></div>
-        {logged.ok?logged.dados.length?<ol className={styles.chartList}>
-          {logged.dados.slice(0,5).map((o,i)=><li key={o.id_musicbrainz}>
+      <RecordSpotlight records={featured.map(o=>({id:o.id_musicbrainz,title:o.titulo,artist:o.artista??"Unknown artist",cover:enderecoCapaAlbum(o.id_musicbrainz),score:o.media_avaliacoes??undefined,ratings:o.quantidade_avaliacoes}))}/>
+      {shelf.length > 0 && <section className={styles.chart} aria-labelledby="from-shelves">
+        <div className={styles.sectionHead}><h2 id="from-shelves">From the shelves</h2><Link href="/albuns" aria-label="Browse albums"><UiIcon name="arrow-up-right" size={20}/></Link></div>
+        <ul className={styles.chartList}>
+          {shelf.map(o=><li key={o.id_musicbrainz}>
             <Link href={`/albuns/${o.id_musicbrainz}`} className={styles.chartLink}>
-              <span className={styles.rank}>{i+1}</span>
-              <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.chartCover} sizes="46px"/>
+              <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.chartCover} sizes="56px"/>
               <div className={styles.chartCopy}><strong>{o.titulo}</strong><small>{o.artista??"Unknown artist"}</small></div>
-              <span className={styles.chartCount}>{o.total_escutas} <small>{o.total_escutas===1?"log":"logs"}</small></span>
+              <span className={styles.chartCount}>{o.data?.slice(0,4)}</span>
             </Link>
           </li>)}
-        </ol>:<EmptyState title="No listening activity yet"/>:<ErrorState message={logged.mensagem}/>}
-      </section>
+        </ul>
+      </section>}
     </div>
-    <section className={styles.recordSection} aria-labelledby="top-rated">
-      <div className={styles.sectionHead}><h2 id="top-rated">Highly rated</h2><Link href="/albuns">Explore albums <UiIcon name="arrow-up-right" size={16}/></Link></div>
-      {rated.ok?rated.dados.length?<ul className={styles.recordGrid}>
-        {rated.dados.slice(0,6).map(o=><li key={o.id_musicbrainz}>
+    {years.length > 0 && <section className={styles.recordSection} aria-labelledby="across-years">
+      <div className={styles.sectionHead}><h2 id="across-years">Across the years</h2><Link href="/albuns">Explore albums <UiIcon name="arrow-up-right" size={16}/></Link></div>
+      <ul className={styles.recordGrid}>
+        {years.map(o=><li key={o.id_musicbrainz}>
           <Link href={`/albuns/${o.id_musicbrainz}`} className={styles.recordLink}>
             <CapaAlbum url={enderecoCapaAlbum(o.id_musicbrainz)} titulo={o.titulo} className={styles.recordCover} sizes="(max-width:760px) 31vw, 230px"/>
-            {o.media !== undefined && <span className={styles.recordScore}>★ {o.media.toFixed(1)}</span>}
-            <strong>{o.titulo}</strong><small>{o.artista??"Unknown artist"}</small>
+            <strong>{o.titulo}</strong><small>{[o.artista??"Unknown artist",o.data?.slice(0,4)].filter(Boolean).join(" · ")}</small>
           </Link>
         </li>)}
-      </ul>:<EmptyState title="No ratings yet"/>:<ErrorState message={rated.mensagem}/>}
-    </section>
+      </ul>
+    </section>}
   </>;
 }
 async function CommunityNotes(){

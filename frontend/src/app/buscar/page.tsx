@@ -175,6 +175,8 @@ async function SecaoResultado({
 
   const itens = resultado.ok ? resultado.dados.resultados : [];
   const primeiro = itens[0];
+  const mixedAlbumCredits = artista && tipo === "albuns" && itens.some(item =>
+    item.artista && normalizar(item.artista) !== normalizar(artista.titulo));
 
   const destaque = geral && tipo === "artistas" &&
     primeiro && artista?.id_musicbrainz === primeiro.id_musicbrainz;
@@ -190,7 +192,7 @@ async function SecaoResultado({
   const tituloSecao = destaque
     ? "Other artists"
     : artista && tipo !== "artistas"
-      ? `${TITULOS[tipo]} by ${artista.titulo}`
+      ? mixedAlbumCredits ? "Albums" : `${TITULOS[tipo]} by ${artista.titulo}`
       : TITULOS[tipo];
 
   return (

@@ -123,3 +123,7 @@
 @media(max-width:520px){.recordLink strong{font-size:13px}.recordLink small{font-size:12px}.sectionHead h2{font-size:22px}}
 
 .pendingSearch{font-size:13px;color:var(--lm-muted);margin:12px 0;padding:10px 0;border-top:1px solid var(--lm-line)}
+.discoverMain>:only-child{grid-column:1/-1}
+.chartLink{grid-template-columns:54px minmax(0,1fr) auto;gap:12px}
+.chartCover{width:54px}
+.chartCount{color:var(--lm-muted);font-weight:500;font-size:12px}

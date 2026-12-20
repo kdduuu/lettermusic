@@ -59,3 +59,13 @@
 .obra small{display:block;margin-top:5px}
 @media(max-width:920px){.layout{grid-template-columns:1fr}.lateral{position:static}.obras{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}}
 @media(max-width:520px){.membros{grid-template-columns:repeat(2,minmax(0,1fr))}.memberLink{gap:8px;padding:10px 7px}.avatarMembro{width:35px;font-size:22px}.memberDetails strong{font-size:13px}.memberLink small{font-size:11px}.obras{grid-template-columns:1fr}.obra{grid-template-columns:64px minmax(0,1fr)}}
+
+/* Less dashboard-like: individual members with breathing room and record covers. */
+.membros{background:none;border:0;border-radius:0;overflow:visible;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.memberLink{border:1px solid var(--lm-line);border-radius:3px;padding:12px;background:transparent;gap:10px}
+.memberLink:hover{border-color:var(--lm-accent)}
+.obras{grid-template-columns:repeat(2,minmax(0,1fr));border:0;gap:18px 13px}
+.obras>li{border:0;min-width:0}
+.obra{grid-template-columns:1fr;gap:8px;padding:0;align-items:start;background:none!important}
+.obra strong{font-size:14px}.obra small{margin-top:3px}
+@media(max-width:520px){.membros{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.memberLink{padding:9px 7px;gap:8px}}

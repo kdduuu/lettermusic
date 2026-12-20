@@ -1,5 +1,5 @@
 import { ReviewText } from "@/components/review-text";
-import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
+import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { Suspense, cache } from "react";
@@ -31,8 +31,7 @@ async function BlocoSocial({ id }: { id: string }) {
 
   return (
     <section id="album-actions" className={styles.social} aria-label="Album activity">
-      <div className={styles.resumo}>
-        <h2>Community rating</h2>
+      <div className={styles.resumo} aria-label="Community rating">
         {resumo.ok ? (
           resumo.dados.quantidade_avaliacoes > 0 ? (
             <p>
@@ -94,7 +93,7 @@ async function BlocoReviews({id}:{id:string}) {
               </li>
             ))}
           </ul>
-        ) : resumo.ok ? <EmptyState title="No reviews yet"/> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
+        ) : resumo.ok ? <p className={styles.muted}>No reviews yet.</p> : <p className={styles.muted}>Reviews temporarily unavailable.</p>}
       </section>;
 }
 
@@ -135,7 +134,6 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
             ) : obra.artista ?? "Unknown artist"}
           </p>
           <Suspense fallback={<LoadingState label="Loading album activity…" kind="rows" count={2}/>}><BlocoSocial id={id}/></Suspense>
-          <nav className={styles.albumJump} aria-label="Album sections"><a href="#album-reviews">Reviews ↓</a><a href="#album-tracks">Tracklist ↓</a></nav>
         </div>
       </article>
       <div className={styles.corpoAlbum}>

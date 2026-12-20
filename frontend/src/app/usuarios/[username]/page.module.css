@@ -68,3 +68,13 @@
 .estatisticas dt{font-size:12px}.perfilHero .username{font-size:14px}
 @media(max-width:920px){.corpoEditorial{grid-template-columns:1fr;gap:24px}.gradeCapas{grid-template-columns:repeat(5,minmax(0,1fr))}.listaColecoes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.gradeCapas{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.listaColecoes{grid-template-columns:repeat(2,minmax(0,1fr))}.nomeAlbum{font-size:13px}.artistaAlbum{font-size:12px}.activityDate{font-size:11px}}
+
+/* Recent listens behave like a diary, not a second favorites gallery. */
+.gradeCapas{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.itemCapa{grid-template-columns:64px minmax(0,1fr) auto;align-items:center;align-content:center;gap:12px;border-bottom:1px solid var(--lm-line);padding:10px 0}
+.itemCapa .capa{margin:0}.activityCopy{display:grid;gap:4px;min-width:0}
+.activityDate{margin:0;white-space:nowrap;font-size:12px}
+.listaColecoes{grid-template-columns:1fr;gap:0}
+.listaColecoes li{grid-template-columns:82px minmax(0,1fr);align-items:center;gap:12px;padding:10px 0}
+@media(max-width:760px){.gradeCapas{grid-template-columns:1fr}.itemCapa{grid-template-columns:52px minmax(0,1fr) auto;gap:9px}}
+@media(max-width:390px){.activityDate{grid-column:2}.activityCopy{gap:2px}.itemCapa{grid-template-columns:52px minmax(0,1fr)}.itemCapa .capa{grid-row:span 2}}

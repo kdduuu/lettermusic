@@ -11,19 +11,20 @@ import styles from "./exploracao-musical.module.css";
 import { tipoMusicalEmPortugues } from "@/lib/visual-metadados";
 
 export function ResultadosMusicais({
-  itens, categoria, listaId, apresentacao = "lista", avaliacoes,
+  itens, categoria, listaId, apresentacao = "lista", avaliacoes, catalogo = false,
 }: {
   itens: Item[];
   categoria: Categoria;
   listaId?: number;
   apresentacao?: "lista" | "galeria";
+  catalogo?: boolean;
   avaliacoes?: Record<string, { media: number; quantidade: number }>;
 }) {
   if (!itens.length) return <EmptyState title="No results found" message="Try another title or artist."/>;
 
   if (categoria === "albuns" && apresentacao === "galeria") {
     return (
-      <ul className={styles.galeria}>
+      <ul className={styles.galeria + (catalogo ? " " + styles.catalogGrid : "")}>
         {itens.map((item) => {
           const endereco = "/albuns/" + encodeURIComponent(item.id_musicbrainz);
           return (

@@ -35,8 +35,10 @@ async function CapasRecentes({ albuns }: { albuns: AlbumRecente[] }) {
           title={album.titulo + " — " + (album.artista ?? "Unknown artist")}
         >
           <CapaAlbum url={urls[indice]} titulo={album.titulo} className={styles.capa} />
-          <span className={styles.nomeAlbum}>{album.titulo}</span>
-          <span className={styles.artistaAlbum}>{album.artista ?? "Unknown artist"}</span>
+          <div className={styles.activityCopy}>
+            <span className={styles.nomeAlbum}>{album.titulo}</span>
+            <span className={styles.artistaAlbum}>{album.artista ?? "Unknown artist"}</span>
+          </div>
           <time className={styles.activityDate} dateTime={album.registrado_em}>{dataResumida(album.registrado_em)}</time>
         </Link>
       ))}

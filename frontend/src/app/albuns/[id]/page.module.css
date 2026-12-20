@@ -1,7 +1,7 @@
 .container{max-width:var(--lm-content);margin:auto;padding:24px var(--lm-gutter) 45px}
 .back{display:inline-flex;color:var(--lm-muted);font-size:13px;padding:3px 0 20px}.back:hover{color:var(--lm-accent)}
 .album{display:grid;grid-template-columns:minmax(185px,300px) minmax(0,1fr);align-items:start;gap:clamp(22px,3.5vw,55px);border-bottom:1px solid var(--lm-line);padding-bottom:25px}
-.cover{width:100%;aspect-ratio:1;border-radius:2px;box-shadow:9px 12px 0 #241f1c,12px 15px 0 #3d3329;position:sticky;top:90px}
+.cover{width:100%;aspect-ratio:1;border-radius:2px;position:sticky;top:90px}
 .info{min-width:0;display:grid;gap:9px;align-items:start}
 .info h1{font-family:var(--lm-serif);font-weight:400;font-size:clamp(37px,5.1vw,76px);line-height:.98;letter-spacing:-.045em}
 .artist{font-size:clamp(18px,2vw,27px);font-weight:560;line-height:1.2;color:var(--lm-text)}.artist a:hover{color:var(--lm-accent)}
@@ -30,7 +30,7 @@
 /* Matching album and tracklist columns; reviews occupy the editorial column. */
 .container{--lm-album-column:clamp(285px,34%,420px);--lm-album-gap:clamp(24px,4vw,56px)}
 .album,.corpoAlbum{grid-template-columns:var(--lm-album-column) minmax(0,1.4fr);gap:var(--lm-album-gap)}
-.cover{position:relative;top:auto;max-width:375px;box-shadow:7px 9px 0 #2a2420,9px 11px 0 #4c3b31}
+.cover{position:relative;top:auto;max-width:375px;box-shadow:none}
 .album{align-items:center;padding-bottom:27px}
 .resumo{justify-content:start;gap:9px 24px;padding:14px 0}
 .resumo h2{font-size:14px}
@@ -40,3 +40,10 @@
 .reviewTexto{max-width:76ch}
 @media(max-width:900px){.container{--lm-album-column:minmax(175px,.75fr);--lm-album-gap:24px}.corpoAlbum{grid-template-columns:1fr}.cover{max-width:260px}.album{align-items:start}}
 @media(max-width:550px){.album{grid-template-columns:1fr;gap:22px}.cover{max-width:250px}.info h1{font-size:clamp(32px,9vw,46px)}.corpoAlbum{gap:28px}.resumo{gap:8px 16px}}
+
+/* The tracklist starts directly below the sleeve; reviews are their own section. */
+.corpoAlbum{display:block;margin-top:24px}
+.colunaFaixas{max-width:min(100%,720px)}
+.reviews{border-top:1px solid var(--lm-line);margin-top:28px;padding-top:24px}
+.reviewLista{max-width:900px}
+.info h1{overflow-wrap:anywhere;hyphens:auto}
