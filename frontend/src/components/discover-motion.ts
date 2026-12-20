@@ -13,7 +13,7 @@ export function useRotationPause() {
 
 /**
  * Each section advances on its own clock. Keyboard focus, active pointer
- * interaction and off-screen/hidden sections suspend the clock. A stationary
+ * interaction, the site opening and off-screen/hidden sections suspend the clock. A stationary
  * cursor never prevents rotation indefinitely.
  */
 export function useDiscoverMotion<T extends HTMLElement>(
@@ -30,6 +30,18 @@ export function useDiscoverMotion<T extends HTMLElement>(
     let quietUntil = 0;
 
     const resetClock = () => { nextAt = performance.now() + interval; };
+    const intro = document.querySelector<HTMLElement>("[data-site-intro]");
+    let introducing = !!intro && window.getComputedStyle(intro).visibility !== "hidden";
+    const finishIntro = () => {
+      introducing = false;
+      resetClock();
+    };
+    const onIntroEnd = (event: AnimationEvent) => {
+      // The individual rings and words also emit animationend; only the
+      // overlay's own exit completes the opening.
+      if (event.target === intro && introducing) finishIntro();
+    };
+    if (introducing) intro?.addEventListener("animationend", onIntroEnd);
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver(entries => {
           const nextVisible = entries[0]?.isIntersecting ?? false;
@@ -52,6 +64,12 @@ export function useDiscoverMotion<T extends HTMLElement>(
 
     const timer = window.setInterval(() => {
       const now = performance.now();
+      if (introducing) {
+        // Handles a completed entrance even if its event was missed (for
+        // example if the section hydrated during the fade-out).
+        if (!intro?.isConnected || window.getComputedStyle(intro).visibility === "hidden") finishIntro();
+        else return;
+      }
       if (document.hidden || !visible) {
         nextAt = now + interval;
         return;
@@ -67,6 +85,7 @@ export function useDiscoverMotion<T extends HTMLElement>(
     }, 250);
 
     return () => {
+      intro?.removeEventListener("animationend", onIntroEnd);
       observer?.disconnect();
       window.clearInterval(timer);
       element.removeEventListener("pointermove", postpone);

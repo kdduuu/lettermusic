@@ -1,17 +1,24 @@
 .intro{position:fixed;inset:0;z-index:1000;background:#111010;display:grid;place-items:center;pointer-events:none;animation:intro-out 3.2s cubic-bezier(.2,.7,.3,1) both}
-.brand{display:flex;align-items:center;gap:clamp(12px,3vw,24px);animation:brand-in .7s cubic-bezier(.2,.8,.25,1) both}
-.disc{position:relative;width:clamp(52px,11vw,86px);aspect-ratio:1;border:2px solid var(--lm-accent);border-radius:50%;display:grid;place-items:center}
-.disc i{position:absolute;width:68%;aspect-ratio:1;border-radius:50%;border:1px solid var(--lm-accent)}
-.disc i:nth-child(2){width:35%}.disc i:nth-child(3){width:11%;background:var(--lm-accent)}
-.disc::after{content:"";position:absolute;inset:-2px;border:2px solid transparent;border-top-color:var(--lm-accent-hover);border-radius:50%;animation:disc-turn 1.3s ease-in-out both}
-.wordmark{font-size:clamp(46px,10vw,80px);font-weight:800;letter-spacing:-.095em;line-height:.85;color:var(--lm-text)}
-.wordmark span{color:var(--lm-accent)}
-@keyframes brand-in{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-@keyframes disc-turn{from{transform:rotate(-110deg)}to{transform:rotate(220deg)}}
+.brand{display:flex;align-items:center;gap:clamp(12px,3vw,24px)}
+.disc{position:relative;width:clamp(52px,11vw,86px);aspect-ratio:1;border:2px solid var(--lm-accent);border-radius:50%;display:grid;place-items:center;animation:rim-in .55s .06s cubic-bezier(.2,.8,.25,1) both}
+.disc i{position:absolute;width:68%;aspect-ratio:1;border-radius:50%;border:1px solid var(--lm-accent);animation:groove-in .44s .22s ease-out both}
+.disc i:nth-child(2){width:35%;animation-delay:.38s}
+.disc i:nth-child(3){width:11%;background:var(--lm-accent);animation-delay:.52s}
+.disc::after{content:"";position:absolute;inset:-2px;border:2px solid transparent;border-top-color:var(--lm-accent-hover);border-radius:50%;animation:disc-turn 1.25s .15s ease-in-out both}
+.wordmark{display:block;font-size:clamp(46px,10vw,80px);font-weight:800;letter-spacing:-.095em;line-height:.85;color:var(--lm-text)}
+.wordline{display:block;animation:word-in .62s .35s cubic-bezier(.2,.8,.25,1) both}
+.wordline:nth-child(2){animation-delay:.54s}
+.period{display:inline-block;color:var(--lm-accent);animation:groove-in .35s .96s ease-out both}
+@keyframes rim-in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes groove-in{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:none}}
+@keyframes word-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes disc-turn{0%{opacity:0;transform:rotate(-110deg)}20%,80%{opacity:1}100%{opacity:0;transform:rotate(220deg)}}
 @keyframes intro-out{0%,80%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-/* Keep the brand visible briefly without movement for reduced-motion users. */
-@keyframes intro-static{from{visibility:visible}to{visibility:hidden}}
+/* Keep the same staggered reveal with opacity only when reduced motion is
+   requested. The global reduced-motion rule otherwise shortens all animation. */
+@keyframes intro-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
-  .intro{animation:intro-static 3.2s steps(1,end) both!important;animation-duration:3.2s!important}
-  .brand,.disc::after{animation:none!important}
+  .intro{animation-duration:3.2s!important}
+  .disc,.disc i,.wordline,.period{animation-name:intro-fade!important;animation-duration:.5s!important;animation-timing-function:ease-out!important}
+  .disc::after{display:none;animation:none!important}
 }
