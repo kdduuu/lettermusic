@@ -14,3 +14,11 @@
 .disc[data-label="gold"]{--record-label:#af9469}
 .label{width:32%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--record-label)}
 .label i{width:9%;aspect-ratio:1;border-radius:50%;background:#151515}
+
+/* Unavailable album artwork: a neutral, ringed label in a square sleeve. */
+.disc[data-variant="album"]{
+  --record-label:#a6a39b;
+  background:repeating-radial-gradient(circle,#181818 0 2.5%,#383734 3% 3.7%,#1d1d1b 4% 6%);
+  border-color:#55534d;box-shadow:inset 0 0 0 1px #191919;
+}
+.disc[data-variant="album"] .label{width:26%;background:radial-gradient(circle,#171717 0 13%,#a6a39b 14% 35%,#5a5854 36% 43%,#a6a39b 44% 78%,#292826 79% 100%)}

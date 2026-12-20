@@ -10,8 +10,8 @@ type Tipo = "ouvida" | "favorito" | "quero-ouvir";
 function Acao({ id, tipo, ativo, label, icon }: { id:string; tipo:Tipo; ativo:boolean; label:string; icon:IconName }) {
   const [r, action, pending] = useActionState(registrarInteracao, ESTADO_INICIAL);
   const done = tipo === "ouvida" && ativo;
-  const title = done ? "Already listened" : ativo ? "Remove: "+label : label;
-  return <form action={action} className={styles.action}>
+  const title = done ? "Already listened" : ativo ? (tipo === "favorito" ? "Remove from favorites" : "Remove from want to listen") : label;
+  return <form action={action} className={styles.action} title={done?title:undefined}>
     <input type="hidden" name="id_musicbrainz" value={id}/>
     <input type="hidden" name="tipo" value={tipo}/>
     <input type="hidden" name="operacao" value={ativo ? "remover":"adicionar"}/>
@@ -23,8 +23,8 @@ export function FormularioInteracoes({id,estado,children}:{id:string;estado:Esta
   const [r,action,pending]=useActionState(registrarEscuta,ESTADO_INICIAL);
   return <div role="group" aria-label="Your album activity" className={styles.actionGrid}>
     <Acao id={id} tipo="ouvida" ativo={estado.ouvida} label="Mark as listened" icon="check-circle"/>
-    <Acao id={id} tipo="favorito" ativo={estado.favorito} label="Favorite" icon="heart"/>
-    <Acao id={id} tipo="quero-ouvir" ativo={estado.quero_ouvir} label="Want to listen" icon="bookmark"/>
+    <Acao id={id} tipo="favorito" ativo={estado.favorito} label="Add to favorites" icon="heart"/>
+    <Acao id={id} tipo="quero-ouvir" ativo={estado.quero_ouvir} label="Add to want to listen" icon="bookmark"/>
     <form action={action} className={styles.action}>
       <input type="hidden" name="id_musicbrainz" value={id}/>
       <button type="submit" disabled={pending} className={styles.iconAction} aria-label={`Log a play (${estado.quantidade_escutas} logged)`} title={`Log a play · ${estado.quantidade_escutas} ${estado.quantidade_escutas===1?"play":"plays"}`}>

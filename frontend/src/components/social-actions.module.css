@@ -4,21 +4,26 @@
 .iconAction{min-width:46px;height:46px;padding:0 10px;background:none;border:1px solid var(--lm-line);border-radius:4px;color:var(--lm-muted);display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative}
 .iconAction svg{flex:none;transition:transform .18s}
 .iconAction:hover,.iconAction:focus-visible,.iconAction[aria-pressed="true"],.iconAction[aria-expanded="true"],.iconAction[data-active="true"]{border-color:var(--lm-accent);color:var(--lm-accent)}
-.iconAction[aria-pressed="true"],.iconAction[aria-expanded="true"]{background:var(--lm-panel)}
-.iconAction[aria-pressed="true"] svg{fill:var(--lm-accent);fill-opacity:.14}
+.iconAction[aria-pressed="true"],.iconAction[aria-expanded="true"],.iconAction[data-active="true"]{background:color-mix(in srgb,var(--lm-accent) 13%,var(--lm-panel))}
+.iconAction[aria-pressed="true"] svg,.iconAction[data-active="true"] svg{fill:var(--lm-accent);fill-opacity:.3}
 .iconAction:disabled{cursor:default;opacity:.65}
 .iconAction[aria-pressed="true"]:disabled{opacity:1}
 .count{font-size:11px;font-variant-numeric:tabular-nums;color:inherit}
 .ratingArea{padding:8px 0 0;border-top:1px solid var(--lm-line);min-width:0}
-.ratingRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.ratingValue{color:var(--lm-accent);font-size:20px;font-variant-numeric:tabular-nums}
-.stars{display:flex;gap:5px;align-items:center;max-width:100%}
-.starPair{display:inline-flex;position:relative;width:32px;height:40px}
-.starPair button{width:50%;padding:0;border:0;background:transparent;position:relative;overflow:hidden;color:#666661;line-height:40px;display:flex;align-items:center;justify-content:flex-start}
-.starPair button span{font-size:30px;line-height:1;position:absolute;left:0}
-.starPair .halfRight span{left:-16px}
-.starPair button[data-filled="true"],.starPair button:hover,.starPair button:focus-visible{color:var(--lm-accent)}
+.ratingRow{display:flex;align-items:center;gap:12px}
+.ratingValue{color:var(--lm-accent);font-size:20px;font-variant-numeric:tabular-nums;text-align:right;min-width:34px}
+.stars{display:flex;flex:1;justify-content:space-between;gap:2px;align-items:center;min-width:0}
+.starPair{--star-size:28px;display:inline-flex;position:relative;flex:0 1 var(--star-size);width:var(--star-size);height:40px;min-width:0}
+.starPair button{width:50%;padding:0;border:0;background:transparent;position:relative;overflow:hidden;color:#8a8781;display:flex;align-items:center;justify-content:flex-start}
+.starPair button span{font-size:var(--star-size);line-height:1;width:200%;text-align:center;position:absolute;left:0}
+.starPair .halfRight span{left:-100%}
+.starPair button[data-filled="true"],.starPair button:hover,.starPair button:focus-visible{color:var(--lm-rating)}
+.stars:has(button:not(:disabled):hover) button{color:#8a8781}
+.stars:has(button:not(:disabled):hover) .starPair:has(~ .starPair button:not(:disabled):hover) button,
+.stars:has(button:not(:disabled):hover) button:not(:disabled):hover,
+.stars:has(button:not(:disabled):hover) button:has(+ button:not(:disabled):hover){color:var(--lm-rating)}
 .starPair button:focus-visible{outline-offset:0}
+@media(max-width:390px){.ratingRow{gap:7px}.starPair{--star-size:25px}}
 .disclosure{border-top:1px solid var(--lm-line);padding-top:13px}
 .editor{display:grid;gap:10px}
 .editor textarea{padding:11px;width:100%;min-height:110px;resize:vertical}

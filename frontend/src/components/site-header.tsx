@@ -5,7 +5,7 @@ import { sair } from "@/app/acoes";
 import { obterUsuarioAutenticado } from "@/lib/sessao";
 import { UiIcon } from "./ui-icon";
 import styles from "./site-header.module.css";
-import { NavegacaoPrincipal, NavegacaoPrincipalEstatica } from "./navegacao-principal";
+import { ContaLink, NavegacaoPrincipal, NavegacaoPrincipalEstatica } from "./navegacao-principal";
 
 async function AreaConta() {
   const usuario=await obterUsuarioAutenticado();
@@ -15,11 +15,11 @@ async function AreaConta() {
   </div>;
   return <div className={styles.conta}>
     <div className={styles.personal}>
-      <Link href="/biblioteca"><UiIcon name="library" size={19}/> Library</Link>
-      <Link href="/listas"><UiIcon name="bookmark" size={19}/> My lists</Link>
-      <Link href={`/usuarios/${encodeURIComponent(usuario.username)}`}><MemberAvatar className={styles.initial} name={usuario.nome_exibicao} username={usuario.username}/><span>{usuario.nome_exibicao}</span></Link>
+      <ContaLink href="/biblioteca"><UiIcon name="library" size={19}/> Library</ContaLink>
+      <ContaLink href="/listas"><UiIcon name="bookmark" size={19}/> My lists</ContaLink>
+      <ContaLink href={`/usuarios/${encodeURIComponent(usuario.username)}`}><MemberAvatar className={styles.initial} name={usuario.nome_exibicao} username={usuario.username}/><span>{usuario.nome_exibicao}</span></ContaLink>
     </div>
-    <div className={styles.accountLinks}><Link href="/conta">Settings</Link><form action={sair}><button type="submit">Sign out</button></form></div>
+    <div className={styles.accountLinks}><ContaLink href="/conta">Settings</ContaLink><form action={sair}><button type="submit">Sign out</button></form></div>
   </div>;
 }
 export function SiteHeader(){

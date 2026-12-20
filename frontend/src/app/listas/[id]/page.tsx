@@ -47,7 +47,7 @@ async function GradeDeAlbuns({
                 className={styles.capaAlbum}
               />
             </Link>
-          ) : <div className={styles.capaAlbum} aria-hidden="true">♪</div>}
+          ) : <CapaAlbum url={null} titulo={item.titulo ?? "Album"} className={styles.capaAlbum}/>}
           <div className={styles.detalheAlbum}>
             <h3>
               {item.id_musicbrainz ? (

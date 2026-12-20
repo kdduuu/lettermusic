@@ -13,10 +13,10 @@ export function FormularioAvaliacao({id,estado}:{id:string;estado:EstadoAlbum}) 
     <div className={styles.ratingRow}>
       <div className={styles.stars} role="group" aria-label="Rate in half-star increments">
         {Array.from({length:5},(_,i)=><span className={styles.starPair} key={i}>
-          {[0.5,1].map((part)=><button key={part} type="submit" name="nota" value={i+part} disabled={saving} aria-label={`Rate ${i+part} out of 5 stars`} title={`${i+part} stars`} data-filled={(estado.nota??0)>=i+part} className={part===0.5?styles.halfLeft:styles.halfRight}><span aria-hidden="true">★</span></button>)}
+          {[0.5,1].map((part)=><button key={part} type="submit" name="nota" value={i+part} disabled={saving} aria-label={`Rate ${i+part} out of 5 stars`} title={`Rate ${i+part} out of 5`} aria-pressed={estado.nota===i+part} data-filled={(estado.nota??0)>=i+part} className={part===0.5?styles.halfLeft:styles.halfRight}><span aria-hidden="true">★</span></button>)}
         </span>)}
       </div>
-      {estado.nota!==null?<strong className={styles.ratingValue}>{estado.nota.toFixed(1)}</strong>:null}
+      <strong className={styles.ratingValue} aria-hidden={estado.nota===null || undefined}>{estado.nota!==null?estado.nota.toFixed(1):""}</strong>
     </div>
     {rating.mensagem ? <p role="status" className={rating.sucesso?styles.success:styles.error}>{rating.mensagem}</p>:null}
   </form>;

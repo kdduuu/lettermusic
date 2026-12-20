@@ -77,7 +77,7 @@ export function ResultadosMusicais({
             />
           ) : categoria === "artistas" ? (
             <CapaArtista nome={item.titulo} id={item.id_musicbrainz} />
-          ) : <div className={styles.icone} aria-hidden="true">♪</div>}
+          ) : <CapaAlbum url={null} titulo={item.titulo} className={styles.capa}/>}
 
           <div className={styles.info}>
             <h3>

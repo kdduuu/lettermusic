@@ -59,7 +59,10 @@ async function ReviewsPerfil({ reviews }: { reviews: ReviewRecente[] }) {
           <div className={styles.conteudoReview}>
             <div className={styles.reviewTopo}>
               <Link href={"/albuns/" + encodeURIComponent(review.id_musicbrainz)} className={styles.reviewAlbum}>{review.titulo}</Link>
-              <time dateTime={review.criada_em}>{dataResumida(review.criada_em)}</time>
+              <div className={styles.reviewMeta}>
+                {review.nota!=null?<strong className={styles.reviewRating} aria-label={`Rating ${review.nota} out of 5`}>★ {review.nota.toFixed(1)}</strong>:null}
+                <time dateTime={review.criada_em}>{dataResumida(review.criada_em)}</time>
+              </div>
             </div>
             <p className={styles.reviewArtista}>{review.artista ?? "Unknown artist"}</p>
             <ReviewText className={styles.reviewTexto} text={review.texto} lines={5}/>
