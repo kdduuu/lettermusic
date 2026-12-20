@@ -1,25 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeMotionPreference(notify: () => void) {
-  const media = window.matchMedia(REDUCED_MOTION);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-}
-
-function readMotionPreference() {
-  return window.matchMedia(REDUCED_MOTION).matches;
-}
-
-/** Reduced motion starts paused; the listener can explicitly resume rotation. */
+/** Rotation plays on arrival; only the section's pause control stops it.
+ * Reduced motion is still respected by the individual visual transitions.
+ */
 export function useRotationPause() {
-  const reduced = useSyncExternalStore(subscribeMotionPreference, readMotionPreference, () => false);
-  const [override, setOverride] = useState<boolean | null>(null);
-  const paused = override ?? reduced;
-  const toggle = () => setOverride(previous => !(previous ?? reduced));
+  const [paused, setPaused] = useState(false);
+  const toggle = () => setPaused(previous => !previous);
   return { paused, toggle };
 }
 
@@ -53,7 +41,7 @@ export function useDiscoverMotion<T extends HTMLElement>(
 
     const postpone = (event: Event) => {
       if (event.target instanceof Element && event.target.closest("[data-motion-content]")) {
-        quietUntil = performance.now() + 2200;
+        quietUntil = performance.now() + 1400;
       }
     };
     element.addEventListener("pointermove", postpone, { passive: true });

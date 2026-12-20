@@ -14,7 +14,7 @@ export function RecordSpotlight({records}:{records:Record[]}) {
   const { paused, toggle } = useRotationPause();
   const section = useRef<HTMLElement>(null);
   const advance = useCallback(() => setIndex(i=>(i+1)%records.length), [records.length]);
-  useDiscoverMotion(section, !paused && records.length > 1, 5500, advance);
+  useDiscoverMotion(section, !paused && records.length > 1, 4000, advance);
   if(!records.length)return null;
   const currentIndex=index%records.length;
   const record=records[currentIndex];

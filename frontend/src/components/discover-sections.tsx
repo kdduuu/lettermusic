@@ -48,7 +48,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
     }, 440);
   }, [canRotate, records.length]);
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; }, []);
-  useDiscoverMotion(section, canRotate && !paused, 8500, advance);
+  useDiscoverMotion(section, canRotate && !paused, 5000, advance);
   const rows = Array.from({ length: visibleCount + (canRotate ? 1 : 0) }, (_, offset) => records[(index + offset) % records.length]);
 
   return <section ref={section} className={styles.chart} aria-labelledby="from-shelves">
@@ -103,7 +103,7 @@ export function DiscoverYears({ records }: { records: DiscoverRecord[] }) {
     element.scrollTo({ left, behavior: wrap || reduceMotion ? "auto" : "smooth" });
   }, []);
   const advance = useCallback(() => shift(1), [shift]);
-  useDiscoverMotion(section, canScroll && !paused, 10500, advance);
+  useDiscoverMotion(section, canScroll && !paused, 6500, advance);
 
   return <section ref={section} className={styles.recordSection} aria-labelledby="across-years">
     <div className={styles.sectionHead}>
