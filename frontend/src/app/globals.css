@@ -111,7 +111,7 @@ main{animation:lm-enter .34s cubic-bezier(.2,.8,.25,1) both}
 .lm-member-avatar[data-tone="4"]{background:#463a23;color:#f2dfaa;border:1px solid #877244}
 .lm-member-avatar[data-tone="5"]{background:#492d3b;color:#f7ccd8;border:1px solid #885369}
 
-/* Authentication is focused; a home link in AuthShell preserves navigation. */
-.lm-shell:has([data-auth-shell]){display:block}
-.lm-shell:has([data-auth-shell])>aside,.lm-shell:has([data-auth-shell])>.lm-workspace>header{display:none}
-.lm-shell:has([data-auth-shell]) #main-content{min-height:calc(100dvh - 95px);display:grid;align-items:center}
+/* Only the current route (not a cached page) switches to the focused auth layout. */
+.lm-shell:has(>[data-auth-route="true"]){display:block}
+.lm-shell:has(>[data-auth-route="true"])>aside,.lm-shell:has(>[data-auth-route="true"])>.lm-workspace>header{display:none}
+.lm-shell:has(>[data-auth-route="true"]) #main-content{min-height:calc(100dvh - 95px);display:grid;align-items:center}

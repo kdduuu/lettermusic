@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import styles from "@/app/autenticacao.module.css";
 
 export function AuthShell({ children }: { children: ReactNode }) {
-  return <main className={styles.authShell} data-auth-shell>
+  return <main className={styles.authShell}>
     <Link href="/" className={styles.homeLink}>← Discover</Link>
     <div className={styles.authArtwork} aria-hidden="true">
       <div className={styles.printLines}><VinylDisc className={styles.authRecord}/></div>
