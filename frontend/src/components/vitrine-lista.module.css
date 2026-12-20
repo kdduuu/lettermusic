@@ -1,5 +1,5 @@
-.arte{position:relative;isolation:isolate;overflow:hidden;border-radius:2px;aspect-ratio:1.5;background:#242424;min-width:0;transition:filter .2s;display:grid;place-items:center}
+.arte{position:relative;isolation:isolate;overflow:hidden;border-radius:2px;aspect-ratio:var(--sleeve-ratio,1.5);background:#242424;min-width:0;transition:filter .2s;display:grid;place-items:center}
 .arte[data-size="full"],.arte[data-size="compact"]{aspect-ratio:1}
-.arte .record{width:58.666%;position:absolute}
+.arte .record{width:calc(88% / var(--sleeve-ratio,1.5));position:absolute}
 .arte[data-size="full"] .record,.arte[data-size="compact"] .record{width:88%}
 .arte:hover{filter:brightness(1.08)}

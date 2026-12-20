@@ -89,17 +89,19 @@ async function Conteudo({ params, searchParams }: Props) {
       <section className={visual.discografia}>
         <h2>Discography</h2>
         
-        <nav className={visual.releaseTabs} aria-label="Release types">
-          {([{key:"todos",label:"All"},{key:"album",label:"Albums"},{key:"single",label:"Singles"},{key:"ep",label:"EPs"},{key:"compilation",label:"Compilations"},{key:"live",label:"Live"}]).map(tab=><Link prefetch={false} key={tab.key} href={`/artistas/${id}?tipo=${tab.key}&ordem=${ordem}`} aria-current={tipo===tab.key?"page":undefined}>{tab.label}</Link>)}
-        </nav>
-        <form action={`/artistas/${id}`} className={visual.sort}>
-          <input type="hidden" name="tipo" value={tipo}/>
-          <label htmlFor="ordem-discografia">Sort by</label>
-          <select className={controles.selecao} id="ordem-discografia" name="ordem" defaultValue={ordem}>
-            <option value="catalogo">Catalog order</option><option value="antigos">Oldest first</option><option value="recentes">Newest first</option>
-          </select>
-          <button className={visual.sortButton} type="submit" title="Apply sort">Apply</button>
-        </form>
+        <div className={visual.discographyToolbar}>
+          <nav className={visual.releaseTabs} aria-label="Release types">
+            {([{key:"todos",label:"All"},{key:"album",label:"Albums"},{key:"single",label:"Singles"},{key:"ep",label:"EPs"},{key:"compilation",label:"Compilations"},{key:"live",label:"Live"}]).map(tab=><Link prefetch={false} key={tab.key} href={`/artistas/${id}?tipo=${tab.key}&ordem=${ordem}`} aria-current={tipo===tab.key?"page":undefined}>{tab.label}</Link>)}
+          </nav>
+          <form action={`/artistas/${id}`} className={visual.sort}>
+            <input type="hidden" name="tipo" value={tipo}/>
+            <label htmlFor="ordem-discografia">Sort by</label>
+            <select className={controles.selecao} id="ordem-discografia" name="ordem" defaultValue={ordem}>
+              <option value="catalogo">Catalog order</option><option value="antigos">Oldest first</option><option value="recentes">Newest first</option>
+            </select>
+            <button className={visual.sortButton} type="submit" title="Apply sort">Apply</button>
+          </form>
+        </div>
         <Suspense
           key={`${id}-${pagina}-${tipo}-${ordem}`}
           fallback={<LoadingState label="Loading discography…" count={6}/>}

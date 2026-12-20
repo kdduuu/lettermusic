@@ -13,10 +13,10 @@
 .colunaFaixas,.reviews{min-width:0;scroll-margin-top:84px}
 .colunaFaixas>h2,.reviews>h2{font-size:25px;margin-bottom:16px}
 .colunaFaixas>h2{padding-bottom:12px;border-bottom:1px solid var(--lm-line);margin-bottom:4px}
-.social{min-width:0;max-width:440px;scroll-margin-top:90px;padding:12px 0 0}
-.guestAction{display:grid;justify-items:start;gap:14px;width:fit-content;border:1px solid var(--lm-line);padding:16px;border-radius:4px}
+.social{min-width:0;width:100%;max-width:408px;scroll-margin-top:90px}
+.guestAction{display:grid;justify-items:start;gap:14px;width:100%;border:1px solid var(--lm-line);padding:18px 20px;border-radius:4px}
 .guestAction:hover{border-color:var(--lm-accent)}
-.guestIcons{display:flex;gap:20px;align-items:center;color:var(--lm-muted);flex-wrap:wrap}
+.guestIcons{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:center;color:var(--lm-muted);flex-wrap:wrap}
 .guestAction:hover .guestIcons{color:var(--lm-accent)}
 .logCTA{display:inline-flex;align-items:center;gap:8px;color:var(--lm-accent);font-weight:650;font-size:14px}
 .reviews{border-top:1px solid var(--lm-line);margin-top:28px;padding-top:24px}
@@ -32,5 +32,5 @@
 .muted{color:var(--lm-muted);font-size:14px}
 @media(max-width:1120px){.corpoAlbum{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px}}
 @media(max-width:900px){.container{--lm-album-column:minmax(175px,.75fr);--lm-album-gap:24px}.cover{max-width:260px}.album{align-items:start}}
-@media(max-width:760px){.corpoAlbum{grid-template-columns:1fr;gap:24px}.social{grid-row:1;max-width:none;padding-top:0;scroll-margin-top:125px}.guestAction{width:100%;padding:12px}.guestIcons{gap:16px}}
+@media(max-width:760px){.corpoAlbum{grid-template-columns:1fr;gap:24px}.social{grid-row:1;max-width:none;padding-top:0;scroll-margin-top:125px}.guestAction{width:100%;padding:14px 16px}.guestIcons{gap:10px}}
 @media(max-width:550px){.album{grid-template-columns:1fr;padding-bottom:20px;gap:22px}.cover{max-width:250px;margin:auto}.info h1{font-size:clamp(32px,9vw,46px)}.info{gap:7px}.resumo{gap:8px 16px}.reviewLista li{grid-template-columns:36px minmax(0,1fr);gap:10px}.reviewAvatar{width:36px;font-size:21px}.reviewTexto{font-size:17px}}

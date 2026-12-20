@@ -6,11 +6,11 @@
 .identidade p{color:var(--lm-muted);margin-top:10px;font-size:15px}
 .discografia{margin-top:42px;min-width:0}
 .discografia>h2{margin-bottom:18px}
-.releaseTabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--lm-line);padding-bottom:12px}
+.releaseTabs{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
 .releaseTabs a{padding:8px 14px;border-radius:7px;font-size:14px;color:var(--lm-muted);font-weight:600}
 .releaseTabs a:hover{background:var(--lm-panel-raised);color:var(--lm-text)}
 .releaseTabs a[aria-current]{background:var(--lm-accent);color:var(--lm-bg)}
-.sort{margin-top:16px;display:flex;align-items:center;gap:8px;color:var(--lm-muted);font-size:13px;justify-content:flex-end;flex-wrap:wrap}
+.sort{display:flex;align-items:center;gap:8px;color:var(--lm-muted);font-size:13px;justify-content:flex-end;flex-wrap:wrap;min-width:0;margin-left:auto}
 .sortButton{border:1px solid var(--lm-line);border-radius:7px;background:var(--lm-panel-raised);padding:10px 16px}
 .sortButton:hover{color:var(--lm-accent)}
 .releaseGroup{margin-top:28px}
@@ -23,3 +23,9 @@
 
 .sortButton{padding:10px 15px;border-radius:3px;background:var(--lm-accent);border-color:var(--lm-accent);color:var(--lm-bg);font-weight:650}.sortButton:hover{background:var(--lm-accent-hover);color:var(--lm-bg)}
 .identidade h1{overflow-wrap:anywhere}.releaseGroup>h3{font-size:22px}
+
+/* Tabs and the existing sort form share one baseline; wrap when space is tight. */
+.discographyToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;border-bottom:1px solid var(--lm-line);padding-bottom:10px}
+.sort label{white-space:nowrap}
+.sortButton{min-height:44px}
+@media(max-width:550px){.discographyToolbar{align-items:start;gap:10px}.sort{margin-left:0;justify-content:flex-start}}

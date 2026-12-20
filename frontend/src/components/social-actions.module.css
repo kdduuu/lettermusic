@@ -1,5 +1,5 @@
-.activity{display:grid;gap:12px;min-width:0}
-.actionGrid{display:flex;flex-wrap:wrap;gap:9px;align-items:start}
+.activity{display:grid;gap:12px;min-width:0;border:1px solid var(--lm-line);border-radius:4px;padding:14px}
+.actionGrid{display:flex;flex-wrap:wrap;gap:9px;align-items:start;justify-content:space-between}
 .action{display:grid;align-content:start;min-width:0}
 .iconAction{min-width:46px;height:46px;padding:0 10px;background:none;border:1px solid var(--lm-line);border-radius:4px;color:var(--lm-muted);display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative}
 .iconAction svg{flex:none;transition:transform .18s}

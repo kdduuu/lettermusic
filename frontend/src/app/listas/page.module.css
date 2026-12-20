@@ -54,3 +54,11 @@
 @media(max-width:540px){.publicGrade{gap:16px 12px}.publicGrade>li:first-child .cartao{grid-template-columns:1fr;gap:12px}.publicGrade>li:first-child .cartao h3{font-size:30px}.cartao h3{font-size:16px}.descricao,.visibilidade,.autorPublico{font-size:12px}}
 
 .publicGrade>li:first-child{border:1px solid var(--lm-feature-line)}
+
+/* Shorter lead spread without changing the rest of the collection grid. */
+@media(min-width:541px){
+  .publicGrade>li:first-child .artLink{--sleeve-ratio:1.85}
+}
+@media(min-width:1121px){
+  .publicGrade>li:nth-child(2) .artLink{--sleeve-ratio:1.85}
+}

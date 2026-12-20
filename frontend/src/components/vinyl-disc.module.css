@@ -10,7 +10,7 @@
 .disc[data-label="lavender"]{--record-label:#777084}
 .disc[data-label="cream"]{--record-label:#ded8cb}
 .disc[data-label="olive"]{--record-label:#737e69}
-.disc[data-label="graphite"]{--record-label:#484848}
+.disc[data-label="graphite"]{--record-label:#858481}
 .disc[data-label="gold"]{--record-label:#af9469}
 .label{width:32%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--record-label)}
 .label i{width:9%;aspect-ratio:1;border-radius:50%;background:#151515}

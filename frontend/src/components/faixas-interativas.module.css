@@ -1,4 +1,4 @@
-.faixas{list-style:none;padding:0;margin:0;display:grid;gap:3px}
+.faixas{list-style:none;padding:0;margin:0;display:grid;gap:2px}
 .faixas li{min-width:0}
 .linha{border:0;border-bottom:1px solid var(--lm-line);background:transparent;width:100%;display:grid;grid-template-columns:35px minmax(0,1fr) 62px 20px;gap:13px;align-items:center;text-align:left;min-height:54px;padding:9px 11px;border-radius:7px;font-size:15px}
 .linha:hover,.linha:focus-visible{background:var(--lm-panel-raised);color:var(--lm-accent)}
@@ -20,6 +20,7 @@
 @media(max-width:500px){.card{grid-template-columns:1fr;gap:14px}.capa{max-width:200px}.linha{grid-template-columns:24px minmax(0,1fr) 48px 15px;gap:7px;font-size:14px;padding:8px 4px}}
 .trackLink{display:inline-flex;justify-self:start;padding:8px 10px;border:1px solid var(--lm-accent);color:var(--lm-accent);font-size:12px;border-radius:3px;margin-top:8px}.trackLink:hover{background:var(--lm-accent);color:var(--lm-bg)}
 
-.linha{min-height:47px;border-radius:0;grid-template-columns:25px minmax(0,1fr) 47px 13px;gap:9px;padding:8px 3px;font-size:14px}
+.linha{min-height:43px;border-radius:0;grid-template-columns:25px minmax(0,1fr) 47px 13px;gap:9px;padding:7px 3px;font-size:14px}
+@media(pointer:coarse){.linha{min-height:47px}}
 .numero,.duracao{font-size:12px}.seta{opacity:.7}.linha:hover{background:var(--lm-panel)}
 .dialogo,.capa{border-radius:4px}
