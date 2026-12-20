@@ -76,7 +76,7 @@ export function FaixasInterativas({
                 <span className={styles.numeroModal}>{String(selecionada.numeroVisual).padStart(2, "0")}</span>
                 <button type="button" className={styles.fechar} onClick={fechar} aria-label="Close track details">×</button>
               </div>
-              <CapaAlbum url={capa} titulo={album} className={styles.capa} sizes="213px" />
+              <CapaAlbum url={capa} titulo={album} className={styles.capa} sizes="254px" />
               <div className={styles.info}>
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>

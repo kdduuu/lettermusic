@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { CapaAlbum } from "./capa-album";
 import { VitrineLista } from "./vitrine-lista";
 import { UiIcon } from "./ui-icon";
-import { useDiscoverMotion } from "./discover-motion";
+import { useDiscoverMotion, useRotationPause } from "./discover-motion";
 import type { ListaDescoberta } from "@/lib/listas-publicas";
 import styles from "@/app/page.module.css";
 
@@ -31,7 +31,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [index, setIndex] = useState(0);
   const [moving, setMoving] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const { paused, toggle } = useRotationPause();
   const visibleCount = Math.min(5, records.length);
   const canRotate = records.length > visibleCount;
   const advance = useCallback(() => {
@@ -48,7 +48,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
     }, 440);
   }, [canRotate, records.length]);
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; }, []);
-  useDiscoverMotion(section, canRotate && !paused, 10500, advance);
+  useDiscoverMotion(section, canRotate && !paused, 8500, advance);
   const rows = Array.from({ length: visibleCount + (canRotate ? 1 : 0) }, (_, offset) => records[(index + offset) % records.length]);
 
   return <section ref={section} className={styles.chart} aria-labelledby="from-shelves">
@@ -56,7 +56,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
       <h2 id="from-shelves">From the shelves</h2>
       <div className={styles.sectionActions}>
         {canRotate && <>
-          <PauseControl paused={paused} toggle={() => setPaused(value => !value)} label="shelf rotation"/>
+          <PauseControl paused={paused} toggle={toggle} label="shelf rotation"/>
           <NextControl onClick={advance} label="Next shelf record" disabled={moving}/>
         </>}
         <Link href="/albuns" aria-label="Browse albums"><UiIcon name="arrow-up-right" size={20}/></Link>
@@ -79,7 +79,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
 export function DiscoverYears({ records }: { records: DiscoverRecord[] }) {
   const section = useRef<HTMLElement>(null);
   const rail = useRef<HTMLUListElement>(null);
-  const [paused, setPaused] = useState(false);
+  const { paused, toggle } = useRotationPause();
   const [canScroll, setCanScroll] = useState(records.length > 6);
   useEffect(() => {
     const element = rail.current;
@@ -103,14 +103,14 @@ export function DiscoverYears({ records }: { records: DiscoverRecord[] }) {
     element.scrollTo({ left, behavior: wrap || reduceMotion ? "auto" : "smooth" });
   }, []);
   const advance = useCallback(() => shift(1), [shift]);
-  useDiscoverMotion(section, canScroll && !paused, 12500, advance);
+  useDiscoverMotion(section, canScroll && !paused, 10500, advance);
 
   return <section ref={section} className={styles.recordSection} aria-labelledby="across-years">
     <div className={styles.sectionHead}>
       <h2 id="across-years">Across the years</h2>
       <div className={styles.sectionActions}>
         {canScroll && <>
-          <PauseControl paused={paused} toggle={() => setPaused(value => !value)} label="album rotation"/>
+          <PauseControl paused={paused} toggle={toggle} label="album rotation"/>
           <NextControl onClick={() => shift(-1)} label="Previous album" reverse/>
           <NextControl onClick={advance} label="Next album"/>
         </>}

@@ -1,5 +1,4 @@
-.intro{position:fixed;inset:0;z-index:1000;background:#111010;display:grid;place-items:center;pointer-events:none;animation:intro-out 1.4s cubic-bezier(.2,.7,.3,1) both}
-.intro[hidden]{display:none}
+.intro{position:fixed;inset:0;z-index:1000;background:#111010;display:grid;place-items:center;pointer-events:none;animation:intro-out 1.65s cubic-bezier(.2,.7,.3,1) both}
 .brand{display:flex;align-items:center;gap:clamp(12px,3vw,24px);animation:brand-in .58s cubic-bezier(.2,.8,.25,1) both}
 .disc{position:relative;width:clamp(52px,11vw,86px);aspect-ratio:1;border:2px solid var(--lm-accent);border-radius:50%;display:grid;place-items:center}
 .disc i{position:absolute;width:68%;aspect-ratio:1;border-radius:50%;border:1px solid var(--lm-accent)}
@@ -10,4 +9,9 @@
 @keyframes brand-in{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
 @keyframes disc-turn{from{transform:rotate(-110deg)}to{transform:rotate(220deg)}}
 @keyframes intro-out{0%,65%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){.intro{display:none!important}}
+/* Keep the brand visible briefly without movement for reduced-motion users. */
+@keyframes intro-static{from{visibility:visible}to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  .intro{animation:intro-static .6s steps(1,end) both!important;animation-duration:.6s!important}
+  .brand,.disc::after{animation:none!important}
+}
