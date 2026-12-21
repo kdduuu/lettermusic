@@ -143,6 +143,8 @@ def test_criar_e_consultar_lista_publica(ambiente):
     assert minhas.status_code == 200
     assert len(minhas.json()) == 1
     assert publica.status_code == 200
+    assert publica.json()["username"] == "usuario_um"
+    assert publica.json()["total_itens"] == 0
 
 
 # -----------------------------------------
@@ -178,6 +180,8 @@ def test_lista_privada_so_e_visivel_ao_dono(ambiente):
     )
 
     assert minha.status_code == 200
+    assert minha.json()["username"] == "dono_lista"
+    assert minha.json()["total_itens"] == 0
     assert meus_itens.status_code == 200
     assert meus_itens.json() == []
     assert acesso_alheio.status_code == 404
@@ -299,6 +303,7 @@ def test_adicionar_album_e_impedir_duplicidade(ambiente):
 
     assert itens.status_code == 200
     assert len(itens.json()) == 1
+    assert cliente.get(f"/listas/{lista_id}").json()["total_itens"] == 1
 
     escutas = cliente.get(
         "/interacoes/escutas",

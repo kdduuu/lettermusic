@@ -1,4 +1,7 @@
+import { MemberAvatar } from "@/components/member-avatar";
+import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
 import { VitrineLista } from "@/components/vitrine-lista";
@@ -23,7 +26,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
   const capa = item.tipo === "lista" ? null : await obterCapaAlbum(item.id_musicbrainz);
   return (
     <li className={styles.atividade} data-activity={item.tipo}>
-      <div className={styles.avatar} aria-hidden="true">{Array.from(item.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US") || "♪"}</div>
+      <Link className={styles.avatarLink} href={perfil(item.username)} aria-label={item.nome_exibicao}><MemberAvatar className={styles.avatar} name={item.nome_exibicao} username={item.username}/></Link>
       <article>
         <p className={styles.meta}>
           <Link href={perfil(item.username)}>{item.nome_exibicao}</Link>
@@ -31,7 +34,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
         </p>
         {item.tipo === "lista" ? (
           <div className={styles.listaAtividade}>
-            <VitrineLista listaId={item.id} titulo={item.titulo} compacta />
+            <Link href={`/listas/${item.id}`} aria-label={item.titulo}><VitrineLista listaId={item.id} titulo={item.titulo} compacta/></Link>
             <div>
               <p>Published a list</p>
               <h3><Link href={"/listas/" + item.id}>{item.titulo}</Link></h3>
@@ -47,7 +50,7 @@ async function ItemAtividade({ item }: { item: Atividade }) {
               <h3><Link href={album(item.id_musicbrainz)}>{item.titulo}</Link></h3>
               {item.artista ? <p className={styles.meta}>{item.artista}</p> : null}
               {item.tipo === "review" ? (
-                <p className={styles.resumo}>{item.texto}</p>
+                <ReviewText className={styles.resumo} text={item.texto} lines={4}/>
               ) : <p className={styles.nota}>★ {item.nota.toLocaleString("en-US", { maximumFractionDigits: 1 })}/5</p>}
             </div>
           </div>
@@ -59,56 +62,49 @@ async function ItemAtividade({ item }: { item: Atividade }) {
 
 async function EmAlta({ obras }: { obras: ObraEmAlta[] }) {
   const capas = await Promise.all(obras.map((obra) => obterCapaAlbum(obra.id_musicbrainz)));
-  return <ul className={styles.obras}>
+  return <ol className={styles.obras}>
     {obras.map((obra, i) => (
       <li key={obra.id_musicbrainz}>
         <Link href={album(obra.id_musicbrainz)} className={styles.obra}>
           <CapaAlbum url={capas[i]} titulo={obra.titulo} className={styles.capa} />
-          <div><strong>{obra.titulo}</strong><p>{obra.artista ?? "Unknown artist"}</p></div>
+          <div><strong>{obra.titulo}</strong><p>{obra.artista ?? "Unknown artist"}</p><small>{plural(obra.membros,"member","members")}</small></div>
         </Link>
         
       </li>
     ))}
-  </ul>;
+  </ol>;
 }
 
 async function ConteudoComunidade() {
   const resultado = await consultarComunidade();
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
   const { dados } = resultado;
-  return (
+  return <>
+    <section className={styles.people} aria-labelledby="membros">
+      <div className={styles.peopleHeading}><h2 id="membros">Active members</h2><span>Last {dados.janela_dias} days</span></div>
+      {dados.membros_ativos.length?<ul className={styles.membros}>
+        {dados.membros_ativos.map(membro=><li className={styles.membro} key={membro.username}>
+          <Link href={perfil(membro.username)} className={styles.memberLink}>
+            <MemberAvatar className={styles.avatarMembro} name={membro.nome_exibicao} username={membro.username}/>
+            <div className={styles.memberDetails}><strong>{membro.nome_exibicao}</strong><small>@{membro.username}</small><small>{plural(membro.contribuicoes,"contribution","contributions")}</small></div>
+          </Link>
+        </li>)}
+      </ul>:<p className={styles.mensagem}>No contributions yet.</p>}
+    </section>
     <div className={styles.layout}>
       <section aria-labelledby="atividades">
         <h2 id="atividades">Recent activity</h2>
-        {dados.atividades.length ? <AtividadesResponsivas total={dados.atividades.length}>
-          {dados.atividades.map((item) => <ItemAtividade key={`${item.tipo}-${item.id}`} item={item} />)}
-        </AtividadesResponsivas> : <p className={styles.mensagem}>No public activity yet.</p>}
-        
+        {dados.atividades.length?<AtividadesResponsivas total={dados.atividades.length}>
+          {dados.atividades.map(item=><ItemAtividade key={`${item.tipo}-${item.id}`} item={item}/>)}
+        </AtividadesResponsivas>:<EmptyState title="No public activity yet" href="/albuns" action="Explore albums"/>}
       </section>
-      <aside className={styles.lateral} aria-label="Community highlights">
-        <section aria-labelledby="membros">
-          <h2 id="membros">Active members</h2>
-          
-          {dados.membros_ativos.length ? <ul className={styles.membros}>
-            {dados.membros_ativos.map((membro) => (
-              <li key={membro.username} className={styles.membro}>
-                <span className={styles.avatarMembro} aria-hidden="true">{Array.from(membro.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US") || "♪"}</span>
-                <div>
-                  <Link href={perfil(membro.username)}>{membro.nome_exibicao}</Link>
-                  <p className={styles.meta}>@{membro.username} · {plural(membro.contribuicoes, "contribution", "contributions")}</p>
-                </div>
-              </li>
-            ))}
-          </ul> : <p className={styles.mensagem}>No contributions yet.</p>}
-        </section>
-        <section aria-labelledby="em-alta">
-          <h2 id="em-alta">Trending</h2>
-          
-          {dados.em_alta.length ? <Suspense fallback={<p className={styles.mensagem}>Loading covers…</p>}><EmAlta obras={dados.em_alta} /></Suspense> : <p className={styles.mensagem}>Nothing trending yet.</p>}
+      <aside className={styles.lateral} aria-label="Trending records">
+        <section aria-labelledby="em-alta"><h2 id="em-alta">Trending records</h2>
+          {dados.em_alta.length?<Suspense fallback={<LoadingState label="Loading records…" count={4}/>}><EmAlta obras={dados.em_alta}/></Suspense>:<p className={styles.mensagem}>Nothing trending yet.</p>}
         </section>
       </aside>
     </div>
-  );
+  </>;
 }
 
 export default function ComunidadePage() {
@@ -121,7 +117,7 @@ export default function ComunidadePage() {
         </div>
         
       </header>
-      <Suspense fallback={<p className={styles.mensagem}>Loading community…</p>}>
+      <Suspense fallback={<LoadingState label="Loading community…" kind="rows" count={5}/>}>
         <ConteudoComunidade />
       </Suspense>
     </main>

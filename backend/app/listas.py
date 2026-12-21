@@ -1,10 +1,11 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.app.models import ListaMusical
+from backend.app.models import ItemLista, ListaMusical, Usuario
+from backend.app.schemas_listas import ListaDetalhePublica, ListaPublica
 
 
 class ListaNaoEncontrada(Exception):
@@ -155,3 +156,20 @@ def excluir_lista(
     except Exception:
         sessao.rollback()
         raise
+
+
+def detalhar_lista_autorizada(sessao: Session, lista: ListaMusical) -> ListaDetalhePublica:
+    """Adiciona autor e contagem total a uma lista previamente autorizada."""
+    username, nome_exibicao = sessao.execute(
+        select(Usuario.username, Usuario.nome_exibicao)
+        .where(Usuario.id == lista.usuario_id)
+    ).one()
+    total = sessao.scalar(
+        select(func.count(ItemLista.id)).where(ItemLista.lista_id == lista.id)
+    ) or 0
+    return ListaDetalhePublica(
+        **ListaPublica.model_validate(lista).model_dump(),
+        username=username,
+        nome_exibicao=nome_exibicao,
+        total_itens=total,
+    )

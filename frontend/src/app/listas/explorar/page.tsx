@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { obterListasPublicas } from "@/lib/listas-publicas";
 import { VitrineLista } from "@/components/vitrine-lista";
@@ -7,6 +8,7 @@ import styles from "../page.module.css";
 type Parametros = Promise<{
   pagina?: string | string[];
 }>;
+
 
 async function Conteudo({
   searchParams,
@@ -28,7 +30,7 @@ async function Conteudo({
       <div className={styles.cabecalho}>
         <div>
           
-          <h1>Lists</h1>
+          <h1>Lists <small className={styles.total}>{resultado.ok?resultado.dados.total:null}</small></h1>
           
         </div>
         <Link href="/listas" className={styles.linkPerfil}>
@@ -38,37 +40,26 @@ async function Conteudo({
 
       <section className={styles.listagem}>
         {!resultado.ok ? (
-          <p role="alert" className={styles.erro}>
-            {resultado.mensagem}
-          </p>
+          <ErrorState message={resultado.mensagem}/>
         ) : resultado.dados.resultados.length === 0 ? (
-          <p className={styles.vazio}>
-            {pagina > 1
-              ? "No more lists."
-              : "No public lists yet."}
-          </p>
+          <EmptyState title={pagina > 1 ? "No more lists" : "No public lists yet"} href="/listas" action="Create a list"/>
         ) : (
-          <ul className={styles.grade}>
+          <ul className={styles.grade+" "+styles.publicGrade}>
             {resultado.dados.resultados.map((lista) => (
               <li key={lista.id}>
-                <Link
-                  className={styles.cartao}
+                <div className={styles.cartao}><Link
+                  className={styles.artLink}
+                  aria-label={`Open list ${lista.titulo}`}
                   href={`/listas/${lista.id}`}
                 >
-                  <VitrineLista listaId={lista.id} titulo={lista.titulo} />
-                  <h3>{lista.titulo}</h3>
-                  <span className={styles.visibilidade}>
-                    {lista.total_itens} {lista.total_itens === 1
-                      ? "album" : "albums"}
-                  </span>
-                  
-                </Link>
+                  <VitrineLista listaId={lista.id} titulo={lista.titulo}/></Link>
+                  <div className={styles.listCopy}><h3><Link href={`/listas/${lista.id}`}>{lista.titulo}</Link></h3>{lista.descricao?<p className={styles.descricao}>{lista.descricao}</p>:null}
+                  <span className={styles.visibilidade}>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span>
                 <p className={styles.autorPublico}>
-                  By{" "}
                   <Link href={`/usuarios/${encodeURIComponent(lista.username)}`}>
                     {lista.nome_exibicao}
                   </Link>
-                </p>
+                </p></div></div>
               </li>
             ))}
           </ul>
@@ -107,7 +98,7 @@ export default function ExplorarListasPage({
     <main className={styles.container}>
       <Suspense
         fallback={
-          <p className={styles.vazio}>Loading lists…</p>
+          <LoadingState label="Loading lists…" count={4}/>
         }
       >
         <Conteudo searchParams={searchParams} />
@@ -115,3 +106,4 @@ export default function ExplorarListasPage({
     </main>
   );
 }
+

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { AuthRouteMarker } from "@/components/auth-route-marker";
 import { SiteHeader } from "@/components/site-header";
+import { UtilityBar } from "@/components/utility-bar";
+import { SiteIntro } from "@/components/site-intro";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,8 +30,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
-        <SiteHeader />
-        {children}
+        <SiteIntro/>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <div className="lm-shell">
+          <Suspense fallback={null}><AuthRouteMarker/></Suspense>
+          <SiteHeader/>
+          <div className="lm-workspace">
+            <UtilityBar/>
+            <div id="main-content">{children}</div>
+            <footer className="lm-footer"><strong>Lettermusic.</strong><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz ↗</a></footer>
+          </div>
+        </div>
       </body>
     </html>
   );

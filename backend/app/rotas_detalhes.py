@@ -4,7 +4,7 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.auth import obter_usuario_atual
@@ -92,8 +92,12 @@ def consultar_social_album(
     ).one()
 
     linhas = sessao.execute(
-        select(Review, Usuario)
+        select(Review, Usuario, Avaliacao.nota_passos)
         .join(Usuario, Usuario.id == Review.usuario_id)
+        .outerjoin(Avaliacao, and_(
+            Avaliacao.usuario_id == Review.usuario_id,
+            Avaliacao.obra_id == Review.obra_id,
+        ))
         .where(Review.obra_id == obra.id)
         .order_by(Review.criada_em.desc(), Review.id.desc())
         .limit(6)
@@ -110,8 +114,9 @@ def consultar_social_album(
                 nome_exibicao=usuario.nome_exibicao,
                 texto=review.texto,
                 criada_em=review.criada_em,
+                nota=nota_passos / 2 if nota_passos is not None else None,
             )
-            for review, usuario in linhas
+            for review, usuario, nota_passos in linhas
         ],
     )
 

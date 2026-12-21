@@ -67,6 +67,7 @@ from backend.app.itens_lista import (
 from backend.app.listas import (
     ListaNaoEncontrada,
     consultar_lista_publica,
+    detalhar_lista_autorizada,
     criar_lista,
     editar_lista,
     excluir_lista,
@@ -114,6 +115,7 @@ from backend.app.schemas_listas import (
     ListaCriarEntrada,
     ListaEditarEntrada,
     ListaPublica,
+    ListaDetalhePublica,
     MoverItemListaEntrada,
 )
 from backend.app.schemas_perfis import PerfilSocialPublico
@@ -812,7 +814,7 @@ def consultar_minhas_listas(
 
 @app.get(
     "/listas/minhas/{lista_id}",
-    response_model=ListaPublica,
+    response_model=ListaDetalhePublica,
     tags=["Listas Musicais"],
 )
 def consultar_minha_lista(
@@ -821,11 +823,12 @@ def consultar_minha_lista(
     sessao: Session = Depends(obter_sessao),
 ):
     try:
-        return obter_lista_do_dono(
+        lista = obter_lista_do_dono(
             sessao,
             usuario.id,
             lista_id,
         )
+        return detalhar_lista_autorizada(sessao, lista)
 
     except ListaNaoEncontrada:
         raise HTTPException(
@@ -836,7 +839,7 @@ def consultar_minha_lista(
 
 @app.get(
     "/listas/{lista_id}",
-    response_model=ListaPublica,
+    response_model=ListaDetalhePublica,
     tags=["Listas Musicais"],
 )
 def consultar_lista_para_publico(
@@ -854,7 +857,7 @@ def consultar_lista_para_publico(
             detail="Lista nao encontrada.",
         )
 
-    return lista
+    return detalhar_lista_autorizada(sessao, lista)
 
 
 @app.put(

@@ -6,6 +6,7 @@ export type ReviewResumo = {
   nome_exibicao: string;
   texto: string;
   criada_em: string;
+  nota: number | null;
 };
 
 export type ResumoAlbum = {
@@ -60,6 +61,7 @@ function converterResumo(valor: unknown): ResumoAlbum | null {
       nome_exibicao: item.nome_exibicao,
       texto: item.texto,
       criada_em: item.criada_em,
+      nota: typeof item.nota === "number" && Number.isFinite(item.nota) && item.nota >= .5 && item.nota <= 5 ? item.nota : null,
     });
   }
   return {

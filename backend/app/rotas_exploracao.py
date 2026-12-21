@@ -1,15 +1,17 @@
 """Novos contratos de leitura do catalogo."""
+from datetime import datetime, timezone
+from random import Random
 from typing import Literal
 from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_, select
+from sqlalchemy import BigInteger, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app import exploracao as ex
 from backend.app.database import obter_sessao
-from backend.app.models import Obra
+from backend.app.models import Avaliacao, Obra
 
 router = APIRouter(prefix="/catalogo/explorar", tags=["Exploracao Musical"])
 
@@ -71,12 +73,13 @@ def faixas(mbid: UUID):
     return consultar(ex.consultar_faixas, str(mbid))
 
 
-@router.get("/local", response_model=ex.PaginaExploracao)
+@router.get("/local", response_model=ex.PaginaCatalogoLocal)
 def catalogo_local(
     termo: str = Query(default="", max_length=100),
     tipo: Literal["todos", "Album", "Single", "EP"] = "todos",
     pagina: int = Query(default=1, ge=1, le=1000),
     limite: int = Query(default=12, ge=1, le=24),
+    ordem: Literal["catalogo", "rotacao"] = "catalogo",
     sessao: Session = Depends(obter_sessao),
 ):
     consulta = select(Obra)
@@ -91,22 +94,46 @@ def catalogo_local(
     if tipo != "todos":
         consulta = consulta.where(Obra.tipo == tipo)
 
+    # Stable throughout the UTC day, changes daily without relying on listening volume.
+    if ordem == "rotacao":
+        dia = datetime.now(timezone.utc).date().toordinal()
+        multiplicador = Random(dia).randrange(100_000_000, 2_147_483_647)
+        consulta = consulta.order_by(
+            (cast(Obra.id, BigInteger) * multiplicador) % 2_147_483_647,
+            Obra.id,
+        )
+    else:
+        consulta = consulta.order_by(Obra.titulo, Obra.id)
+
     obras = list(sessao.scalars(
-        consulta.order_by(Obra.titulo, Obra.id)
+        consulta
         .offset((pagina - 1) * limite)
         .limit(limite + 1)
     ))
 
-    return ex.PaginaExploracao(
+    # Aggregate only the works visible on this page, including those outside rankings.
+    ids = [obra.id for obra in obras[:limite]]
+    notas = {
+        obra_id: (round(float(media) / 2, 2), quantidade)
+        for obra_id, media, quantidade in sessao.execute(
+            select(Avaliacao.obra_id, func.avg(Avaliacao.nota_passos), func.count(Avaliacao.id))
+            .where(Avaliacao.obra_id.in_(ids))
+            .group_by(Avaliacao.obra_id)
+        )
+    } if ids else {}
+
+    return ex.PaginaCatalogoLocal(
         pagina=pagina,
         tem_proxima=len(obras) > limite,
         resultados=[
-            ex.ItemExploracao(
+            ex.ItemCatalogoLocal(
                 id_musicbrainz=obra.id_musicbrainz,
                 titulo=obra.titulo,
                 artista=obra.artista,
                 tipo=obra.tipo,
                 data=obra.data_lancamento,
+                media_avaliacoes=notas.get(obra.id, (None, 0))[0],
+                quantidade_avaliacoes=notas.get(obra.id, (None, 0))[1],
             )
             for obra in obras[:limite]
         ],

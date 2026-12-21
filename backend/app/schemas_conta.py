@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ContaPrivada(BaseModel):
@@ -7,7 +7,10 @@ class ContaPrivada(BaseModel):
     id: int
     username: str
     nome_exibicao: str
-    email: EmailStr
+    # Leitura de um valor ja persistido: inclui contas de demonstracao
+    # com dominios intencionalmente nao entregaveis (.invalid).
+    # A validacao dos e-mails recebidos no cadastro permanece inalterada.
+    email: str
     email_confirmado: bool
 
 

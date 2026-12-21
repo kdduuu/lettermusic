@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import Avaliacao, ListaMusical, Obra, Review, Usuario
@@ -37,10 +37,14 @@ def consultar_perfil_social(sessao: Session, username: str) -> dict | None:
         )
     )
 
-    # Reviews ja sao publicas; consultamos a obra numa unica consulta JOIN.
+    # Reviews e a nota atual (se existir) sao consultadas juntas, sem N+1.
     reviews = sessao.execute(
-        select(Review, Obra)
+        select(Review, Obra, Avaliacao.nota_passos)
         .join(Obra, Review.obra_id == Obra.id)
+        .outerjoin(Avaliacao, and_(
+            Avaliacao.usuario_id == Review.usuario_id,
+            Avaliacao.obra_id == Review.obra_id,
+        ))
         .where(Review.usuario_id == usuario.id)
         .order_by(Review.criada_em.desc(), Review.id.desc())
         .limit(5)
@@ -54,10 +58,11 @@ def consultar_perfil_social(sessao: Session, username: str) -> dict | None:
             "titulo": obra.titulo,
             "artista": obra.artista,
             "texto": review.texto,
+            "nota": passos / 2 if passos is not None else None,
             "criada_em": review.criada_em,
             "atualizada_em": review.atualizada_em,
         }
-        for review, obra in reviews
+        for review, obra, passos in reviews
     ]
 
     listas = sessao.scalars(
@@ -95,7 +100,7 @@ def consultar_perfil_social(sessao: Session, username: str) -> dict | None:
     ).all()
 
     candidatos = []
-    for review, obra in reviews:
+    for review, obra, passos in reviews:
         candidatos.append((instante_utc(review.atualizada_em or review.criada_em), obra))
     for avaliacao, obra in avaliacoes:
         candidatos.append((instante_utc(avaliacao.atualizada_em or avaliacao.criada_em), obra))

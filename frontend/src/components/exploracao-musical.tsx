@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { UiIcon } from "./ui-icon";
+import { EmptyState, ErrorState } from "./estados-visuais";
 import { CapaAlbum } from "@/components/capa-album";
 import { CapaArtista } from "@/components/capa-artista";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
@@ -9,19 +11,20 @@ import styles from "./exploracao-musical.module.css";
 import { tipoMusicalEmPortugues } from "@/lib/visual-metadados";
 
 export function ResultadosMusicais({
-  itens, categoria, listaId, apresentacao = "lista", avaliacoes,
+  itens, categoria, listaId, apresentacao = "lista", avaliacoes, catalogo = false,
 }: {
   itens: Item[];
   categoria: Categoria;
   listaId?: number;
   apresentacao?: "lista" | "galeria";
+  catalogo?: boolean;
   avaliacoes?: Record<string, { media: number; quantidade: number }>;
 }) {
-  if (!itens.length) return <p className={styles.mensagem}>No results found.</p>;
+  if (!itens.length) return <EmptyState title="No results found" message="Try another title or artist."/>;
 
   if (categoria === "albuns" && apresentacao === "galeria") {
     return (
-      <ul className={styles.galeria}>
+      <ul className={styles.galeria + (catalogo ? " " + styles.catalogGrid : "")}>
         {itens.map((item) => {
           const endereco = "/albuns/" + encodeURIComponent(item.id_musicbrainz);
           return (
@@ -31,8 +34,10 @@ export function ResultadosMusicais({
                   url={enderecoCapaAlbum(item.id_musicbrainz)}
                   titulo={item.titulo}
                   className={styles.capaGaleria}
+                  sizes="(max-width: 420px) 46vw, (max-width: 700px) 30vw, 200px"
                 />
               </Link>
+              <Link className={styles.quickAction} prefetch={false} href={endereco+"#album-actions"} aria-label={`Log or rate ${item.titulo}`}><UiIcon name="plus" size={13}/> Log / rate</Link>
               <div className={styles.dadosGaleria}>
                 <h3><Link prefetch={false} href={endereco}>{item.titulo}</Link></h3>
                 <p>{item.artista ?? "Unknown artist"}</p>
@@ -50,6 +55,7 @@ export function ResultadosMusicais({
                     </strong>
                   ) : null}
                 </div>
+
               </div>
             </li>
           );
@@ -71,7 +77,7 @@ export function ResultadosMusicais({
             />
           ) : categoria === "artistas" ? (
             <CapaArtista nome={item.titulo} id={item.id_musicbrainz} />
-          ) : <div className={styles.icone} aria-hidden="true">♪</div>}
+          ) : <CapaAlbum url={null} titulo={item.titulo} className={styles.capa}/>}
 
           <div className={styles.info}>
             <h3>
@@ -133,23 +139,25 @@ export function Paginacao({
 }
 
 export async function FaixasDoAlbum({
-  id, artista, album,
+  id, artista, album, ano,
 }: {
   id: string;
   artista: string;
   album: string;
+  ano?: string | null;
 }) {
   const resultado = await faixasAlbum(id);
   const capa = enderecoCapaAlbum(id);
   return (
     <section className={styles.faixas} aria-label="Tracks">
       {!resultado.ok ? (
-        <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>
+        <ErrorState message={resultado.mensagem} compact/>
       ) : !resultado.dados.faixas.length ? (
-        <p className={styles.mensagem}>Tracks unavailable for this release.</p>
+        <EmptyState title="Tracklist unavailable"/>
       ) : (
-        <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} />
+        <FaixasInterativas faixas={resultado.dados.faixas} capa={capa} artista={artista} album={album} ano={ano} />
       )}
     </section>
   );
 }
+

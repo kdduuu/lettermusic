@@ -2,9 +2,9 @@ import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
-import { buscar, obterPagina, type Categoria, type Item } from "@/lib/exploracao";
+import { buscar, catalogoLocal, obterPagina, type Categoria, type Item } from "@/lib/exploracao";
 import { MBID_VALIDO } from "@/lib/estado-album";
-import { TentarNovamente } from "@/components/tentar-novamente";
+import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
 import { idPositivo, verificarMinhaLista } from "@/lib/listas";
 import { obterTokenSessao } from "@/lib/sessao";
 import styles from "../page.module.css";
@@ -71,7 +71,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
             </nav>
           ) : null}
 
-          <Suspense fallback={<p className={styles.message}>Searching…</p>} key={`${termo}-${categoria}-${pagina}-${artistaId ?? ""}`}>
+          <Suspense fallback={<LoadingState label="Searching…" count={4}/>} key={`${termo}-${categoria}-${pagina}-${artistaId ?? ""}`}>
             <Resultados termo={termo} categoria={categoria} pagina={pagina} listaId={permitida?.id} listaContexto={listaId ?? undefined} artistaId={artistaId} />
           </Suspense>
         </>
@@ -129,6 +129,11 @@ function escolherArtista(
   const nome = normalizar(primeiro.titulo);
 
   if (busca === nome) return primeiro;
+  const semArtigo = (texto: string) => texto.replace(/^the /, "");
+  if (semArtigo(busca) === semArtigo(nome) &&
+      !resultado.dados.resultados.slice(1).some(item => semArtigo(normalizar(item.titulo)) === semArtigo(nome))) {
+    return primeiro;
+  }
 
   if (quaseIgual(busca, nome)) {
     const ambiguo = resultado.dados.resultados.slice(1).some(item => {
@@ -144,7 +149,7 @@ function escolherArtista(
 
 async function SecaoResultado({
   tarefa, termo, tipo, geral, pagina,
-  listaId, endereco, contexto, artistaId,
+  listaId, endereco, contexto, artistaId, tarefaLocal,
 }: {
   tarefa: Promise<Consulta>;
   termo: string;
@@ -155,16 +160,23 @@ async function SecaoResultado({
   endereco: string;
   contexto?: Promise<Item | null>;
   artistaId?: string;
+  tarefaLocal?: Promise<Consulta>;
 }) {
   const resultado = await tarefa;
   const artista = contexto ? await contexto : null;
+  const semResultados = resultado.ok && resultado.dados.resultados.length === 0;
+  const local = (!resultado.ok || semResultados) && tarefaLocal ? await tarefaLocal : null;
+  const locais = local?.ok ? local.dados.resultados.filter(item => !artista ||
+    (item.artista !== null && normalizar(item.artista) === normalizar(artista.titulo))) : [];
 
-  if (geral && resultado.ok && !resultado.dados.resultados.length) {
+  if (geral && semResultados && !locais.length) {
     return null;
   }
 
   const itens = resultado.ok ? resultado.dados.resultados : [];
   const primeiro = itens[0];
+  const mixedAlbumCredits = artista && tipo === "albuns" && itens.some(item =>
+    item.artista && normalizar(item.artista) !== normalizar(artista.titulo));
 
   const destaque = geral && tipo === "artistas" &&
     primeiro && artista?.id_musicbrainz === primeiro.id_musicbrainz;
@@ -180,14 +192,14 @@ async function SecaoResultado({
   const tituloSecao = destaque
     ? "Other artists"
     : artista && tipo !== "artistas"
-      ? `${TITULOS[tipo]} by ${artista.titulo}`
+      ? mixedAlbumCredits ? "Albums" : `${TITULOS[tipo]} by ${artista.titulo}`
       : TITULOS[tipo];
 
   return (
-    <section className={styles.results}>
+    <section className={styles.results} data-kind={tipo}>
       {destaque ? (
         <>
-          <h2>
+          <h2 className={styles.topMatchTitle}>
             {normalizar(primeiro.titulo) === normalizar(termo)
               ? "Top match"
               : "Suggested artist"}
@@ -211,19 +223,24 @@ async function SecaoResultado({
 
       {!geral && vinculo ? (
         <p className={styles.notaExploracao}>
-          Results for selected artist.{" "}
           <Link prefetch={false} href={endereco}>
-            Search all artists
+            Remove artist filter
           </Link>
         </p>
       ) : null}
 
-      {resultado.ok ? (
+      {semResultados && locais.length > 0 ? (
+        <div className={styles.localFallback}>
+          <h3>From the community catalog</h3>
+          <ResultadosMusicais itens={locais} categoria="albuns" apresentacao={listaId ? "lista" : "galeria"} listaId={listaId}/>
+        </div>
+      ) : resultado.ok ? (
         <>
           {destaque && itens.length === 1 ? null : (
             <ResultadosMusicais
               itens={destaque ? itens.slice(1) : itens}
               categoria={tipo}
+              apresentacao={tipo === "albuns" && !listaId ? "galeria" : "lista"}
               listaId={listaId}
             />
           )}
@@ -254,33 +271,46 @@ async function SecaoResultado({
           ) : null}
         </>
       ) : (
-        <p role="alert" className={styles.message}>
-          {resultado.mensagem}{" "}
-          <TentarNovamente />
-        </p>
+        <>
+          {locais.length > 0 ? (
+            <div className={styles.localFallback}>
+              <h3>From the community catalog</h3>
+              <ResultadosMusicais itens={locais} categoria="albuns" apresentacao={listaId ? "lista" : "galeria"} listaId={listaId}/>
+            </div>
+          ) : null}
+          <ErrorState message={resultado.mensagem} compact/>
+        </>
       )}
     </section>
   );
 }
 
+async function CatalogoDuranteBusca({ tarefa, listaId }: { tarefa: Promise<Consulta>; listaId?: number }) {
+  const resultado = await tarefa;
+  return resultado.ok && resultado.dados.resultados.length > 0 ? (
+    <section className={styles.results} aria-label="Community catalog">
+      <div className={styles.tituloDescoberta}><h2>Albums</h2></div>
+      <div className={styles.localFallback}>
+        <h3>From the community catalog</h3>
+        <ResultadosMusicais itens={resultado.dados.resultados} categoria="albuns"
+          apresentacao={listaId ? "lista" : "galeria"} listaId={listaId}/>
+      </div>
+      <p className={styles.pendingSearch} role="status">Searching the full catalog…</p>
+    </section>
+  ) : <LoadingState label="Searching albums…" count={3}/>;
+}
+
 async function AvisoSemResultados({
-  tarefas,
+  tarefas, tarefaLocal,
 }: {
   tarefas: Promise<Consulta>[];
+  tarefaLocal?: Promise<Consulta>;
 }) {
   const resultados = await Promise.all(tarefas);
-
-  return resultados.every(r => r.ok && r.dados.resultados.length === 0)
-    ? <p className={styles.message}>
-        No results found.{" "}
-        <Link
-          href="https://musicbrainz.org/release/add"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Add release to MusicBrainz
-        </Link>.
-      </p>
+  if (!resultados.every(r => r.ok && r.dados.resultados.length === 0)) return null;
+  const local = tarefaLocal ? await tarefaLocal : null;
+  return !(local?.ok && local.dados.resultados.length > 0)
+    ? <><EmptyState title="No results found" message="Try a different title, artist or track."/><p className={styles.message}>Missing a release? <Link href="https://musicbrainz.org/release/add" target="_blank" rel="noopener noreferrer">Add release to MusicBrainz</Link>.</p></>
     : null;
 }
 
@@ -301,6 +331,11 @@ function Resultados({
     ? ["artistas", "albuns", "faixas"]
     : [categoria];
 
+  // The local catalog uses our database, never MusicBrainz. Its response can
+  // already be displayed while serial external requests are in flight.
+  const tarefaLocal = categorias.includes("albuns") && !artistaId
+    ? catalogoLocal(termo, "todos", 1, 12) : undefined;
+
   let anterior: Promise<unknown> = Promise.resolve();
   let contexto: Promise<Item | null> = Promise.resolve(null);
 
@@ -317,7 +352,7 @@ function Resultados({
         termo,
         tipo,
         geral ? 1 : pagina,
-        geral ? 3 : 12,
+        geral ? (tipo === "albuns" ? 6 : 3) : 12,
         escolhido?.id_musicbrainz ?? artistaId,
       );
     });
@@ -338,7 +373,7 @@ function Resultados({
   });
 
   return (
-    <>
+    <div className={styles.searchResults} data-general={geral}>
       {tarefas.map(({ tipo, tarefa, contexto }) => {
         const p = new URLSearchParams({
           termo,
@@ -350,10 +385,12 @@ function Resultados({
         }
 
         return (
-          <Suspense key={tipo} fallback={
-            <p className={styles.message}>
-              Searching {TITULOS[tipo].toLowerCase()}…
-            </p>
+          <div key={tipo} className={styles.searchColumn} data-kind={tipo}><Suspense fallback={
+            tipo === "albuns" && tarefaLocal ? (
+              <Suspense fallback={<LoadingState label="Searching albums…" count={3}/>}>
+                <CatalogoDuranteBusca tarefa={tarefaLocal} listaId={listaId}/>
+              </Suspense>
+            ) : <LoadingState label={`Searching ${TITULOS[tipo].toLowerCase()}…`} kind={tipo==="albuns"?"grid":"rows"} count={3}/>
           }>
             <SecaoResultado
               tarefa={tarefa}
@@ -365,29 +402,31 @@ function Resultados({
               endereco={`/buscar?${p}`}
               contexto={contexto}
               artistaId={artistaId}
+              tarefaLocal={tipo === "albuns" ? tarefaLocal : undefined}
             />
-          </Suspense>
+          </Suspense></div>
         );
       })}
 
       {geral ? (
         <Suspense fallback={null}>
-          <AvisoSemResultados tarefas={tarefas.map(t => t.tarefa)} />
+          <AvisoSemResultados tarefas={tarefas.map(t => t.tarefa)} tarefaLocal={tarefaLocal}/>
         </Suspense>
       ) : null}
-    </>
+    </div>
   );
 }
 
 export default function BuscarPage({ searchParams }: { searchParams: Parametros }) {
   return (
-    <main className={styles.container}>
+    <main className={styles.container} data-page="search">
       <section className={styles.searchPage}>
         <h1>Search</h1>
-        <Suspense fallback={<p className={styles.message}>Loading search…</p>}>
+        <Suspense fallback={<LoadingState label="Loading search…" kind="rows" count={3}/>}>
           <Conteudo searchParams={searchParams} />
         </Suspense>
       </section>
     </main>
   );
 }
+

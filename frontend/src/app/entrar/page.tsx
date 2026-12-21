@@ -1,12 +1,12 @@
+import { AuthShell } from "@/components/auth-shell";
 import { FormularioLogin } from "@/components/formularios-acesso";
-import styles from "../autenticacao.module.css";
 
 export default function EntrarPage() {
   return (
-    <main className={styles.container}>
+    <AuthShell>
       <h1>Sign in</h1>
       
       <FormularioLogin />
-    </main>
+    </AuthShell>
   );
 }

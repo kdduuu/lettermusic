@@ -1,66 +1,10 @@
-.container { max-width: 900px; margin: 0 auto; padding: 58px 28px 90px; }
-.container header { padding-bottom: 25px; border-bottom: 1px solid #484848; }
-.container h1 { margin: 0 0 12px; font: 600 clamp(40px, 5vw, 58px) Georgia, serif; }
-.container header p, .mensagem { color: #c6c6c6; line-height: 1.65; }
-.paginacao { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 25px 0; font-size: 14px; color: #c6c6c6; }
-.paginacao a { color: #f5f5f5; border: 1px solid #636363; border-radius: 5px; padding: 8px 12px; text-decoration: none; }
-.paginacao a:hover, .paginacao a:focus-visible { text-decoration: underline; }
-@media (max-width: 650px) { .container { padding: 38px 16px 60px; } }
-
-/* F09 - editorial de reviews. */
-.container { max-width: 1260px; padding: 45px 28px 110px; }
-.container header { padding: 45px clamp(26px,4vw,52px); margin-bottom: 30px; border: 1px solid #3c3941; border-radius: 14px; background: #26252a; }
-.container h1 { font: 700 clamp(58px,7vw,92px)/.98 var(--lm-serif); letter-spacing: -.055em; margin-bottom: 17px; }
-.container header p { color: #bbb1b8; max-width: 560px; font-size: 17px; }
-.container > ul > li { padding: 30px 0; }
-.paginacao { margin-top: 38px; border-top: 1px solid var(--lm-line); }
-.paginacao a { border-color: #57515b; }
-@media (max-width: 650px) { .container { padding: 25px 17px 70px; } .container header { padding: 28px 22px; } .container h1 { font-size: 55px; } }
-
-/* F09.3 — reduz a repetição de retângulos enormes e valoriza o conteúdo. */
-.container header.cabecalhoEditorial {
-  display: flex; justify-content: space-between; align-items: end;
-  flex-wrap: wrap; gap: 25px; padding: 28px 0 31px;
-  border: 0; border-bottom: 1px solid #49434c; border-radius: 0;
-  background: transparent; margin-bottom: 4px;
-}
-.cabecalhoEditorial h1 { font-size: clamp(58px, 7vw, 80px); margin: 0; }
-.cabecalhoEditorial .etiqueta {
-  margin: 0 0 16px; color: var(--lm-accent); font-weight: 700;
-  text-transform: uppercase; letter-spacing: .15em; font-size: 11px;
-}
-.cabecalhoEditorial > p { max-width: 335px; color: #bbb0b8; font-size: 15px; line-height: 1.6; margin: 0 0 5px; }
-@media (max-width: 650px) {
-  .container header.cabecalhoEditorial { padding-top: 15px; }
-  .cabecalhoEditorial h1 { font-size: 55px; }
-}
-
-/* F09.4 — leitura vertical; a regra anterior em .container > ul forçava 2 colunas. */
-.container header.cabecalhoEditorial { padding-bottom: 20px; margin-bottom: 0; }
-.cabecalhoEditorial .etiqueta { margin-bottom: 9px; }
-.container > ul > li { padding: 25px 0; }
-
-
-/* F09.5 — os itens devem preencher a largura de maneira equilibrada. */
-.container > ul > li { padding: 26px 0 30px; }
-.container header.cabecalhoEditorial { padding-top: 16px; padding-bottom: 18px; }
-
-
-/* F09.6 — duas colunas equilibradas, sem hero gigante. */
-.container { max-width: var(--lm-content); padding: 25px 22px 65px; }
-.container header.cabecalhoEditorial { padding: 10px 0 16px; margin-bottom: 0; }
-.cabecalhoEditorial h1 { font-size: clamp(42px,5vw,58px); }
-.cabecalhoEditorial .etiqueta { margin: 0 0 7px; font-size: 9px; }
-.container > ul > li { padding: 20px 0; }
-.paginacao { margin-top: 17px; padding: 17px 0; font-size: 12px; }
-@media(max-width:650px) { .container { padding: 22px 16px 58px; } }
-
-
-/* F09.14 — editorial rhythm. */
-.container header.cabecalhoEditorial { padding:8px 0 18px; margin-bottom:8px; border-color:var(--lm-line); }
-.container > ul > li { padding:22px 0; }
-.container > ul > li:first-child { padding:24px 0 28px; }
-@media(max-width:650px) { .container > ul > li:first-child { padding:18px 0; } }
-
-.container > ul > li,.container > ul > li:first-child { padding:16px 0; }
-.container header.cabecalhoEditorial { border:0; padding:8px 0 14px; }
+.container{max-width:var(--lm-content);margin:auto;padding:38px var(--lm-gutter) 44px}
+.cabecalhoEditorial{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px;gap:20px}
+.cabecalhoEditorial h1{font-size:var(--lm-display)}
+.cabecalhoEditorial p{color:var(--lm-muted);margin-top:8px}
+.paginacao{display:flex;justify-content:center;align-items:center;gap:16px;margin:28px 0;color:var(--lm-muted);font-size:13px}
+.paginacao a{border:1px solid var(--lm-line);border-radius:7px;padding:8px 14px;color:var(--lm-text)}
+.paginacao a:hover{color:var(--lm-accent);border-color:var(--lm-accent)}
+.mensagem{padding:16px;background:var(--lm-panel);border-radius:8px;color:var(--lm-muted)}
+@media(max-width:600px){.container{padding-top:24px}}
+.container{padding-top:25px}.cabecalhoEditorial{margin-bottom:20px}

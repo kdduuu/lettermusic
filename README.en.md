@@ -6,8 +6,9 @@ A social music journal for discovering albums, logging listening
 activity, rating releases, writing reviews and sharing lists.
 Inspired by Album of the Year and Letterboxd. **Not a streaming service.**
 
-**Status:** functional in a local development environment.
-Public deployment and production validation have not been completed.
+**Status:** Published in production.
+Frontend hosted on Vercel, backend on Render and PostgreSQL on Neon.
+See the [Publication notes (Portuguese)](docs/ENCERRAMENTO_V1.md).
 
 ## Features
 

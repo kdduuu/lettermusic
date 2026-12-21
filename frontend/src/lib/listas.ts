@@ -9,6 +9,9 @@ export type ListaMusical = {
   publica: boolean;
   criada_em: string;
   atualizada_em: string | null;
+  username?: string;
+  nome_exibicao?: string;
+  total_itens?: number;
 };
 
 export type ItemLista = {
@@ -28,7 +31,6 @@ type Resultado<T> =
 export type DetalheLista = {
   lista: ListaMusical;
   itens: ItemLista[];
-  destaques: ItemLista[];
   dono: boolean;
   pagina: number;
   temProxima: boolean;
@@ -52,7 +54,10 @@ function listaValida(valor: unknown): valor is ListaMusical {
     (valor.descricao === null || typeof valor.descricao === "string") &&
     typeof valor.publica === "boolean" &&
     typeof valor.criada_em === "string" &&
-    (valor.atualizada_em === null || typeof valor.atualizada_em === "string");
+    (valor.atualizada_em === null || typeof valor.atualizada_em === "string") &&
+    (valor.username === undefined || typeof valor.username === "string") &&
+    (valor.nome_exibicao === undefined || typeof valor.nome_exibicao === "string") &&
+    (valor.total_itens === undefined || (typeof valor.total_itens === "number" && Number.isSafeInteger(valor.total_itens) && valor.total_itens >= 0));
 }
 
 function itemValido(valor: unknown): valor is ItemLista {
@@ -76,10 +81,12 @@ async function consulta<T>(
   caminho: string,
   validar: (valor: unknown) => valor is T,
   token?: string | null,
+  timeoutMs?: number,
 ): Promise<Resultado<T>> {
   try {
     const resposta = await requisitarBackend(caminho, {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
     });
     if (!resposta.ok) {
       return { ok: false, status: resposta.status, mensagem: erro(resposta.status) };
@@ -152,21 +159,11 @@ export async function detalheLista(
     dono ? token : null,
   );
   if (!itens.ok) return itens;
-  // A colagem sempre representa o inicio da lista, mesmo ao paginar.
-  const destaques = pagina === 1
-    ? { ok: true as const, dados: itens.dados.slice(0, 4) }
-    : await consulta(
-      `${prefixo}?pagina=1&por_pagina=4`,
-      listaDeItens,
-      dono ? token : null,
-    );
-  if (!destaques.ok) return destaques;
   return {
     ok: true,
     dados: {
       lista,
       itens: itens.dados,
-      destaques: destaques.dados,
       dono,
       pagina,
       temProxima: itens.dados.length === porPagina,

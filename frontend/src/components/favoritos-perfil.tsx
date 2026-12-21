@@ -63,10 +63,10 @@ function Editor({albuns, fechar}: {albuns: AlbumFavorito[]; fechar: () => void})
 
 export function FavoritosPerfil({albuns,dono}: {albuns: AlbumFavorito[]; dono: boolean}) {
   const [editing,setEditing] = useState(false);
-  return <section className={styles.section} aria-label="Favorite albums">
+  return <section className={styles.section} aria-label="Favorite albums"><h2>Favorite albums</h2>
     <div className={styles.line}>
       <div className={styles.grid}>
-        {albuns.map(album=><Link href={"/albuns/"+encodeURIComponent(album.id_musicbrainz)} key={album.id_musicbrainz} title={album.titulo+" — "+(album.artista??"Unknown artist")} aria-label={album.titulo+" — "+(album.artista??"Unknown artist")} className={styles.album}><Cover album={album}/></Link>)}
+        {albuns.map(album=><Link href={"/albuns/"+encodeURIComponent(album.id_musicbrainz)} key={album.id_musicbrainz} title={album.titulo+" — "+(album.artista??"Unknown artist")} aria-label={album.titulo+" — "+(album.artista??"Unknown artist")} className={styles.album}><Cover album={album}/><span className={styles.favoriteCaption}><strong>{album.titulo}</strong><small>{album.artista ?? "Unknown artist"}</small></span></Link>)}
         {dono && Array.from({length:4-albuns.length},(_,i)=><button key={"empty-"+i} type="button" className={styles.empty} onClick={()=>setEditing(true)} aria-label="Choose favorite album" title="Choose favorite album"><UiIcon name="plus" size={23}/></button>)}
       </div>
       {dono?<button type="button" className={styles.icon} onClick={()=>setEditing(!editing)} aria-expanded={editing} title="Edit profile favorites" aria-label="Edit profile favorites"><UiIcon name="pen" size={18}/></button>:null}
@@ -74,3 +74,4 @@ export function FavoritosPerfil({albuns,dono}: {albuns: AlbumFavorito[]; dono: b
     {editing&&dono?<Editor albuns={albuns} fechar={()=>setEditing(false)}/>:null}
   </section>;
 }
+

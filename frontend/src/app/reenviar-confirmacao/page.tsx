@@ -1,10 +1,11 @@
+import { AuthShell } from "@/components/auth-shell";
 import Link from "next/link";
 import { FormularioReenviar } from "@/components/formularios-recuperacao";
 import styles from "../autenticacao.module.css";
 
 export default function ReenviarConfirmacaoPage() {
   return (
-    <main className={styles.container}>
+    <AuthShell>
       <h1>Confirm email</h1>
       <p className={styles.introducao}>
         Missing your email? Request another link.
@@ -13,6 +14,7 @@ export default function ReenviarConfirmacaoPage() {
       <p className={styles.alternativa}>
         <Link href="/entrar">Back to sign in</Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }
+
