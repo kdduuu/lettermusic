@@ -232,6 +232,7 @@ def test_estatisticas_respeitam_usuario_e_privacidade(
     assert dados["reviews_recentes"][0]["titulo"] == (
         "Disco 1"
     )
+    assert dados["reviews_recentes"][0]["nota"] == 5.0
     assert dados["reviews_recentes"][0]["texto"] == (
         "Minha review publica."
     )
@@ -300,6 +301,7 @@ def test_reviews_recentes_ordenadas_e_limitadas(ambiente):
         "Disco 3",
     ]
 
+    assert all(review["nota"] is None for review in dados["reviews_recentes"])
     assert dados["reviews_recentes"][0]["artista"] == (
         "Artista 7"
     )
@@ -390,3 +392,29 @@ def test_username_invalido_retorna_422(
     )
 
     assert resposta.status_code == 422
+
+
+def test_review_exibe_apenas_a_nota_do_seu_autor(ambiente):
+    cliente, motor = ambiente
+    with Session(motor) as sessao:
+        usuario = criar_usuario(sessao)
+        outro = criar_usuario(sessao, "outro_usuario")
+        obra_com_nota = criar_obra(sessao, 1)
+        obra_sem_nota = criar_obra(sessao, 2)
+        sessao.add_all([
+            Review(usuario_id=usuario.id, obra_id=obra_com_nota.id, texto="Review com nota."),
+            Review(usuario_id=usuario.id, obra_id=obra_sem_nota.id, texto="Review sem nota."),
+            Avaliacao(usuario_id=usuario.id, obra_id=obra_com_nota.id, nota_passos=7),
+            Avaliacao(usuario_id=outro.id, obra_id=obra_com_nota.id, nota_passos=10),
+            Avaliacao(usuario_id=outro.id, obra_id=obra_sem_nota.id, nota_passos=9),
+        ])
+        sessao.commit()
+
+    resposta = cliente.get("/usuarios/radiohead_fan/social")
+    assert resposta.status_code == 200
+    reviews = resposta.json()["reviews_recentes"]
+    assert len(reviews) == 2
+    assert {review["titulo"]: review["nota"] for review in reviews} == {
+        "Disco 1": 3.5,
+        "Disco 2": None,
+    }

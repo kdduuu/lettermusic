@@ -65,9 +65,9 @@ function reviewValida(v: unknown): v is ReviewFeed {
     typeof v.criada_em === "string" && textoOuNull(v.atualizada_em);
 }
 
-export async function consultarDestaques(tipo: TipoDestaque): Promise<Resultado<ObraDestaque[]>> {
+export async function consultarDestaques(tipo: TipoDestaque, limite = 4): Promise<Resultado<ObraDestaque[]>> {
   try {
-    const resposta = await requisitarBackend(`/descoberta/${tipo}?limite=4`);
+    const resposta = await requisitarBackend(`/descoberta/${tipo}?limite=${Math.max(1, Math.min(50, Math.trunc(limite)))}`);
     if (!resposta.ok) return { ok: false, mensagem: "Unable to load highlights." };
     const dados: unknown = await resposta.json();
     if (!Array.isArray(dados) || !dados.every((v: unknown) => destaqueValido(v, tipo))) {

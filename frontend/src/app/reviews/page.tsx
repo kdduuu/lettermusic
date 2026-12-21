@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { CardsReviews } from "@/components/feed-musical";
 import { consultarFeedReviews } from "@/lib/feed";
@@ -15,7 +16,7 @@ function obterPagina(valor: string | string[] | undefined): number {
 async function ConteudoReviews({ searchParams }: { searchParams: Parametros }) {
   const pagina = obterPagina((await searchParams).pagina);
   const resultado = await consultarFeedReviews(pagina, 12);
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
   const { dados } = resultado;
   return (
     <>
@@ -38,7 +39,7 @@ export default function ReviewsPage({ searchParams }: { searchParams: Parametros
         </div>
         
       </header>
-      <Suspense fallback={<p className={styles.mensagem}>Loading reviews…</p>}>
+      <Suspense fallback={<LoadingState label="Loading reviews…" kind="rows" count={5}/>}>
         <ConteudoReviews searchParams={searchParams} />
       </Suspense>
     </main>

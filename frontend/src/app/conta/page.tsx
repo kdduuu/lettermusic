@@ -1,4 +1,5 @@
 
+import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requisitarBackend } from "@/lib/backend";
@@ -56,17 +57,15 @@ async function ConteudoConta() {
 
   if (!conta) {
     return (
-      <main className={styles.container}>
+      <main className={styles.container+" "+styles.account}>
         <h1>Account</h1>
-        <p role="alert">
-          Unable to load your account.
-        </p>
+        <ErrorState message="Unable to load your account."/>
       </main>
     );
   }
 
   return (
-    <main className={styles.container}>
+    <main className={styles.container+" "+styles.account}>
       <h1>Account</h1>
 
 
@@ -109,11 +108,9 @@ export default function ContaPage() {
   return (
     <Suspense
       fallback={
-        <main className={styles.container}>
+        <main className={styles.container+" "+styles.account}>
           <h1>Account</h1>
-          <p className={styles.introducao}>
-            Loading account…
-          </p>
+          <LoadingState label="Loading account…" kind="rows" count={3}/>
         </main>
       }
     >
@@ -121,3 +118,4 @@ export default function ContaPage() {
     </Suspense>
   );
 }
+

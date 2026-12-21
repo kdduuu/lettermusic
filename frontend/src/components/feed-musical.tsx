@@ -1,4 +1,8 @@
+import { MemberAvatar } from "./member-avatar";
+import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
+import { ErrorState, EmptyState } from "./estados-visuais";
+import { AlbumShelf } from "./album-shelf";
 import { CapaAlbum } from "@/components/capa-album";
 import { obterCapaAlbum } from "@/lib/catalogo";
 import { consultarDestaques, consultarFeedReviews, type ReviewFeed, type TipoDestaque } from "@/lib/feed";
@@ -20,17 +24,17 @@ function formatarData(data: string) {
 
 export async function DestaquesMusicais({ tipo }: { tipo: TipoDestaque }) {
   const [resultado, avaliacoes] = await Promise.all([
-    consultarDestaques(tipo),
-    tipo === "mais-ouvidas" ? consultarDestaques("melhor-avaliadas") : Promise.resolve(null),
+    consultarDestaques(tipo, 12),
+    tipo === "mais-ouvidas" ? consultarDestaques("melhor-avaliadas", 12) : Promise.resolve(null),
   ]);
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
-  if (!resultado.dados.length) return <p className={styles.mensagem}>No activity yet.</p>;
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
+  if (!resultado.dados.length) return <EmptyState title="No activity yet" href="/albuns" action="Explore albums"/>;
   const capas = await consultarCapas(resultado.dados);
   const notas = new Map(avaliacoes?.ok
     ? avaliacoes.dados.map((obra) => [obra.id_musicbrainz, obra.media] as const)
     : []);
   return (
-    <ul className={styles.grade} data-count={Math.min(resultado.dados.length, 4)}>
+    <AlbumShelf label={tipo === "mais-ouvidas" ? "most played albums" : "top rated albums"}><ul className={styles.grade}>
       {resultado.dados.map((obra) => (
         <li key={obra.obra_id}>
           <Link href={`/albuns/${encodeURIComponent(obra.id_musicbrainz)}`} className={styles.album}>
@@ -48,7 +52,7 @@ export async function DestaquesMusicais({ tipo }: { tipo: TipoDestaque }) {
           </div>
         </li>
       ))}
-    </ul>
+    </ul></AlbumShelf>
   );
 }
 
@@ -59,37 +63,30 @@ export async function CardsReviews({
   resumo?: boolean;
   apresentacao?: "resumo" | "editorial";
 }) {
-  if (!reviews.length) return <p className={styles.mensagem}>No reviews yet.</p>;
+  if (!reviews.length) return <EmptyState title="No reviews yet" href="/albuns" action="Find an album"/>;
   const capas = await consultarCapas(reviews);
   return (
     <ul className={apresentacao === "editorial" ? styles.reviews + " " + styles.reviewsPagina : styles.reviews + " " + styles.reviewsHome}>
       {reviews.map((review) => (
         <li key={review.id} className={styles.review}>
-          <Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`}>
-            <CapaAlbum url={capas.get(review.id_musicbrainz) ?? null} titulo={review.titulo} className={styles.capaReview} />
-          </Link>
-          <article className={styles.reviewConteudo}>
-            <div className={styles.reviewTituloLinha}>
-              <h3><Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`}>{review.titulo}</Link></h3>
-              {review.nota !== null ? (
-                <strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>
-                  ★ {formatarNota(review.nota)}
-                </strong>
-              ) : null}
+          <div className={styles.reviewBody}>
+            <Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`} className={styles.reviewArt}>
+              <CapaAlbum url={capas.get(review.id_musicbrainz)??null} titulo={review.titulo} className={styles.capaReview} sizes={apresentacao==="editorial"?"(max-width:600px) 90px, 190px":"76px"}/>
+            </Link>
+            <div className={styles.reviewConteudo}>
+              <div className={styles.reviewTituloLinha}>
+                <h3><Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`}>{review.titulo}</Link></h3>
+                {review.nota!==null?<strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>★ {formatarNota(review.nota)}</strong>:null}
+              </div>
+              <p className={styles.artista}>{review.artista??"Unknown artist"}</p>
+              <ReviewText className={styles.texto} text={review.texto} lines={resumo ? 3 : 5}/>
+              <div className={styles.meta}>
+                <MemberAvatar className={styles.autorMarca} name={review.nome_exibicao} username={review.username}/>
+                <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>{review.nome_exibicao}</Link>
+                <time dateTime={review.criada_em}>{formatarData(review.criada_em)}</time>
+              </div>
             </div>
-            <p className={styles.artista}>{review.artista ?? "Unknown artist"}</p>
-            <p className={styles.meta}>
-              {apresentacao === "editorial" ? (
-                <span className={styles.autorMarca} aria-hidden="true">
-                  {Array.from(review.nome_exibicao.trim())[0]?.toLocaleUpperCase("en-US") || "♪"}
-                </span>
-              ) : null}
-              <Link href={`/usuarios/${encodeURIComponent(review.username)}`}>{review.nome_exibicao}</Link>
-              <span aria-hidden="true">·</span>
-              <time dateTime={review.criada_em}>{formatarData(review.criada_em)}</time>
-            </p>
-            <p className={resumo ? styles.resumo : styles.texto}>{review.texto}</p>
-          </article>
+          </div>
         </li>
       ))}
     </ul>
@@ -97,13 +94,13 @@ export async function CardsReviews({
 }
 
 export async function ReviewsRecentes() {
-  const resultado = await consultarFeedReviews(1, 3);
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
+  const resultado = await consultarFeedReviews(1, 4);
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
   return <CardsReviews reviews={resultado.dados.resultados} resumo />;
 }
 export async function ResumoBemAvaliados() {
   const resultado = await consultarDestaques("melhor-avaliadas");
-  if (!resultado.ok) return <p role="alert" className={styles.mensagem}>{resultado.mensagem}</p>;
+  if (!resultado.ok) return <ErrorState message={resultado.mensagem}/>;
   if (!resultado.dados.length) return <p className={styles.mensagem}>No public ratings yet.</p>;
   return (
     <ul className={styles.rankingAvaliacoes}>
@@ -120,3 +117,4 @@ export async function ResumoBemAvaliados() {
     </ul>
   );
 }
+

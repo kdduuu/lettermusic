@@ -20,6 +20,7 @@ export type ReviewRecente = {
   titulo: string;
   artista: string | null;
   texto: string;
+  nota?: number | null;
   criada_em: string;
 };
 
@@ -84,7 +85,8 @@ function perfilValido(valor: unknown): valor is PerfilSocial {
     valor.reviews_recentes.every((review: unknown) =>
       objeto(review) && typeof review.id === "number" &&
       typeof review.id_musicbrainz === "string" &&
-      typeof review.titulo === "string" && typeof review.texto === "string"
+      typeof review.titulo === "string" && typeof review.texto === "string" &&
+      (review.nota == null || (typeof review.nota === "number" && Number.isFinite(review.nota) && review.nota >= 0.5 && review.nota <= 5))
     ) &&
     Array.isArray(valor.listas_publicas) &&
     valor.listas_publicas.every((lista: unknown) =>

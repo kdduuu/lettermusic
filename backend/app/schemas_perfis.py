@@ -26,6 +26,7 @@ class ReviewRecentePerfil(BaseModel):
     titulo: str
     artista: str | None
     texto: str
+    nota: float | None = Field(default=None, ge=0.5, le=5)
     criada_em: datetime
     atualizada_em: datetime | None
 

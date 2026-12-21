@@ -1,9 +1,10 @@
+import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapaAlbum } from "@/components/capa-album";
-import { ColagemEditorialLista } from "@/components/vitrine-lista";
+import { VitrineLista } from "@/components/vitrine-lista";
 import {
   ControlesItemLista,
   FormularioEditarLista,
@@ -46,7 +47,7 @@ async function GradeDeAlbuns({
                 className={styles.capaAlbum}
               />
             </Link>
-          ) : <div className={styles.capaAlbum} aria-hidden="true">♪</div>}
+          ) : <CapaAlbum url={null} titulo={item.titulo ?? "Album"} className={styles.capaAlbum}/>}
           <div className={styles.detalheAlbum}>
             <h3>
               {item.id_musicbrainz ? (
@@ -85,7 +86,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
   const resultado = await detalheLista(id, token, pagina);
   if (!resultado.ok) {
     if (resultado.status === 404) notFound();
-    return <p role="alert" className={styles.erro}>{resultado.mensagem}</p>;
+    return <ErrorState message={resultado.mensagem} retry={resultado.status >= 500}/>;
   }
   const { lista, itens, dono, temProxima } = resultado.dados;
   const ultimaPosicao = itens.length ? itens[itens.length - 1].posicao : 0;
@@ -97,40 +98,42 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
         <span aria-hidden="true">/</span><span>{lista.titulo}</span>
       </nav>
 
-      <section className={styles.hero} aria-labelledby="titulo-lista">
-        <ColagemEditorialLista listaId={lista.id} titulo={lista.titulo} />
+      <div className={styles.spread}><section className={styles.hero} aria-labelledby="titulo-lista">
+        <VitrineLista listaId={lista.id} titulo={lista.titulo} ampla />
         <div className={styles.info}>
-          <span className={styles.traco} aria-hidden="true" />
-          <p className={styles.etiqueta}>{lista.publica ? "Public" : "Private"}</p>
+          {dono && !lista.publica?<p className={styles.etiqueta}>Private list</p>:null}
           <h1 id="titulo-lista">{lista.titulo}</h1>
+          <div className={styles.listMeta}>
+            {lista.username && lista.nome_exibicao?<Link href={"/usuarios/"+encodeURIComponent(lista.username)}>{lista.nome_exibicao}</Link>:null}
+            {lista.total_itens!==undefined?<span>{lista.total_itens} {lista.total_itens===1?"album":"albums"}</span>:null}
+          </div>
           {lista.descricao ? <p className={styles.descricao}>{lista.descricao}</p> : null}
           
           
         </div>
       </section>
-
       <section className={styles.conteudo} aria-labelledby="albuns-lista">
         <div className={styles.cabecalhoGrade}>
           <div>
             
-            <h2 id="albuns-lista">Albums</h2>
+            <h2 id="albuns-lista">Records</h2>
           </div>
           {dono ? <div className={styles.listToolbar}>
             <details className={styles.editPopover}>
-              <summary title="Edit list" aria-label="Edit list"><UiIcon name="pen"/></summary>
+              <summary title="Edit list" aria-label="Edit list"><UiIcon name="pen"/> Edit list</summary>
               <div className={styles.editPanel}><FormularioEditarLista key={lista.atualizada_em ?? lista.criada_em} lista={lista}/><FormularioExcluirLista id={lista.id}/></div>
             </details>
-            <Link href={"/buscar?lista="+lista.id} className={styles.iconLink} title="Add an album" aria-label="Add an album"><UiIcon name="plus"/></Link>
+            <Link href={"/buscar?lista="+lista.id} className={styles.iconLink} title="Add an album" aria-label="Add an album"><UiIcon name="plus"/> Add album</Link>
           </div> : null}
         </div>
         {itens.length ? (
-          <Suspense fallback={<p className={styles.vazio}>Loading albums…</p>}>
+          <Suspense fallback={<LoadingState label="Loading albums…" kind="rows" count={5}/>}>
             <GradeDeAlbuns
               itens={itens} dono={dono} listaId={lista.id}
               ultimaPosicao={ultimaPosicao} temProxima={temProxima} pagina={pagina}
             />
           </Suspense>
-        ) : <p className={styles.vazio}>No albums on this page.</p>}
+        ) : <EmptyState title="No albums on this page" href={dono?"/buscar?lista="+lista.id:undefined} action={dono?"Add an album":undefined}/>}
 
         {pagina > 1 || temProxima ? (
           <nav className={styles.paginacao} aria-label="List pages">
@@ -139,7 +142,7 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
             {temProxima ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina + 1)}>Next →</Link> : null}
           </nav>
         ) : null}
-      </section>
+      </section></div>
     </>
   );
 }
@@ -148,10 +151,11 @@ export default function ListaDetalhePage({ params, searchParams }: { params: Par
   return (
     <main className={styles.container}>
       <div className={styles.interior}>
-        <Suspense fallback={<p className={styles.vazio}>Loading list…</p>}>
+        <Suspense fallback={<LoadingState label="Loading list…" kind="hero" count={2}/>}>
           <Conteudo params={params} searchParams={searchParams} />
         </Suspense>
       </div>
     </main>
   );
 }
+

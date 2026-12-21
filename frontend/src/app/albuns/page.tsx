@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { LoadingState, ErrorState } from "@/components/estados-visuais";
 import { Suspense } from "react";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
 import { catalogoLocal, obterPagina } from "@/lib/exploracao";
-import { consultarDestaques } from "@/lib/feed";
 import styles from "../page.module.css";
 import controles from "@/components/controles.module.css";
 
@@ -17,18 +16,7 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
   const termo = typeof params.termo === "string" ? params.termo.trim().slice(0, 100) : "";
   const tipo = ["Album", "Single", "EP"].includes(String(params.tipo)) ? String(params.tipo) : "todos";
   const pagina = obterPagina(params.pagina);
-  const [resultado, notas] = await Promise.all([
-    catalogoLocal(termo, tipo, pagina),
-    consultarDestaques("melhor-avaliadas"),
-  ]);
-  const avaliacoes = Object.fromEntries(
-    notas.ok ? notas.dados
-      .filter((obra) => obra.media !== undefined && obra.quantidade_avaliacoes !== undefined)
-      .map((obra) => [
-        obra.id_musicbrainz,
-        { media: obra.media as number, quantidade: obra.quantidade_avaliacoes as number },
-      ]) : []
-  );
+  const resultado = await catalogoLocal(termo, tipo, pagina);
   const p = new URLSearchParams({ termo, tipo });
 
   return (
@@ -48,15 +36,15 @@ async function Conteudo({ searchParams }: { searchParams: Parametros }) {
         </div>
       </form>
 
-      <section className={styles.results}>
+      <section className={styles.catalogResults}>
         {resultado.ok ? (
           <>
             <div className={styles.catalogoResultados}>
-              <ResultadosMusicais itens={resultado.dados.resultados} categoria="albuns" apresentacao="galeria" avaliacoes={avaliacoes} />
+              <ResultadosMusicais itens={resultado.dados.resultados} categoria="albuns" apresentacao="galeria" catalogo />
             </div>
             <Paginacao pagina={pagina} temProxima={resultado.dados.tem_proxima} endereco={`/albuns?${p}`} />
           </>
-        ) : <p role="alert" className={styles.message}>{resultado.mensagem}</p>}
+        ) : <ErrorState message={resultado.mensagem}/>}
       </section>
     </>
   );
@@ -67,13 +55,13 @@ export default function AlbunsPage({ searchParams }: { searchParams: Parametros 
     <main className={styles.container}>
       <section className={styles.hero + " " + styles.catalogoHero}>
         
-        <h1>Albums</h1>
+        <div><h1>Albums</h1></div>
         
-        <Link href="/buscar" className={styles.linkExternoCatalogo}>Search full catalog</Link>
       </section>
-      <Suspense fallback={<p className={styles.message}>Loading catalog…</p>}>
+      <Suspense fallback={<LoadingState label="Loading catalog…" count={12}/>}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
+

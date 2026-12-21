@@ -520,3 +520,66 @@ def test_discografia_ordenada_preserva_filtro(cliente, monkeypatch):
     assert r.status_code == 200
     assert chamadas[0][1]["type"] == "compilation"
     assert r.json()["resultados"][0]["subtitulo"] == "Compilation"
+
+
+def test_catalogo_local_notas_independentes_do_ranking(cliente):
+    from backend.app.models import Avaliacao, Usuario
+
+    c, motor = cliente
+    with Session(motor) as s:
+        primeira = Obra(id_musicbrainz=ALBUM, titulo="A record", tipo="Album")
+        segunda = Obra(id_musicbrainz=FAIXA, titulo="B record", tipo="Album")
+        u1 = Usuario(username="user_one", nome_exibicao="One", email="one@example.test", senha_hash="test")
+        u2 = Usuario(username="user_two", nome_exibicao="Two", email="two@example.test", senha_hash="test")
+        s.add_all([primeira, segunda, u1, u2])
+        s.flush()
+        s.add_all([
+            Avaliacao(usuario_id=u1.id, obra_id=primeira.id, nota_passos=7),
+            Avaliacao(usuario_id=u2.id, obra_id=primeira.id, nota_passos=8),
+        ])
+        s.commit()
+
+    resposta = c.get("/catalogo/explorar/local?limite=1")
+    assert resposta.status_code == 200
+    item = resposta.json()["resultados"][0]
+    assert item["media_avaliacoes"] == 3.75
+    assert item["quantidade_avaliacoes"] == 2
+    assert resposta.json()["tem_proxima"]
+
+    resposta = c.get("/catalogo/explorar/local?limite=1&pagina=2")
+    assert resposta.status_code == 200
+    item = resposta.json()["resultados"][0]
+    assert item["media_avaliacoes"] is None
+    assert item["quantidade_avaliacoes"] == 0
+
+
+def test_catalogo_rotacao_estavel_sem_repeticoes(cliente, monkeypatch):
+    from datetime import datetime, timezone
+    from backend.app import rotas_exploracao
+
+    class DiaFixo:
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, cls.dia, tzinfo=timezone.utc)
+
+    DiaFixo.dia = 20
+    monkeypatch.setattr(rotas_exploracao, "datetime", DiaFixo)
+    c, motor = cliente
+    with Session(motor) as s:
+        s.add_all([
+            Obra(id_musicbrainz=f"00000000-0000-0000-0000-{i:012d}", titulo=f"Album {i:02}", tipo="Album")
+            for i in range(1, 41)
+        ])
+        s.commit()
+
+    def ids(pagina=1):
+        resposta = c.get(f"/catalogo/explorar/local?ordem=rotacao&limite=12&pagina={pagina}")
+        assert resposta.status_code == 200
+        return [item["id_musicbrainz"] for item in resposta.json()["resultados"]]
+
+    primeira = ids()
+    assert primeira == ids()
+    assert len(set(primeira + ids(2))) == 24
+    DiaFixo.dia = 21
+    assert primeira != ids()
+    assert c.get("/catalogo/explorar/local?ordem=inválida").status_code == 422

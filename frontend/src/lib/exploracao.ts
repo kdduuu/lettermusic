@@ -10,6 +10,8 @@ export type Item = {
   tipo: string | null;
   data: string | null;
   subtitulo: string | null;
+  media_avaliacoes?: number | null;
+  quantidade_avaliacoes?: number;
   relacionados: { id_musicbrainz: string; titulo: string }[];
 };
 
@@ -52,6 +54,9 @@ function itemValido(v: unknown): v is Item {
   return objeto(v) && mbid(v.id_musicbrainz) &&
     typeof v.titulo === "string" && texto(v.artista) &&
     texto(v.tipo) && texto(v.data) && texto(v.subtitulo) &&
+    (v.media_avaliacoes === undefined || v.media_avaliacoes === null ||
+      (typeof v.media_avaliacoes === "number" && Number.isFinite(v.media_avaliacoes) && v.media_avaliacoes >= .5 && v.media_avaliacoes <= 5)) &&
+    (v.quantidade_avaliacoes === undefined || (typeof v.quantidade_avaliacoes === "number" && Number.isSafeInteger(v.quantidade_avaliacoes) && v.quantidade_avaliacoes >= 0)) &&
     Array.isArray(v.relacionados) &&
     v.relacionados.every((r: unknown) =>
       objeto(r) && mbid(r.id_musicbrainz) && typeof r.titulo === "string"
@@ -141,7 +146,8 @@ export function faixasAlbum(id: string) {
   return consultar(`/albuns/${encodeURIComponent(id)}/faixas`, faixasValidas);
 }
 
-export function catalogoLocal(termo: string, tipo: string, pagina: number) {
-  const params = new URLSearchParams({ termo, tipo, pagina: String(pagina) });
+export function catalogoLocal(termo: string, tipo: string, pagina: number, limite = 24, ordem: "catalogo" | "rotacao" = "catalogo") {
+  const params = new URLSearchParams({ termo, tipo, pagina: String(pagina), limite: String(limite), ordem });
   return consultar(`/local?${params}`, paginaValida);
 }
+

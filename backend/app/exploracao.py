@@ -46,6 +46,15 @@ class PaginaExploracao(BaseModel):
     tem_proxima: bool
 
 
+class ItemCatalogoLocal(ItemExploracao):
+    media_avaliacoes: float | None = None
+    quantidade_avaliacoes: int = 0
+
+
+class PaginaCatalogoLocal(PaginaExploracao):
+    resultados: list[ItemCatalogoLocal]
+
+
 class FaixaEdicao(BaseModel):
     disco: int
     numero: str
