@@ -1,3 +1,4 @@
+import { UiIcon } from "@/components/ui-icon";
 import { MemberAvatar } from "@/components/member-avatar";
 import { ReviewText } from "@/components/review-text";
 import Link from "next/link";
@@ -92,7 +93,7 @@ async function ConteudoPerfil({ params }: { params: ParametrosPerfil }) {
           <div className={styles.informacoes}>
             {ano ? <p className={styles.sobretitulo}>Since {ano}</p> : null}
             <h1>{perfil.nome_exibicao}</h1>
-            <p className={styles.username}>@{perfil.username}</p>{usuario?.id===perfil.id?<Link href="/conta" style={{color:"var(--lm-accent)",fontSize:13}}>Account settings ↗</Link>:null}
+            <p className={styles.username}>@{perfil.username}</p>{usuario?.id===perfil.id?<Link href="/conta" style={{color:"var(--lm-accent)",fontSize:13}}>Account settings <UiIcon name="arrow-up-right" inline/></Link>:null}
             {perfil.bio ? <p className={styles.bio}>{perfil.bio}</p> : null}
           </div>
         </div>

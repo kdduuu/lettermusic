@@ -1,3 +1,4 @@
+import { UiIcon } from "./ui-icon";
 import Link from "next/link";
 import { TentarNovamente } from "./tentar-novamente";
 
@@ -18,7 +19,7 @@ export function LoadingState({ label = "Loading…", kind = "grid", count = 5 }:
 
 export function ErrorState({ message, retry = true, compact = false }: {message: string; retry?: boolean; compact?: boolean}) {
   return <div className="lm-status" data-compact={compact} role="alert">
-    <span className="lm-status-icon" aria-hidden="true">↺</span>
+    <span className="lm-status-icon" aria-hidden="true"><UiIcon name="refresh-ccw" inline/></span>
     {!compact && <strong>Couldn’t load this section</strong>}
     <p>{message}</p>
     {retry ? <TentarNovamente/> : null}
@@ -31,6 +32,6 @@ export function EmptyState({ title, message, href, action }: {
     <span className="lm-status-icon" aria-hidden="true">◎</span>
     <strong>{title}</strong>
     {message ? <p>{message}</p> : null}
-    {href && action ? <Link href={href}>{action} ↗</Link> : null}
+    {href && action ? <Link href={href}>{action} <UiIcon name="arrow-up-right" inline/></Link> : null}
   </div>;
 }

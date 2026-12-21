@@ -1,3 +1,4 @@
+import { UiIcon } from "@/components/ui-icon";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="lm-workspace">
             <UtilityBar/>
             <div id="main-content">{children}</div>
-            <footer className="lm-footer"><strong>Lettermusic.</strong><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz ↗</a></footer>
+            <footer className="lm-footer"><strong>Lettermusic.</strong><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz <UiIcon name="arrow-up-right" inline/></a></footer>
           </div>
         </div>
       </body>

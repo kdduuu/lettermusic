@@ -137,9 +137,9 @@ async function Conteudo({ params, searchParams }: { params: Parametros; searchPa
 
         {pagina > 1 || temProxima ? (
           <nav className={styles.paginacao} aria-label="List pages">
-            {pagina > 1 ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina - 1)}>← Previous</Link> : null}
+            {pagina > 1 ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina - 1)}><UiIcon name="arrow-left" inline/> Previous</Link> : null}
             <span>Page {pagina}</span>
-            {temProxima ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina + 1)}>Next →</Link> : null}
+            {temProxima ? <Link href={"/listas/" + lista.id + "?pagina=" + (pagina + 1)}>Next <UiIcon name="arrow-right" inline/></Link> : null}
           </nav>
         ) : null}
       </section></div>

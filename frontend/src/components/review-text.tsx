@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "./ui-icon";
 import { useEffect, useId, useRef, useState } from "react";
 
 export function ReviewText({ text, className, lines = 5 }: {
@@ -26,7 +27,7 @@ export function ReviewText({ text, className, lines = 5 }: {
     <p id={id} ref={ref} className={className} data-lines={lines} data-expanded={expanded}>{text}</p>
     {(overflow || expanded) && <button type="button" aria-controls={id} aria-expanded={expanded}
       onClick={() => setExpanded(value => !value)} className="lm-review-toggle">
-      {expanded ? "Show less" : "Read more"} <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
+      {expanded ? "Show less" : "Read more"} <UiIcon name={expanded ? "arrow-up" : "arrow-down"} inline/>
     </button>}
   </div>;
 }

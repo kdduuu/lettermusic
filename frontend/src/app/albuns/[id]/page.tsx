@@ -134,7 +134,7 @@ async function ConteudoAlbum({ params }: { params: ParametrosAlbum }) {
 export default function AlbumPage({ params }: { params: ParametrosAlbum }) {
   return (
     <main className={styles.container}>
-      <Link href="/albuns" className={styles.back}>← Albums</Link>
+      <Link href="/albuns" className={styles.back}><UiIcon name="arrow-left" inline/> Albums</Link>
       <Suspense fallback={<LoadingState label="Loading album…" kind="hero" count={2}/>}>
         <ConteudoAlbum params={params} />
       </Suspense>
