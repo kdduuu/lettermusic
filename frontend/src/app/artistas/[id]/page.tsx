@@ -1,3 +1,4 @@
+import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
 import { Suspense } from "react";
@@ -116,7 +117,7 @@ async function Conteudo({ params, searchParams }: Props) {
 export default function ArtistaPage(props: Props) {
   return (
     <main className={styles.container}>
-      <Link href="/buscar" className={visual.voltar}>← Search</Link>
+      <Link href="/buscar" className={visual.voltar}><UiIcon name="arrow-left" inline/> Search</Link>
       <Suspense fallback={<LoadingState label="Loading artist…" kind="hero" count={2}/>}>
         <Conteudo {...props} />
       </Suspense>
