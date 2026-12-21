@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "./ui-icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CapaAlbum } from "@/components/capa-album";
@@ -55,7 +56,7 @@ export function FaixasInterativas({
               <span className={styles.numero}>{indice + 1}</span>
               <span className={styles.titulo}>{faixa.titulo}</span>
               <span className={styles.duracao}>{duracao(faixa.duracao_ms) ?? "—"}</span>
-              <span className={styles.seta} aria-hidden="true">↗</span>
+              <span className={styles.seta} aria-hidden="true"><UiIcon name="arrow-up-right" size={13}/></span>
             </button>
           </li>
         ))}
@@ -81,7 +82,7 @@ export function FaixasInterativas({
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>
                 <p className={styles.album}>{[album, ano].filter(Boolean).join(" · ")}</p>
-                <Link className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording ↗</Link>
+                <Link className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording <UiIcon name="arrow-up-right" size={12}/></Link>
               </div>
             </>
           ) : <span id="titulo-faixa-modal" className={styles.oculto}>Track</span>}

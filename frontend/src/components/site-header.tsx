@@ -28,7 +28,7 @@ export function SiteHeader(){
     <Suspense fallback={<NavegacaoPrincipalEstatica/>}><NavegacaoPrincipal/></Suspense>
     <div className={styles.bottom}>
       <Suspense fallback={<span className={styles.aguardando}>Account</span>}><AreaConta/></Suspense>
-      <div className={styles.sideFoot}><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz ↗</a></div>
+      <div className={styles.sideFoot}><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz <UiIcon name="arrow-up-right" inline/></a></div>
     </div>
   </aside>;
 }
