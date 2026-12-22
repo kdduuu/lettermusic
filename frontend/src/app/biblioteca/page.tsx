@@ -75,7 +75,7 @@ function Complemento({ registro, tipo }: { registro: Registro; tipo: Categoria["
 function AlbumLink({ registro, children }: { registro: Registro; children: ReactNode }) {
   const id = registro.id_musicbrainz;
   return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-    ? <Link href={"/albuns/" + encodeURIComponent(id)} className={styles.albumVitrine}>{children}</Link>
+    ? <Link prefetch={false} href={"/albuns/" + encodeURIComponent(id)} className={styles.albumVitrine}>{children}</Link>
     : <div className={styles.albumVitrine}>{children}</div>;
 }
 

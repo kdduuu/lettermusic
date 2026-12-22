@@ -9,7 +9,7 @@ export function SiteIntro() {
   return <div data-site-intro aria-hidden="true" className={styles.intro}>
     <div className={styles.brand}>
       <span className={styles.disc}><i/><i/><i/></span>
-      <span className={styles.wordmark}>
+      <span className={`${styles.wordmark} notranslate`} translate="no">
         <span className={styles.wordline}>letter</span>
         <span className={styles.wordline}>music<span className={styles.period}>.</span></span>
       </span>

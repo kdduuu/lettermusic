@@ -42,12 +42,12 @@ async function ItemAtividade({ item }: { item: Atividade }) {
           </div>
         ) : (
           <div className={styles.atividadeMusical}>
-            <Link href={album(item.id_musicbrainz)} aria-label={"Open album " + item.titulo}>
+            <Link prefetch={false} href={album(item.id_musicbrainz)} aria-label={"Open album " + item.titulo}>
               <CapaAlbum url={capa} titulo={item.titulo} className={styles.capaFeed} />
             </Link>
             <div>
               <p className={styles.acaoTexto}>{item.tipo === "review" ? "Reviewed" : "Rated"}</p>
-              <h3><Link href={album(item.id_musicbrainz)}>{item.titulo}</Link></h3>
+              <h3><Link prefetch={false} href={album(item.id_musicbrainz)}>{item.titulo}</Link></h3>
               {item.artista ? <p className={styles.meta}>{item.artista}</p> : null}
               {item.tipo === "review" ? (
                 <ReviewText className={styles.resumo} text={item.texto} lines={4}/>
@@ -65,7 +65,7 @@ async function EmAlta({ obras }: { obras: ObraEmAlta[] }) {
   return <ol className={styles.obras}>
     {obras.map((obra, i) => (
       <li key={obra.id_musicbrainz}>
-        <Link href={album(obra.id_musicbrainz)} className={styles.obra}>
+        <Link prefetch={false} href={album(obra.id_musicbrainz)} className={styles.obra}>
           <CapaAlbum url={capas[i]} titulo={obra.titulo} className={styles.capa} />
           <div><strong>{obra.titulo}</strong><p>{obra.artista ?? "Unknown artist"}</p><small>{plural(obra.membros,"member","members")}</small></div>
         </Link>

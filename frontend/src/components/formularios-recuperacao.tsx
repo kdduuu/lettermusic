@@ -97,7 +97,7 @@ export function FormularioRedefinicao() {
       <>
         <Resultado {...estado} />
         <p className={styles.alternativa}>
-          <Link href="/entrar">Sign in to Lettermusic</Link>
+          <Link href="/entrar">Sign in to <span translate="no" className="notranslate">Lettermusic</span></Link>
         </p>
       </>
     );

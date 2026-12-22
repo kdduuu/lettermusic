@@ -58,7 +58,7 @@ export async function pesquisarAlbuns(termo: string): Promise<ResultadoBusca> {
   try {
     const resposta = await requisitarBackend(
       `/catalogo/buscar?${parametros.toString()}`,
-      { signal: AbortSignal.timeout(20_000) },
+      { signal: AbortSignal.timeout(30_000) },
     );
 
     if (!resposta.ok) {
@@ -96,7 +96,7 @@ export async function detalharAlbum(idMusicBrainz: string): Promise<ResultadoDet
   try {
     const resposta = await requisitarBackend(
       `/catalogo/musicbrainz/${encodeURIComponent(idMusicBrainz)}`,
-      { signal: AbortSignal.timeout(20_000) },
+      { signal: AbortSignal.timeout(30_000) },
     );
 
     if (!resposta.ok) {

@@ -29,7 +29,7 @@ async function CapasRecentes({ albuns }: { albuns: AlbumRecente[] }) {
   return (
     <div className={styles.gradeCapas} data-count={albuns.length}>
       {albuns.map((album, indice) => (
-        <Link
+        <Link prefetch={false}
           key={album.id_musicbrainz}
           href={"/albuns/" + encodeURIComponent(album.id_musicbrainz)}
           className={styles.itemCapa}
@@ -54,12 +54,12 @@ async function ReviewsPerfil({ reviews }: { reviews: ReviewRecente[] }) {
     <ul className={styles.feed}>
       {reviews.map((review, indice) => (
         <li key={review.id} className={styles.itemReview}>
-          <Link href={"/albuns/" + encodeURIComponent(review.id_musicbrainz)} className={styles.linkCapaReview} aria-label={"Open " + review.titulo}>
+          <Link prefetch={false} href={"/albuns/" + encodeURIComponent(review.id_musicbrainz)} className={styles.linkCapaReview} aria-label={"Open " + review.titulo}>
             <CapaAlbum url={urls[indice]} titulo={review.titulo} className={styles.capaReview} />
           </Link>
           <div className={styles.conteudoReview}>
             <div className={styles.reviewTopo}>
-              <Link href={"/albuns/" + encodeURIComponent(review.id_musicbrainz)} className={styles.reviewAlbum}>{review.titulo}</Link>
+              <Link prefetch={false} href={"/albuns/" + encodeURIComponent(review.id_musicbrainz)} className={styles.reviewAlbum}>{review.titulo}</Link>
               <div className={styles.reviewMeta}>
                 {review.nota!=null?<strong className={styles.reviewRating} aria-label={`Rating ${review.nota} out of 5`}>★ {review.nota.toFixed(1)}</strong>:null}
                 <time dateTime={review.criada_em}>{dataResumida(review.criada_em)}</time>

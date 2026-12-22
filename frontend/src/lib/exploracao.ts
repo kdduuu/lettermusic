@@ -89,7 +89,12 @@ async function consultar<T>(
   validar: (v: unknown) => v is T,
 ): Promise<Resultado<T>> {
   try {
-    const resposta = await requisitarBackend(`/catalogo/explorar${caminho}`);
+    // A rede externa tem fila limitada e duas tentativas no backend.
+    // As leituras do catalogo local conservam o timeout normal.
+    const resposta = await requisitarBackend(
+      `/catalogo/explorar${caminho}`,
+      caminho.startsWith("/local?") ? {} : { signal: AbortSignal.timeout(30_000) },
+    );
     if (!resposta.ok) return {
       ok: false,
       mensagem: resposta.status === 404
