@@ -21,7 +21,7 @@ MAX_ENTRADAS = 512
 MAX_BYTES = 128 * 1024
 MAX_BYTES_ORIGINAL = 2 * 1024 * 1024
 PREFIXO_COMPACTADO = "z1:"
-RETENCAO_OBSOLETO = 7 * 86400
+RETENCAO_OBSOLETO = 30 * 86400
 ESPERA_FALHA = 30
 # Lock transacional, exclusivo desta tabela, para limitar o total de entradas.
 LOCK_CACHE = 746321901

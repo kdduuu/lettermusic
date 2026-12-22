@@ -82,7 +82,7 @@ export function FaixasInterativas({
                 <h3 id="titulo-faixa-modal">{selecionada.titulo}</h3>
                 <p className={styles.artista}>{artista}</p>
                 <p className={styles.album}>{[album, ano].filter(Boolean).join(" · ")}</p>
-                <Link className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording <UiIcon name="arrow-up-right" size={12}/></Link>
+                <Link prefetch={false} className={styles.trackLink} onClick={fechar} href={`/buscar?categoria=faixas&termo=${encodeURIComponent((selecionada.titulo+" "+artista).slice(0,100))}`}>Find recording <UiIcon name="arrow-up-right" size={12}/></Link>
               </div>
             </>
           ) : <span id="titulo-faixa-modal" className={styles.oculto}>Track</span>}

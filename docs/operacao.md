@@ -91,8 +91,11 @@ O cache de MusicBrainz possui duas camadas: memória e PostgreSQL, opcional
 via LETTERMUSIC_CACHE_PERSISTENTE=true após a migration p01a1c9e014f e
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.cache_musicbrainz TO lettermusic_app.
 A tabela é descartável e independente de obras: consultas não cadastram obras.
-Respostas válidas são reutilizadas por 2 horas em buscas e 24 horas em detalhes;
-dados expirados podem servir de fallback por até 7 dias em falhas transitórias.
+Respostas válidas são reutilizadas por 2 horas em buscas e 7 dias em detalhes;
+dados expirados podem servir de fallback por até 30 dias em falhas transitórias
+ou durante congestionamento da fila. A fila aceita espera de até 10 segundos
+para uma consulta sem cache, mantendo o intervalo de 1,05 s e o limite de duas
+tentativas. A gravação persistente ocorre após liberar o lock de rede.
 O cache persistente armazena até 512 respostas de até 128 KiB cada (até 64 MiB
 de payload lógico, sem contar índices, overhead e versões mortas do PostgreSQL).
 Entradas antigas são removidas durante escritas; falhas do cache não impedem

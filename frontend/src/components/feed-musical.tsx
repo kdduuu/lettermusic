@@ -37,7 +37,7 @@ export async function DestaquesMusicais({ tipo }: { tipo: TipoDestaque }) {
     <AlbumShelf label={tipo === "mais-ouvidas" ? "most played albums" : "top rated albums"}><ul className={styles.grade}>
       {resultado.dados.map((obra) => (
         <li key={obra.obra_id}>
-          <Link href={`/albuns/${encodeURIComponent(obra.id_musicbrainz)}`} className={styles.album}>
+          <Link prefetch={false} href={`/albuns/${encodeURIComponent(obra.id_musicbrainz)}`} className={styles.album}>
             <CapaAlbum url={capas.get(obra.id_musicbrainz) ?? null} titulo={obra.titulo} className={styles.capaDestaque} />
             <strong>{obra.titulo}</strong>
           </Link>
@@ -70,12 +70,12 @@ export async function CardsReviews({
       {reviews.map((review) => (
         <li key={review.id} className={styles.review}>
           <div className={styles.reviewBody}>
-            <Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`} className={styles.reviewArt}>
+            <Link prefetch={false} href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`} aria-label={`Open album ${review.titulo}`} className={styles.reviewArt}>
               <CapaAlbum url={capas.get(review.id_musicbrainz)??null} titulo={review.titulo} className={styles.capaReview} sizes={apresentacao==="editorial"?"(max-width:600px) 90px, 190px":"76px"}/>
             </Link>
             <div className={styles.reviewConteudo}>
               <div className={styles.reviewTituloLinha}>
-                <h3><Link href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`}>{review.titulo}</Link></h3>
+                <h3><Link prefetch={false} href={`/albuns/${encodeURIComponent(review.id_musicbrainz)}`}>{review.titulo}</Link></h3>
                 {review.nota!==null?<strong className={styles.reviewNota} aria-label={`Rating ${formatarNota(review.nota)} out of 5`}>★ {formatarNota(review.nota)}</strong>:null}
               </div>
               <p className={styles.artista}>{review.artista??"Unknown artist"}</p>
@@ -108,7 +108,7 @@ export async function ResumoBemAvaliados() {
         <li key={obra.obra_id}>
           
           <div className={styles.albumRanking}>
-            <Link href={"/albuns/" + encodeURIComponent(obra.id_musicbrainz)}>{obra.titulo}</Link>
+            <Link prefetch={false} href={"/albuns/" + encodeURIComponent(obra.id_musicbrainz)}>{obra.titulo}</Link>
             <p>{obra.artista ?? "Unknown artist"}</p>
           </div>
           <strong className={styles.notaRanking}>★ {formatarNota(obra.media ?? 0)}</strong>

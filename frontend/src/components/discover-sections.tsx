@@ -65,7 +65,7 @@ export function DiscoverShelves({ records }: { records: DiscoverRecord[] }) {
     <div className={styles.chartWindow} style={{ "--visible-rows": visibleCount } as CSSProperties} data-motion-content>
       <ul className={`${styles.chartList} ${styles.rollingChart}`} data-moving={moving}>
         {rows.map((record, offset) => <li key={record.id} aria-hidden={offset >= visibleCount || undefined} inert={offset >= visibleCount}>
-          <Link href={`/albuns/${record.id}`} className={styles.chartLink}>
+          <Link prefetch={false} href={`/albuns/${record.id}`} className={styles.chartLink}>
             <CapaAlbum url={record.cover} titulo={record.title} className={styles.chartCover} sizes="56px"/>
             <div className={styles.chartCopy}><strong>{record.title}</strong><small>{record.artist}</small></div>
             <span className={styles.chartCount}>{record.year}</span>
@@ -119,7 +119,7 @@ export function DiscoverYears({ records }: { records: DiscoverRecord[] }) {
     </div>
     <ul ref={rail} className={`${styles.recordGrid} ${styles.yearsRail}`} data-motion-content>
       {records.map(record => <li key={record.id}>
-        <Link href={`/albuns/${record.id}`} className={styles.recordLink}>
+        <Link prefetch={false} href={`/albuns/${record.id}`} className={styles.recordLink}>
           <CapaAlbum url={record.cover} titulo={record.title} className={styles.recordCover} sizes="(max-width:760px) 31vw, 230px"/>
           <strong>{record.title}</strong>
           <small>{[record.artist, record.year].filter(Boolean).join(" · ")}</small>
