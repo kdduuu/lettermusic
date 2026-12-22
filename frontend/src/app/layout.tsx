@@ -30,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
+      {/* Preserve the tab title and metadata without disabling page translation. */}
+      <head translate="no" className="notranslate"/>
       <body>
         <SiteIntro/>
         <a className="skip-link" href="#main-content">Skip to content</a>
@@ -39,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="lm-workspace">
             <UtilityBar/>
             <div id="main-content">{children}</div>
-            <footer className="lm-footer"><strong>Lettermusic.</strong><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz <UiIcon name="arrow-up-right" inline/></a></footer>
+            <footer className="lm-footer"><strong translate="no" className="notranslate">Lettermusic.</strong><a href="https://musicbrainz.org/" target="_blank" rel="noreferrer">Music data by MusicBrainz <UiIcon name="arrow-up-right" inline/></a></footer>
           </div>
         </div>
       </body>

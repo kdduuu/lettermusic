@@ -21,11 +21,14 @@ HEADERS = {
 # Limites locais: um processo Uvicorn, sem Redis ou novas dependencias.
 INTERVALO_REQUISICOES = 1.05
 TIMEOUT = 5.0
+# Um lote anterior pode levar mais que tres segundos (timeout + retry).
+# A espera continua limitada para nao acumular requisicoes indefinidamente.
+ESPERA_FILA = 10.0
 MAX_TENTATIVAS = 2
 ESPERA_MAX_RETRY = 3.0
 TTL_BUSCA = 7200.0
 TTL_CACHE_OBSOLETO = persistente.RETENCAO_OBSOLETO
-TTL_DETALHE = 86400.0
+TTL_DETALHE = 7 * 86400.0
 MAX_CACHE = 512
 
 _logger = logging.getLogger("uvicorn.error")
@@ -149,9 +152,12 @@ def _ler_obsoleto(chave):
         return None
 
 
-def _guardar_cache(chave, dados, ttl):
+def _guardar_cache(chave, dados, ttl, *, preservar_fresco=False):
     with _lock_cache:
         agora = _agora()
+        atual = _cache.get(chave)
+        if preservar_fresco and atual is not None and agora < atual[0]:
+            return
         for antiga in [
             k for k, (validade, _) in _cache.items()
             if validade + TTL_CACHE_OBSOLETO < agora
@@ -173,8 +179,10 @@ def _recuperar_persistente(chave, interpretar):
     except (ValueError, TypeError, AttributeError, KeyError):
         # Um formato antigo ou invalido nao deve substituir a fonte oficial.
         return False, None
-    _guardar_cache(chave, dados, restante)
-    return restante > 0, dados
+    # Uma leitura do Neon iniciada antes de outra consulta terminar nao
+    # pode sobrescrever a resposta mais recente ja publicada em memoria.
+    _guardar_cache(chave, dados, restante, preservar_fresco=True)
+    return _ler_cache(chave)
 
 
 def _consultar(url, parametros, operacao, ttl, interpretar):
@@ -191,15 +199,31 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
         return dados
 
     # Cache hits nao esperam uma consulta de rede em andamento.
-    if not _lock_rede.acquire(timeout=3.0):
+    # Se a fila estiver ocupada, dados oficiais expirados ainda sao melhores
+    # que bloquear uma segunda tela ou provocar novas tentativas do usuario.
+    if not _lock_rede.acquire(blocking=False):
         encontrado, dados = _ler_cache(chave)
         if encontrado:
             return dados
         anterior = _ler_obsoleto(chave)
         if anterior is not None:
+            _logger.info("MusicBrainz %s: cache obsoleto durante fila ocupada", operacao)
             return anterior
-        _logger.warning("MusicBrainz %s: fila local ocupada", operacao)
-        raise httpx.RequestError("Fila do MusicBrainz ocupada.")
+
+        inicio_fila = _agora()
+        if not _lock_rede.acquire(timeout=ESPERA_FILA):
+            encontrado, dados = _ler_cache(chave)
+            if encontrado:
+                return dados
+            anterior = _ler_obsoleto(chave)
+            if anterior is not None:
+                return anterior
+            _logger.warning(
+                "MusicBrainz %s: fila local ocupada apos %.1fs",
+                operacao, ESPERA_FILA,
+            )
+            raise httpx.RequestError("Fila do MusicBrainz ocupada.")
+        _logger.debug("MusicBrainz %s: espera na fila %.2fs", operacao, _agora() - inicio_fila)
     try:
         encontrado, dados = _ler_cache(chave)
         if encontrado:
@@ -229,11 +253,14 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             if operacao == "busca":
                 raise httpx.DecodingError("Resposta inesperada do MusicBrainz.") from erro
             raise ValueError("Resposta inesperada do MusicBrainz.") from erro
+        # Publica primeiro na memoria, para deduplicar concorrencia.
         _guardar_cache(chave, dados, ttl)
-        persistente.guardar(chave, bruto, ttl)
-        return dados
     finally:
         _lock_rede.release()
+
+    # I/O do Neon nao deve manter a fila da API externa bloqueada.
+    persistente.guardar(chave, bruto, ttl)
+    return dados
 
 
 def escapar_consulta(texto: str) -> str:

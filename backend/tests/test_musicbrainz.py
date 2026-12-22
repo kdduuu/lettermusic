@@ -385,3 +385,68 @@ def test_cache_disponivel_mesmo_em_cooldown():
             pesquisar_obras("Loveless")
         assert pesquisar_obras("OK Computer")[0]["titulo"] == "OK Computer"
         assert get.call_count == 2
+
+def test_consulta_sem_cache_aguarda_fila_lenta(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError
+    from threading import Event, Lock
+
+    entrou_na_fila = Event()
+    lock_real = Lock()
+
+    class LockObservavel:
+        def acquire(self, *args, **kwargs):
+            if kwargs.get("timeout") is not None:
+                entrou_na_fila.set()
+                assert kwargs["timeout"] == mb.ESPERA_FILA
+            return lock_real.acquire(*args, **kwargs)
+
+        def release(self):
+            lock_real.release()
+
+    monkeypatch.setattr(mb, "_lock_rede", LockObservavel())
+    lock_real.acquire()
+    with patch.object(mb.httpx, "get", return_value=busca_ok()) as get:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            consulta = executor.submit(pesquisar_obras, "OK Computer")
+            try:
+                assert entrou_na_fila.wait(2)
+                # A implementacao anterior falhava apos somente tres segundos.
+                with pytest.raises(TimeoutError):
+                    consulta.result(timeout=3.2)
+            finally:
+                lock_real.release()
+            assert consulta.result(timeout=2)[0]["titulo"] == "OK Computer"
+        assert get.call_count == 1
+
+
+def test_cache_obsoleto_nao_espera_fila_ocupada(estado_isolado):
+    with patch.object(mb.httpx, "get", return_value=busca_ok()) as get:
+        anterior = pesquisar_obras("OK Computer")
+        estado_isolado[0] += mb.TTL_BUSCA + 1
+        with mb._lock_rede:
+            assert pesquisar_obras("OK Computer") == anterior
+        assert get.call_count == 1
+
+
+def test_gravacao_persistente_nao_bloqueia_rede(monkeypatch):
+    def guardar(chave, bruto, ttl):
+        assert not mb._lock_rede.locked()
+        # O cache ja esta visivel antes da gravacao.
+        assert mb._ler_cache(chave)[0]
+
+    monkeypatch.setattr(mb.persistente, "guardar", guardar)
+    with patch.object(mb.httpx, "get", return_value=busca_ok()):
+        assert pesquisar_obras("OK Computer")[0]["titulo"] == "OK Computer"
+
+
+def test_leitura_persistente_antiga_nao_sobrescreve_cache_fresco(monkeypatch):
+    chave = ("teste", ())
+    def ler(_):
+        # Outra thread concluiu a consulta enquanto o Neon respondia.
+        mb._guardar_cache(chave, {"titulo": "Atual"}, mb.TTL_DETALHE)
+        return {"titulo": "Antigo"}, -1
+
+    monkeypatch.setattr(mb.persistente, "ler", ler)
+    assert mb._recuperar_persistente(chave, lambda dados: dados) == (
+        True, {"titulo": "Atual"},
+    )

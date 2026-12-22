@@ -40,7 +40,7 @@ async function GradeDeAlbuns({
         <li key={item.id} className={styles.cardAlbum}>
           <span className={styles.numero}>{String(item.posicao).padStart(2, "0")}</span>
           {item.id_musicbrainz ? (
-            <Link className={styles.linkCapa} href={"/albuns/" + encodeURIComponent(item.id_musicbrainz)}>
+            <Link prefetch={false} className={styles.linkCapa} href={"/albuns/" + encodeURIComponent(item.id_musicbrainz)}>
               <CapaAlbum
                 url={urls.get(item.id_musicbrainz) ?? null}
                 titulo={item.titulo ?? "Album"}
@@ -51,7 +51,7 @@ async function GradeDeAlbuns({
           <div className={styles.detalheAlbum}>
             <h3>
               {item.id_musicbrainz ? (
-                <Link href={"/albuns/" + encodeURIComponent(item.id_musicbrainz)}>
+                <Link prefetch={false} href={"/albuns/" + encodeURIComponent(item.id_musicbrainz)}>
                   {item.titulo ?? "Untitled album"}
                 </Link>
               ) : <span>{item.titulo ?? "Untitled album"}</span>}

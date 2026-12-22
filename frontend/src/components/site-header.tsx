@@ -11,7 +11,7 @@ async function AreaConta() {
   const usuario=await obterUsuarioAutenticado();
   if(!usuario) return <div className={styles.conta}>
     <Link href="/entrar" className={styles.signin}>Sign in</Link>
-    <Link href="/cadastro" className={styles.signup}>Join Lettermusic <UiIcon name="arrow-up-right" size={16}/></Link>
+    <Link href="/cadastro" className={styles.signup}><span>Join <span translate="no" className="notranslate">Lettermusic</span></span> <UiIcon name="arrow-up-right" size={16}/></Link>
   </div>;
   return <div className={styles.conta}>
     <div className={styles.personal}>
@@ -24,7 +24,7 @@ async function AreaConta() {
 }
 export function SiteHeader(){
   return <aside className={styles.header} aria-label="Site navigation">
-    <Link className={styles.brand} href="/" aria-label="Lettermusic home"><span className={styles.logo} aria-hidden="true"><i/><i/><i/></span><span>letter<br/>music<span className={styles.period}>.</span></span></Link>
+    <Link className={`${styles.brand} notranslate`} href="/" aria-label="Lettermusic home" translate="no"><span className={styles.logo} aria-hidden="true"><i/><i/><i/></span><span>letter<br/>music<span className={styles.period}>.</span></span></Link>
     <Suspense fallback={<NavegacaoPrincipalEstatica/>}><NavegacaoPrincipal/></Suspense>
     <div className={styles.bottom}>
       <Suspense fallback={<span className={styles.aguardando}>Account</span>}><AreaConta/></Suspense>

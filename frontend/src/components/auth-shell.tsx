@@ -9,7 +9,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <Link href="/" className={styles.homeLink}><UiIcon name="arrow-left" inline/> Discover</Link>
     <div className={styles.authArtwork} aria-hidden="true">
       <div className={styles.printLines}><VinylDisc className={styles.authRecord}/></div>
-      <div className={styles.wordmark}>letter<br/>music<span>.</span></div>
+      <div className={`${styles.wordmark} notranslate`} translate="no">letter<br/>music<span>.</span></div>
     </div>
     <div className={styles.container}>{children}</div>
   </main>;

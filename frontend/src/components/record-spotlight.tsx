@@ -26,9 +26,9 @@ export function RecordSpotlight({records}:{records:Record[]}) {
     <div className={styles.content}>
       <div className={styles.topline}><span>In rotation</span>{record.score!==undefined?<span>★ {record.score.toFixed(1)}{record.ratings!==undefined?<small> / {record.ratings} {record.ratings===1?"rating":"ratings"}</small>:null}</span>:null}</div>
       <div className={styles.copy} key={record.id} data-motion-content>
-        <h2><Link href={`/albuns/${record.id}`}>{record.title}</Link></h2>
+        <h2><Link prefetch={false} href={`/albuns/${record.id}`}>{record.title}</Link></h2>
         <p>{record.artist}</p>
-        <Link className={styles.action} href={`/albuns/${record.id}`}>Explore record <UiIcon name="arrow-up-right" size={18}/></Link>
+        <Link prefetch={false} className={styles.action} href={`/albuns/${record.id}`}>Explore record <UiIcon name="arrow-up-right" size={18}/></Link>
       </div>
       {records.length>1?<div className={styles.controls}>
         {records.map((r,i)=><button type="button" key={r.id} aria-label={`Show ${r.title}`} aria-pressed={i===currentIndex} onClick={()=>choose(i)} className={styles.dot}/>)}
@@ -36,7 +36,7 @@ export function RecordSpotlight({records}:{records:Record[]}) {
         <span className={styles.counter}>{currentIndex+1} / {records.length}</span>
       </div>:null}
     </div>
-    <Link className={styles.art} data-motion-content href={`/albuns/${record.id}`} aria-label={`Explore ${record.title}`}>
+    <Link prefetch={false} className={styles.art} data-motion-content href={`/albuns/${record.id}`} aria-label={`Explore ${record.title}`}>
       <span key={`vinyl-${record.id}`} className={styles.vinyl} aria-hidden="true"><i/></span>
       <CapaAlbum key={`cover-${record.id}`} url={record.cover} titulo={record.title} className={styles.cover} sizes="(max-width:760px) 54vw, 280px" priority={currentIndex===0} onImageReady={image=>{
         const sampled = paletteFromImage(image);
