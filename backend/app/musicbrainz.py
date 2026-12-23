@@ -1,4 +1,5 @@
 import logging
+import re
 from collections import OrderedDict
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -46,6 +47,57 @@ _ERROS_TRANSITORIOS = (
 )
 
 
+# Telemetria de diagnostico: apenas metadados tecnicos, sem termos de busca,
+# MBIDs, URL completa, corpo da resposta, IPs ou credenciais.
+def _contexto_diagnostico(url, parametros, operacao):
+    entidade = url.partition("/ws/2/")[2].split("/", 1)[0]
+    if entidade not in {"artist", "release-group", "recording", "release"}:
+        entidade = "outro"
+    if operacao == "detalhe":
+        modo = "detalhe"
+    elif "query" in parametros:
+        modo = "busca"
+    elif entidade == "release" and "release-group" in parametros:
+        modo = "faixas"
+    else:
+        modo = "navegacao"
+    return entidade, modo
+
+
+def _cabecalho_diagnostico(resposta, nome, formato):
+    valor = resposta.headers.get(nome)
+    if not isinstance(valor, str) or not valor:
+        return "-"
+    if len(valor) > 80:
+        return "invalido"
+    if formato == "zona":
+        return valor if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", valor) else "invalido"
+    if re.fullmatch(r"[0-9]{1,20}", valor):
+        return valor
+    if formato == "retry":
+        try:
+            # Normaliza data HTTP para um token unico, sem texto arbitrario.
+            data = parsedate_to_datetime(valor)
+            return data.isoformat()
+        except (ValueError, TypeError, OverflowError, AttributeError):
+            pass
+    return "invalido"
+
+
+def _registrar_http(resposta, entidade, modo, tentativa, inicio):
+    _logger.info(
+        "MB_DIAG evento=http entidade=%s modo=%s tentativa=%d status=%s "
+        "ms=%.0f zona=%s retry_after=%s limite=%s restante=%s reset=%s",
+        entidade, modo, tentativa, resposta.status_code,
+        max(0.0, (_agora() - inicio) * 1000),
+        _cabecalho_diagnostico(resposta, "X-RateLimit-Zone", "zona"),
+        _cabecalho_diagnostico(resposta, "Retry-After", "retry"),
+        _cabecalho_diagnostico(resposta, "X-RateLimit-Limit", "numero"),
+        _cabecalho_diagnostico(resposta, "X-RateLimit-Remaining", "numero"),
+        _cabecalho_diagnostico(resposta, "X-RateLimit-Reset", "numero"),
+    )
+
+
 def _retry_after(resposta: httpx.Response) -> float:
     """Interpreta Retry-After em segundos ou em data HTTP."""
     valor = resposta.headers.get("Retry-After")
@@ -67,20 +119,31 @@ def _requisitar(url: str, parametros: dict, operacao: str) -> httpx.Response:
     """Executada sob _lock_rede; todas as tentativas respeitam o intervalo."""
     global _proximo_inicio, _bloqueado_ate
 
+    entidade, modo = _contexto_diagnostico(url, parametros, operacao)
     for tentativa in range(1, MAX_TENTATIVAS + 1):
         espera = max(_proximo_inicio, _bloqueado_ate) - _agora()
         if espera > ESPERA_MAX_RETRY:
             _logger.warning("MusicBrainz %s: cooldown ativo; consulta adiada", operacao)
+            _logger.info(
+                "MB_DIAG evento=cooldown entidade=%s modo=%s espera_ms=%.0f",
+                entidade, modo, espera * 1000,
+            )
             raise httpx.RequestError("MusicBrainz em periodo de espera.")
         if espera > 0:
             _dormir(espera)
 
-        _proximo_inicio = _agora() + INTERVALO_REQUISICOES
+        inicio = _agora()
+        _proximo_inicio = inicio + INTERVALO_REQUISICOES
         try:
             resposta = httpx.get(
                 url, params=parametros, headers=HEADERS, timeout=TIMEOUT,
             )
         except _ERROS_TRANSITORIOS as erro:
+            _logger.info(
+                "MB_DIAG evento=erro_rede entidade=%s modo=%s tentativa=%d "
+                "erro=%s ms=%.0f", entidade, modo, tentativa,
+                type(erro).__name__, max(0.0, (_agora() - inicio) * 1000),
+            )
             _logger.warning(
                 "MusicBrainz %s: %s (tentativa %d/%d)",
                 operacao, type(erro).__name__, tentativa, MAX_TENTATIVAS,
@@ -90,9 +153,15 @@ def _requisitar(url: str, parametros: dict, operacao: str) -> httpx.Response:
             _bloqueado_ate = max(_bloqueado_ate, _agora() + 1.0)
             continue
         except httpx.HTTPError as erro:
+            _logger.info(
+                "MB_DIAG evento=erro_rede entidade=%s modo=%s tentativa=%d "
+                "erro=%s ms=%.0f", entidade, modo, tentativa,
+                type(erro).__name__, max(0.0, (_agora() - inicio) * 1000),
+            )
             _logger.warning("MusicBrainz %s: %s", operacao, type(erro).__name__)
             raise
 
+        _registrar_http(resposta, entidade, modo, tentativa, inicio)
         status = resposta.status_code
         if status == 404 and operacao == "detalhe":
             return resposta
@@ -186,16 +255,26 @@ def _recuperar_persistente(chave, interpretar):
 
 
 def _consultar(url, parametros, operacao, ttl, interpretar):
+    entidade, modo = _contexto_diagnostico(url, parametros, operacao)
+
+    def registrar_origem(origem, motivo="-"):
+        _logger.info(
+            "MB_DIAG evento=resultado entidade=%s modo=%s origem=%s motivo=%s",
+            entidade, modo, origem, motivo,
+        )
+
     chave = _chave_cache(url, parametros)
     encontrado, dados = _ler_cache(chave)
     if encontrado:
         _logger.debug("MusicBrainz %s: cache hit", operacao)
+        registrar_origem("memoria")
         return dados
 
     # Consultas repetidas sobrevivem ao reinicio do processo.
     encontrado, dados = _recuperar_persistente(chave, interpretar)
     if encontrado:
         _logger.debug("MusicBrainz %s: cache persistente", operacao)
+        registrar_origem("persistente")
         return dados
 
     # Cache hits nao esperam uma consulta de rede em andamento.
@@ -204,19 +283,27 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
     if not _lock_rede.acquire(blocking=False):
         encontrado, dados = _ler_cache(chave)
         if encontrado:
+            registrar_origem("memoria", "fila")
             return dados
         anterior = _ler_obsoleto(chave)
         if anterior is not None:
             _logger.info("MusicBrainz %s: cache obsoleto durante fila ocupada", operacao)
+            registrar_origem("obsoleto", "fila")
             return anterior
 
         inicio_fila = _agora()
         if not _lock_rede.acquire(timeout=ESPERA_FILA):
+            _logger.info(
+                "MB_DIAG evento=fila entidade=%s modo=%s estado=esgotada ms=%.0f",
+                entidade, modo, max(0.0, (_agora() - inicio_fila) * 1000),
+            )
             encontrado, dados = _ler_cache(chave)
             if encontrado:
+                registrar_origem("memoria", "fila_esgotada")
                 return dados
             anterior = _ler_obsoleto(chave)
             if anterior is not None:
+                registrar_origem("obsoleto", "fila_esgotada")
                 return anterior
             _logger.warning(
                 "MusicBrainz %s: fila local ocupada apos %.1fs",
@@ -224,9 +311,14 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             )
             raise httpx.RequestError("Fila do MusicBrainz ocupada.")
         _logger.debug("MusicBrainz %s: espera na fila %.2fs", operacao, _agora() - inicio_fila)
+        _logger.info(
+            "MB_DIAG evento=fila entidade=%s modo=%s estado=liberada ms=%.0f",
+            entidade, modo, max(0.0, (_agora() - inicio_fila) * 1000),
+        )
     try:
         encontrado, dados = _ler_cache(chave)
         if encontrado:
+            registrar_origem("memoria", "deduplicado")
             return dados
         try:
             resposta = _requisitar(url, parametros, operacao)
@@ -237,10 +329,12 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             anterior = _ler_obsoleto(chave)
             if anterior is not None:
                 _logger.warning("MusicBrainz %s: reutilizando cache durante falha", operacao)
+                registrar_origem("obsoleto", "falha_api")
                 return anterior
             raise
 
         if operacao == "detalhe" and resposta.status_code == 404:
+            registrar_origem("api", "nao_encontrado")
             return None
         try:
             bruto = resposta.json()
@@ -249,6 +343,7 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             _logger.warning("MusicBrainz %s: resposta invalida", operacao)
             anterior = _ler_obsoleto(chave)
             if anterior is not None:
+                registrar_origem("obsoleto", "resposta_invalida")
                 return anterior
             if operacao == "busca":
                 raise httpx.DecodingError("Resposta inesperada do MusicBrainz.") from erro
@@ -260,6 +355,7 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
 
     # I/O do Neon nao deve manter a fila da API externa bloqueada.
     persistente.guardar(chave, bruto, ttl)
+    registrar_origem("api")
     return dados
 
 
