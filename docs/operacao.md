@@ -108,6 +108,23 @@ Migration e privilégios do cache validados no Neon; consulta repetida recuperou
 os mesmos dados sem chamada externa. Latência entre Render e Neon ainda pendente. O limite de frequência do
 MusicBrainz permanece ativo; executar apenas um processo Uvicorn.
 
+## Diagnóstico de disponibilidade do MusicBrainz (22/12/2026)
+
+Filtre `MB_DIAG` nos logs do Render. Os eventos HTTP registram entidade,
+modo, número da tentativa, status, latência e cabeçalhos selecionados:
+`X-RateLimit-Zone`, `Retry-After`, `X-RateLimit-Limit`,
+`X-RateLimit-Remaining` e `X-RateLimit-Reset`. Um hífen significa
+cabeçalho ausente; não interprete ausência como ausência de limitação.
+Os eventos de resultado distinguem API, memória, cache persistente e
+cache obsoleto; os eventos de fila e cooldown separam espera local da rede.
+Não são registrados termos de pesquisa, MBIDs, URLs completas, corpos,
+endereços IP ou credenciais pela instrumentação. Nenhuma chamada extra,
+novo serviço, alteração de TTL, intervalo, política de retry ou esquema de banco.
+Compare uma amostra de pesquisas normais antes de ajustar a política.
+Uma zona `per-ip`, `global` ou `search`, quando retornada, ajuda a
+distinguir limitação por IP, global ou específica da busca. Se ausente,
+a causa continua incerta. Remova ou reduza a verbosidade dos logs após o diagnóstico.
+
 ## Manutenção
 
 Simulação (sem exclusões):
