@@ -450,3 +450,76 @@ def test_leitura_persistente_antiga_nao_sobrescreve_cache_fresco(monkeypatch):
     assert mb._recuperar_persistente(chave, lambda dados: dados) == (
         True, {"titulo": "Atual"},
     )
+
+
+# Diagnostico: observar a integracao sem ampliar chamadas ou expor consultas.
+def test_diagnostico_headers_latencia_e_origem(caplog, estado_isolado):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    respostas = iter([
+        resposta_http(503, headers={
+            "X-RateLimit-Zone": "search", "Retry-After": "2",
+            "X-RateLimit-Limit": "800", "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1797950000",
+            "X-Private": "segredo-omitido",
+        }),
+        busca_ok(),
+    ])
+
+    def responder(*args, **kwargs):
+        estado_isolado[0] += 0.250
+        return next(respostas)
+
+    with patch.object(mb.httpx, "get", side_effect=responder) as get:
+        pesquisar_obras("termo privado")
+        pesquisar_obras("termo privado")
+
+    assert get.call_count == 2
+    assert "entidade=release-group modo=busca tentativa=1 status=503 ms=250 zona=search retry_after=2 limite=800 restante=0 reset=1797950000" in caplog.text
+    assert "tentativa=2 status=200 ms=250 zona=- retry_after=-" in caplog.text
+    assert "origem=api motivo=-" in caplog.text
+    assert "origem=memoria motivo=-" in caplog.text
+    assert "termo privado" not in caplog.text
+    assert "segredo-omitido" not in caplog.text
+    assert MBID not in caplog.text
+
+
+def test_diagnostico_cache_persistente(caplog, monkeypatch):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    monkeypatch.setattr(mb.persistente, "ler", lambda chave: (busca_ok().json(), 60))
+    with patch.object(mb.httpx, "get") as get:
+        assert pesquisar_obras("termo privado")
+    get.assert_not_called()
+    assert "origem=persistente motivo=-" in caplog.text
+
+
+def test_diagnostico_cache_obsoleto(caplog, estado_isolado):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    with patch.object(mb.httpx, "get",
+                      side_effect=[busca_ok(), resposta_http(503), resposta_http(503)]) as get:
+        anterior = pesquisar_obras("termo privado")
+        estado_isolado[0] += mb.TTL_BUSCA + 1
+        assert pesquisar_obras("termo privado") == anterior
+    assert get.call_count == 3
+    assert "origem=obsoleto motivo=falha_api" in caplog.text
+
+
+def test_diagnostico_timeout_e_data_retry_after(caplog):
+    caplog.set_level("INFO", logger="uvicorn.error")
+    with patch.object(mb.httpx, "get",
+                      side_effect=[httpx.ReadTimeout("mensagem privada"), detalhe_ok()]) as get:
+        consultar_obra_por_id(MBID)
+    assert get.call_count == 2
+    assert "evento=erro_rede entidade=release-group modo=detalhe tentativa=1 erro=ReadTimeout" in caplog.text
+    assert "mensagem privada" not in caplog.text
+    assert MBID not in caplog.text
+    resposta = resposta_http(503, headers={"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"})
+    assert mb._cabecalho_diagnostico(resposta, "Retry-After", "retry") == "2015-10-21T07:28:00+00:00"
+
+
+def test_diagnostico_contexto_e_cabecalhos_invalidos():
+    assert mb._contexto_diagnostico("https://musicbrainz.org/ws/2/artist/", {"query": "privado"}, "busca") == ("artist", "busca")
+    assert mb._contexto_diagnostico("https://musicbrainz.org/ws/2/release-group/", {"artist": MBID}, "busca") == ("release-group", "navegacao")
+    assert mb._contexto_diagnostico("https://musicbrainz.org/ws/2/release/", {"release-group": MBID}, "busca") == ("release", "faixas")
+    resposta = resposta_http(503, headers={"X-RateLimit-Zone": "texto arbitrario", "Retry-After": "nao e data"})
+    assert mb._cabecalho_diagnostico(resposta, "X-RateLimit-Zone", "zona") == "invalido"
+    assert mb._cabecalho_diagnostico(resposta, "Retry-After", "retry") == "invalido"
