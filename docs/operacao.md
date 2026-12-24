@@ -91,11 +91,18 @@ O cache de MusicBrainz possui duas camadas: memória e PostgreSQL, opcional
 via LETTERMUSIC_CACHE_PERSISTENTE=true após a migration p01a1c9e014f e
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.cache_musicbrainz TO lettermusic_app.
 A tabela é descartável e independente de obras: consultas não cadastram obras.
-Respostas válidas são reutilizadas por 2 horas em buscas e 7 dias em detalhes;
+Respostas válidas são reutilizadas por 12 horas em novas buscas e 7 dias em detalhes;
 dados expirados podem servir de fallback por até 30 dias em falhas transitórias
 ou durante congestionamento da fila. A fila aceita espera de até 10 segundos
-para uma consulta sem cache, mantendo o intervalo de 1,05 s e o limite de duas
-tentativas. A gravação persistente ocorre após liberar o lock de rede.
+para uma consulta sem cache, mantendo o intervalo de 1,05 s e até três tentativas, com orçamento
+de 14 s para a sequência de rede (não inicia uma nova tentativa sem tempo
+para o timeout normal de 5 s). A terceira tentativa é dispensada quando
+outras consultas aguardam a fila; quando há cache obsoleto válido, apenas
+uma tentativa de atualização é feita. Erros HTTP transitórios usam espera de 2 e
+4 s; para HTTP 503 na zona global, 3 e 5 s. Retry-After é respeitado;
+se maior que 5 s, a consulta termina sem repetir e o cooldown permanece.
+Dados obsoletos válidos também são servidos imediatamente durante cooldown.
+O timeout HTTP limita fases de I/O, não garante um prazo absoluto da resposta. A gravação persistente ocorre após liberar o lock de rede.
 O cache persistente armazena até 512 respostas de até 128 KiB cada (até 64 MiB
 de payload lógico, sem contar índices, overhead e versões mortas do PostgreSQL).
 Entradas antigas são removidas durante escritas; falhas do cache não impedem
@@ -124,6 +131,21 @@ Compare uma amostra de pesquisas normais antes de ajustar a política.
 Uma zona `per-ip`, `global` ou `search`, quando retornada, ajuda a
 distinguir limitação por IP, global ou específica da busca. Se ausente,
 a causa continua incerta. Remova ou reduza a verbosidade dos logs após o diagnóstico.
+
+## Recuperação de seções e ambiente frio
+
+Busca, discografia, faixas do álbum e as três seções de Discover têm nova
+tentativa localizada: a Server Action repete apenas a consulta da seção,
+mantendo os resultados já carregados, filtros e paginação. Não invalida
+a página inteira; se o serviço continuar indisponível, mantém o aviso.
+A ação de busca no editor de listas revalida a autorização atual.
+Os contratos HTTP, a marcação social e o visual não são alterados.
+
+Render gratuito pode hibernar após inatividade. Isso é uma limitação
+distinta dos HTTP 503 do MusicBrainz. Não há pings periódicos nem alteração
+de plano nesta revisão. Uma instância sem hibernação exigiria decisão
+separada sobre custo; cache e tentativas não garantem disponibilidade
+da infraestrutura nem do provedor externo.
 
 ## Manutenção
 
