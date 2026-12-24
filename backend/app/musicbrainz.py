@@ -25,9 +25,11 @@ TIMEOUT = 5.0
 # Um lote anterior pode levar mais que tres segundos (timeout + retry).
 # A espera continua limitada para nao acumular requisicoes indefinidamente.
 ESPERA_FILA = 10.0
-MAX_TENTATIVAS = 2
-ESPERA_MAX_RETRY = 3.0
-TTL_BUSCA = 7200.0
+MAX_TENTATIVAS = 3
+# O retry extra so cabe em falhas rapidas; nao expandir a fila sem limite.
+ORCAMENTO_REQUISICAO = 14.0
+ESPERA_MAX_RETRY = 5.0
+TTL_BUSCA = 12 * 3600.0
 TTL_CACHE_OBSOLETO = persistente.RETENCAO_OBSOLETO
 TTL_DETALHE = 7 * 86400.0
 MAX_CACHE = 512
@@ -36,6 +38,8 @@ _logger = logging.getLogger("uvicorn.error")
 _cache = OrderedDict()
 _lock_cache = Lock()
 _lock_rede = Lock()
+_lock_fila = Lock()
+_aguardando_rede = 0
 _proximo_inicio = 0.0
 _bloqueado_ate = 0.0
 
@@ -105,7 +109,7 @@ def _retry_after(resposta: httpx.Response) -> float:
         return 0.0
     try:
         return float(max(0, int(valor)))
-    except ValueError:
+    except (ValueError, OverflowError):
         try:
             data = parsedate_to_datetime(valor)
             if data.tzinfo is None:
@@ -115,22 +119,48 @@ def _retry_after(resposta: httpx.Response) -> float:
             return 0.0
 
 
-def _requisitar(url: str, parametros: dict, operacao: str) -> httpx.Response:
+def _aguardar_rede():
+    global _aguardando_rede
+    with _lock_fila:
+        _aguardando_rede += 1
+    try:
+        return _lock_rede.acquire(timeout=ESPERA_FILA)
+    finally:
+        with _lock_fila:
+            _aguardando_rede -= 1
+
+
+def _tem_fila():
+    with _lock_fila:
+        return _aguardando_rede > 0
+
+
+def _requisitar(url: str, parametros: dict, operacao: str, *, tentativas: int) -> httpx.Response:
     """Executada sob _lock_rede; todas as tentativas respeitam o intervalo."""
     global _proximo_inicio, _bloqueado_ate
 
     entidade, modo = _contexto_diagnostico(url, parametros, operacao)
-    for tentativa in range(1, MAX_TENTATIVAS + 1):
-        espera = max(_proximo_inicio, _bloqueado_ate) - _agora()
-        if espera > ESPERA_MAX_RETRY:
+    prazo = _agora() + ORCAMENTO_REQUISICAO
+    ultimo_erro = None
+    for tentativa in range(1, tentativas + 1):
+        # A tentativa adicional nao deve prolongar a fila de outras secoes.
+        if tentativa > 2 and _tem_fila() and ultimo_erro is not None:
+            raise ultimo_erro
+        espera = max(0.0, max(_proximo_inicio, _bloqueado_ate) - _agora())
+        # Nao iniciar outra tentativa se nao houver tempo para o timeout normal.
+        if espera > ESPERA_MAX_RETRY or _agora() + espera + TIMEOUT > prazo:
             _logger.warning("MusicBrainz %s: cooldown ativo; consulta adiada", operacao)
             _logger.info(
                 "MB_DIAG evento=cooldown entidade=%s modo=%s espera_ms=%.0f",
                 entidade, modo, espera * 1000,
             )
+            if ultimo_erro is not None:
+                raise ultimo_erro
             raise httpx.RequestError("MusicBrainz em periodo de espera.")
         if espera > 0:
             _dormir(espera)
+        if tentativa > 2 and _tem_fila() and ultimo_erro is not None:
+            raise ultimo_erro
 
         inicio = _agora()
         _proximo_inicio = inicio + INTERVALO_REQUISICOES
@@ -146,11 +176,13 @@ def _requisitar(url: str, parametros: dict, operacao: str) -> httpx.Response:
             )
             _logger.warning(
                 "MusicBrainz %s: %s (tentativa %d/%d)",
-                operacao, type(erro).__name__, tentativa, MAX_TENTATIVAS,
+                operacao, type(erro).__name__, tentativa, tentativas,
             )
-            if tentativa == MAX_TENTATIVAS:
+            ultimo_erro = erro
+            espera_retry = min(2.0, 2.0 ** (tentativa - 1))
+            _bloqueado_ate = max(_bloqueado_ate, _agora() + espera_retry)
+            if tentativa == tentativas:
                 raise
-            _bloqueado_ate = max(_bloqueado_ate, _agora() + 1.0)
             continue
         except httpx.HTTPError as erro:
             _logger.info(
@@ -171,13 +203,19 @@ def _requisitar(url: str, parametros: dict, operacao: str) -> httpx.Response:
         except httpx.HTTPStatusError as erro:
             _logger.warning(
                 "MusicBrainz %s: HTTP %s (tentativa %d/%d)",
-                operacao, erro.response.status_code, tentativa, MAX_TENTATIVAS,
+                operacao, erro.response.status_code, tentativa, tentativas,
             )
             if erro.response.status_code not in _STATUS_TRANSITORIOS:
                 raise
-            espera_retry = max(2.0, _retry_after(erro.response))
+            ultimo_erro = erro
+            # A zona global indica saturacao do provedor, nao do nosso IP.
+            # Espacar mais os retries sem desrespeitar Retry-After.
+            global_503 = (status == 503 and
+                          resposta.headers.get("X-RateLimit-Zone") == "global")
+            atraso = min(ESPERA_MAX_RETRY, (3.0 if global_503 else 2.0) * 2 ** (tentativa - 1))
+            espera_retry = max(atraso, _retry_after(erro.response))
             _bloqueado_ate = max(_bloqueado_ate, _agora() + espera_retry)
-            if tentativa == MAX_TENTATIVAS or espera_retry > ESPERA_MAX_RETRY:
+            if tentativa == tentativas or espera_retry > ESPERA_MAX_RETRY:
                 raise
             continue
         return resposta
@@ -277,6 +315,13 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
         registrar_origem("persistente")
         return dados
 
+    # Um cooldown conhecido nao precisa bloquear quem ja tem dados oficiais.
+    if _agora() < _bloqueado_ate:
+        anterior = _ler_obsoleto(chave)
+        if anterior is not None:
+            registrar_origem("obsoleto", "cooldown")
+            return anterior
+
     # Cache hits nao esperam uma consulta de rede em andamento.
     # Se a fila estiver ocupada, dados oficiais expirados ainda sao melhores
     # que bloquear uma segunda tela ou provocar novas tentativas do usuario.
@@ -292,7 +337,7 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             return anterior
 
         inicio_fila = _agora()
-        if not _lock_rede.acquire(timeout=ESPERA_FILA):
+        if not _aguardar_rede():
             _logger.info(
                 "MB_DIAG evento=fila entidade=%s modo=%s estado=esgotada ms=%.0f",
                 entidade, modo, max(0.0, (_agora() - inicio_fila) * 1000),
@@ -321,7 +366,10 @@ def _consultar(url, parametros, operacao, ttl, interpretar):
             registrar_origem("memoria", "deduplicado")
             return dados
         try:
-            resposta = _requisitar(url, parametros, operacao)
+            # Se ja temos dados oficiais expirados e validos, uma tentativa
+            # basta: se falhar, a tela recebe o cache sem acumular retries.
+            tentativas = 1 if _ler_obsoleto(chave) is not None else MAX_TENTATIVAS
+            resposta = _requisitar(url, parametros, operacao, tentativas=tentativas)
         except httpx.HTTPError as erro:
             # Nao mascarar erros definitivos (por exemplo, consulta invalida).
             if isinstance(erro, httpx.HTTPStatusError) and erro.response.status_code not in _STATUS_TRANSITORIOS:
