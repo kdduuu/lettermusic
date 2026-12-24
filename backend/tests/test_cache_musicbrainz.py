@@ -50,17 +50,17 @@ def test_reinicio_recupera_cache_sem_registrar_obra(banco):
 
 def test_obsoleto_sobrevive_reinicio_e_503(banco):
     _, instante = banco
-    with patch.object(mb.httpx, "get", side_effect=[resposta(), resposta(503), resposta(503)]) as get:
+    with patch.object(mb.httpx, "get", side_effect=[resposta(), resposta(503)]) as get:
         original = mb.pesquisar_obras("Loveless")
         instante[0] += mb.TTL_BUSCA + 10
         mb._cache.clear()
         assert mb.pesquisar_obras("Loveless") == original
-        assert get.call_count == 3
+        assert get.call_count == 2
 
 
 def test_expiracao_definitiva(banco):
     _, instante = banco
-    with patch.object(mb.httpx, "get", side_effect=[resposta(), resposta(503), resposta(503)]):
+    with patch.object(mb.httpx, "get", side_effect=[resposta()] + [resposta(503)] * mb.MAX_TENTATIVAS):
         mb.pesquisar_obras("Loveless")
         instante[0] += mb.TTL_BUSCA + cp.RETENCAO_OBSOLETO + 10
         mb._cache.clear()
