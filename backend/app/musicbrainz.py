@@ -208,11 +208,8 @@ def _requisitar(url: str, parametros: dict, operacao: str, *, tentativas: int) -
             if erro.response.status_code not in _STATUS_TRANSITORIOS:
                 raise
             ultimo_erro = erro
-            # A zona global indica saturacao do provedor, nao do nosso IP.
-            # Espacar mais os retries sem desrespeitar Retry-After.
-            global_503 = (status == 503 and
-                          resposta.headers.get("X-RateLimit-Zone") == "global")
-            atraso = min(ESPERA_MAX_RETRY, (3.0 if global_503 else 2.0) * 2 ** (tentativa - 1))
+            # Evitar prolongar a trava global da fila; respeitar Retry-After.
+            atraso = 2.0
             espera_retry = max(atraso, _retry_after(erro.response))
             _bloqueado_ate = max(_bloqueado_ate, _agora() + espera_retry)
             if tentativa == tentativas or espera_retry > ESPERA_MAX_RETRY:

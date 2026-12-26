@@ -540,8 +540,8 @@ def test_terceira_tentativa_recupera_503_global(estado_isolado):
     with patch.object(mb.httpx, "get", side_effect=responder):
         assert pesquisar_obras("OK Computer")[0]["titulo"] == "OK Computer"
     assert len(instantes) == 3
-    assert instantes[1] - instantes[0] >= 3
-    assert instantes[2] - instantes[1] >= 5
+    assert instantes[1] - instantes[0] == 2.0
+    assert instantes[2] - instantes[1] == 2.0
 
 
 def test_timeout_lento_nao_inicia_terceira_tentativa(estado_isolado):

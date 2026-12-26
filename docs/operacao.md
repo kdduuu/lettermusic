@@ -98,9 +98,10 @@ para uma consulta sem cache, mantendo o intervalo de 1,05 s e até três tentati
 de 14 s para a sequência de rede (não inicia uma nova tentativa sem tempo
 para o timeout normal de 5 s). A terceira tentativa é dispensada quando
 outras consultas aguardam a fila; quando há cache obsoleto válido, apenas
-uma tentativa de atualização é feita. Erros HTTP transitórios usam espera de 2 e
-4 s; para HTTP 503 na zona global, 3 e 5 s. Retry-After é respeitado;
-se maior que 5 s, a consulta termina sem repetir e o cooldown permanece.
+uma tentativa de atualização é feita. Erros HTTP transitórios usam espera e
+cooldown de 2 s, inclusive para HTTP 503 na zona global. Retry-After é
+respeitado quando maior; se superar 5 s, a consulta termina sem repetir e
+o cooldown permanece.
 Dados obsoletos válidos também são servidos imediatamente durante cooldown.
 O timeout HTTP limita fases de I/O, não garante um prazo absoluto da resposta. A gravação persistente ocorre após liberar o lock de rede.
 O cache persistente armazena até 512 respostas de até 128 KiB cada (até 64 MiB
@@ -136,8 +137,10 @@ a causa continua incerta. Remova ou reduza a verbosidade dos logs após o diagn�
 
 Busca, discografia, faixas do álbum e as três seções de Discover têm nova
 tentativa localizada: a Server Action repete apenas a consulta da seção,
-mantendo os resultados já carregados, filtros e paginação. Não invalida
-a página inteira; se o serviço continuar indisponível, mantém o aviso.
+mantendo os resultados já carregados, filtros e paginação. A exceção é a
+falha de Artists na busca geral: o botão recarrega a página para recalcular
+o filtro de artista de Albums e Tracks. Nas demais seções, a página não é
+invalidada; se o serviço continuar indisponível, mantém o aviso.
 A ação de busca no editor de listas revalida a autorização atual.
 Os contratos HTTP, a marcação social e o visual não são alterados.
 

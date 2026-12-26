@@ -297,7 +297,9 @@ async function SecaoResultado({
   const locais = local?.ok ? local.dados.resultados.filter(item => !artista ||
     (item.artista !== null && normalizar(item.artista) === normalizar(artista.titulo))) : [];
   const conteudo = renderSecao(props, resultado, artista, locais);
-  if (resultado.ok) return conteudo;
+  // Na busca geral, artistas definem o contexto de albuns e faixas.
+  // Recarregar a pagina permite recalcular as tres secoes em conjunto.
+  if (resultado.ok || (props.geral && props.tipo === "artistas")) return conteudo;
 
   async function repetirAction() {
     "use server";
@@ -316,11 +318,9 @@ async function SecaoResultado({
       vinculo,
     );
     if (!nova.ok) return null;
-    const contextoAtual = props.geral && props.tipo === "artistas"
-      ? escolherArtista(nova, props.termo) : artista;
     // Quando a nova consulta retorna vazio, exibir o estado vazio da secao
     // em vez de manter um erro antigo ou esconder a secao inteira.
-    return renderSecao(props, nova, contextoAtual, locais, true);
+    return renderSecao(props, nova, artista, locais, true);
   }
   return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
 }
