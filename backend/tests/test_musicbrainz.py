@@ -320,12 +320,12 @@ def test_retry_after_longo_evitar_novas_requisicoes(estado_isolado):
 
 def test_falha_definitiva_nao_e_armazenada():
     with patch("backend.app.musicbrainz.httpx.get",
-               side_effect=[resposta_http(503), resposta_http(503), busca_ok()]) as get:
+               side_effect=[resposta_http(503)] * mb.MAX_TENTATIVAS + [busca_ok()]) as get:
         with pytest.raises(httpx.HTTPStatusError):
             pesquisar_obras("OK Computer")
-        assert get.call_count == 2
+        assert get.call_count == mb.MAX_TENTATIVAS
         assert pesquisar_obras("OK Computer")[0]["titulo"] == "OK Computer"
-        assert get.call_count == 3
+        assert get.call_count == mb.MAX_TENTATIVAS + 1
 
 
 def test_erro_permanente_nao_tem_retry():
@@ -495,11 +495,11 @@ def test_diagnostico_cache_persistente(caplog, monkeypatch):
 def test_diagnostico_cache_obsoleto(caplog, estado_isolado):
     caplog.set_level("INFO", logger="uvicorn.error")
     with patch.object(mb.httpx, "get",
-                      side_effect=[busca_ok(), resposta_http(503), resposta_http(503)]) as get:
+                      side_effect=[busca_ok(), resposta_http(503)]) as get:
         anterior = pesquisar_obras("termo privado")
         estado_isolado[0] += mb.TTL_BUSCA + 1
         assert pesquisar_obras("termo privado") == anterior
-    assert get.call_count == 3
+    assert get.call_count == 2
     assert "origem=obsoleto motivo=falha_api" in caplog.text
 
 
@@ -523,3 +523,62 @@ def test_diagnostico_contexto_e_cabecalhos_invalidos():
     resposta = resposta_http(503, headers={"X-RateLimit-Zone": "texto arbitrario", "Retry-After": "nao e data"})
     assert mb._cabecalho_diagnostico(resposta, "X-RateLimit-Zone", "zona") == "invalido"
     assert mb._cabecalho_diagnostico(resposta, "Retry-After", "retry") == "invalido"
+
+
+def test_terceira_tentativa_recupera_503_global(estado_isolado):
+    instantes = []
+    respostas = iter([
+        resposta_http(503, headers={"X-RateLimit-Zone": "global"}),
+        resposta_http(503, headers={"X-RateLimit-Zone": "global"}),
+        busca_ok(),
+    ])
+
+    def responder(*args, **kwargs):
+        instantes.append(estado_isolado[0])
+        return next(respostas)
+
+    with patch.object(mb.httpx, "get", side_effect=responder):
+        assert pesquisar_obras("OK Computer")[0]["titulo"] == "OK Computer"
+    assert len(instantes) == 3
+    assert instantes[1] - instantes[0] == 2.0
+    assert instantes[2] - instantes[1] == 2.0
+
+
+def test_timeout_lento_nao_inicia_terceira_tentativa(estado_isolado):
+    def responder(*args, **kwargs):
+        estado_isolado[0] += mb.TIMEOUT
+        raise httpx.ReadTimeout("timeout simulado")
+
+    with patch.object(mb.httpx, "get", side_effect=responder) as get:
+        with pytest.raises(httpx.ReadTimeout):
+            pesquisar_obras("OK Computer")
+    assert get.call_count == 2
+
+
+def test_cache_expirado_e_reutilizado_sem_rede_durante_cooldown(estado_isolado):
+    with patch.object(mb.httpx, "get", return_value=busca_ok()) as get:
+        anterior = pesquisar_obras("OK Computer")
+        estado_isolado[0] += mb.TTL_BUSCA + 1
+        mb._bloqueado_ate = estado_isolado[0] + 60
+        assert pesquisar_obras("OK Computer") == anterior
+        assert get.call_count == 1
+
+
+def test_retry_after_maior_que_orcamento_nao_e_encurtado(estado_isolado):
+    inicio = estado_isolado[0]
+    with patch.object(mb.httpx, "get", return_value=resposta_http(
+        503, headers={"Retry-After": "120", "X-RateLimit-Zone": "global"}
+    )) as get:
+        with pytest.raises(httpx.HTTPStatusError):
+            pesquisar_obras("OK Computer")
+        assert get.call_count == 1
+        assert mb._bloqueado_ate == inicio + 120
+
+
+def test_terceira_tentativa_cede_a_fila(monkeypatch):
+    monkeypatch.setattr(mb, "_tem_fila", lambda: True)
+    with patch.object(mb.httpx, "get",
+                      side_effect=[resposta_http(503), resposta_http(503), busca_ok()]) as get:
+        with pytest.raises(httpx.HTTPStatusError):
+            pesquisar_obras("OK Computer")
+        assert get.call_count == 2

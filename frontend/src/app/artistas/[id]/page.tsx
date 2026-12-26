@@ -1,6 +1,7 @@
 import { UiIcon } from "@/components/ui-icon";
 import Link from "next/link";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
+import { SecaoRecuperavel } from "@/components/tentar-novamente";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
@@ -39,14 +40,15 @@ type Props = {
   }>;
 };
 
-async function ResultadosDiscografia({ id, pagina, tipo, ordem, endereco }: {
+type PropsDiscografia = {
   id: string;
   pagina: number;
   tipo: string;
   ordem: string;
   endereco: string;
-}) {
-  const obras = await discografia(id, pagina, tipo, ordem);
+};
+
+function renderDiscografia({ pagina, endereco }: PropsDiscografia, obras: Awaited<ReturnType<typeof discografia>>) {
   const itens = obras.ok ? obras.dados.resultados : [];
 
   return (
@@ -62,6 +64,19 @@ async function ResultadosDiscografia({ id, pagina, tipo, ordem, endereco }: {
         ) : <ErrorState message={obras.mensagem}/>}
     </>
   );
+}
+
+async function ResultadosDiscografia(props: PropsDiscografia) {
+  const obras = await discografia(props.id, props.pagina, props.tipo, props.ordem);
+  const conteudo = renderDiscografia(props, obras);
+  if (obras.ok) return conteudo;
+
+  async function repetirAction() {
+    "use server";
+    const nova = await discografia(props.id, props.pagina, props.tipo, props.ordem);
+    return nova.ok ? renderDiscografia(props, nova) : null;
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
 }
 
 async function Conteudo({ params, searchParams }: Props) {
