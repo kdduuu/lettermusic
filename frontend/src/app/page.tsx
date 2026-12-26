@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState, ErrorState, EmptyState } from "@/components/estados-visuais";
+import { SecaoRecuperavel } from "@/components/tentar-novamente";
 import { DiscoverShelves, DiscoverYears, DiscoverCollections, type DiscoverRecord } from "@/components/discover-sections";
 import { RecordSpotlight } from "@/components/record-spotlight";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
@@ -28,8 +29,7 @@ function acrossYears(records: Item[], limit: number): Item[] {
     .sort((a, b) => (a.data || "9999").localeCompare(b.data || "9999"));
 }
 
-async function Charts() {
-  const result = await catalogoLocal("", "todos", 1, 24, "rotacao");
+function renderCharts(result: Awaited<ReturnType<typeof catalogoLocal>>) {
   if (!result.ok) return <ErrorState message={result.mensagem}/>;
   const records = result.dados.resultados;
   if (!records.length) return <EmptyState title="No records yet" href="/buscar" action="Explore music"/>;
@@ -50,20 +50,51 @@ async function Charts() {
     {years.length > 0 && <DiscoverYears records={years.map(toRecord)}/>}
   </>;
 }
-async function CommunityNotes(){
-  const r=await consultarFeedReviews(1,3);
+async function Charts() {
+  const result = await catalogoLocal("", "todos", 1, 24, "rotacao");
+  const conteudo = renderCharts(result);
+  if (result.ok) return conteudo;
+  async function repetirAction() {
+    "use server";
+    const novo = await catalogoLocal("", "todos", 1, 24, "rotacao");
+    return novo.ok ? renderCharts(novo) : null;
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
+}
+function renderCommunityNotes(r: Awaited<ReturnType<typeof consultarFeedReviews>>){
   return <section className={styles.notes}><div className={styles.sectionHead}><h2>From the community</h2><Link href="/reviews">All reviews <UiIcon name="arrow-up-right" size={16}/></Link></div>
     {r.ok?<CardsReviews reviews={r.dados.resultados} resumo/>:<ErrorState message={r.mensagem}/>}
   </section>;
 }
-async function PublicLists(){
-  const r=await obterListasPublicas(1);
+async function CommunityNotes(){
+  const r=await consultarFeedReviews(1,3);
+  const conteudo = renderCommunityNotes(r);
+  if (r.ok) return conteudo;
+  async function repetirAction() {
+    "use server";
+    const novo = await consultarFeedReviews(1,3);
+    return novo.ok ? renderCommunityNotes(novo) : null;
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
+}
+function renderPublicLists(r: Awaited<ReturnType<typeof obterListasPublicas>>){
   if(!r.ok)return <ErrorState message={r.mensagem}/>;
   const lists=r.dados.resultados;
   if(lists.length) return <DiscoverCollections lists={lists}/>;
   return <section className={styles.homeLists}><div className={styles.sectionHead}><h2>Record collections</h2><Link href="/listas/explorar">All lists <UiIcon name="arrow-up-right" size={16}/></Link></div>
     <EmptyState title="No collections yet" href="/listas" action="Create a list"/>
   </section>;
+}
+async function PublicLists(){
+  const r=await obterListasPublicas(1);
+  const conteudo = renderPublicLists(r);
+  if (r.ok) return conteudo;
+  async function repetirAction() {
+    "use server";
+    const novo = await obterListasPublicas(1);
+    return novo.ok ? renderPublicLists(novo) : null;
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
 }
 export default function Home(){
   return <main className={styles.container+" "+styles.discovery}>

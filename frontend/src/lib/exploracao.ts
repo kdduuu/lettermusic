@@ -89,7 +89,7 @@ async function consultar<T>(
   validar: (v: unknown) => v is T,
 ): Promise<Resultado<T>> {
   try {
-    // A rede externa tem fila limitada e duas tentativas no backend.
+    // A rede externa tem fila limitada e ate tres tentativas no backend.
     // As leituras do catalogo local conservam o timeout normal.
     const resposta = await requisitarBackend(
       `/catalogo/explorar${caminho}`,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UiIcon } from "./ui-icon";
 import { EmptyState, ErrorState } from "./estados-visuais";
+import { SecaoRecuperavel } from "./tentar-novamente";
 import { CapaAlbum } from "@/components/capa-album";
 import { CapaArtista } from "@/components/capa-artista";
 import { enderecoCapaAlbum } from "@/lib/catalogo";
@@ -138,15 +139,17 @@ export function Paginacao({
   );
 }
 
-export async function FaixasDoAlbum({
-  id, artista, album, ano,
-}: {
+type PropsFaixas = {
   id: string;
   artista: string;
   album: string;
   ano?: string | null;
-}) {
-  const resultado = await faixasAlbum(id);
+};
+
+function renderFaixas(
+  { id, artista, album, ano }: PropsFaixas,
+  resultado: Awaited<ReturnType<typeof faixasAlbum>>,
+) {
   const capa = enderecoCapaAlbum(id);
   return (
     <section className={styles.faixas} aria-label="Tracks">
@@ -161,3 +164,15 @@ export async function FaixasDoAlbum({
   );
 }
 
+export async function FaixasDoAlbum(props: PropsFaixas) {
+  const resultado = await faixasAlbum(props.id);
+  const conteudo = renderFaixas(props, resultado);
+  if (resultado.ok) return conteudo;
+
+  async function repetirAction() {
+    "use server";
+    const nova = await faixasAlbum(props.id);
+    return nova.ok ? renderFaixas(props, nova) : null;
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
+}

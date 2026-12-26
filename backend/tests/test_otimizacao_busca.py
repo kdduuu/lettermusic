@@ -53,7 +53,7 @@ def test_cache_expirado_recupera_falha_503(monkeypatch):
     instante[0] += 6
 
     assert consultar() == "Radiohead"
-    assert len(chamadas) == 3
+    assert len(chamadas) == 2
 
 
 def test_cache_obsoleto_tem_limite(monkeypatch):

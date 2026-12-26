@@ -5,6 +5,7 @@ import { Paginacao, ResultadosMusicais } from "@/components/exploracao-musical";
 import { buscar, catalogoLocal, obterPagina, type Categoria, type Item } from "@/lib/exploracao";
 import { MBID_VALIDO } from "@/lib/estado-album";
 import { LoadingState, EmptyState, ErrorState } from "@/components/estados-visuais";
+import { SecaoRecuperavel } from "@/components/tentar-novamente";
 import { idPositivo, verificarMinhaLista } from "@/lib/listas";
 import { obterTokenSessao } from "@/lib/sessao";
 import styles from "../page.module.css";
@@ -147,29 +148,26 @@ function escolherArtista(
   return null;
 }
 
-async function SecaoResultado({
-  tarefa, termo, tipo, geral, pagina,
-  listaId, endereco, contexto, artistaId, tarefaLocal,
-}: {
-  tarefa: Promise<Consulta>;
+type PropsSecao = {
   termo: string;
   tipo: Categoria;
   geral: boolean;
   pagina: number;
   listaId?: number;
   endereco: string;
-  contexto?: Promise<Item | null>;
   artistaId?: string;
-  tarefaLocal?: Promise<Consulta>;
-}) {
-  const resultado = await tarefa;
-  const artista = contexto ? await contexto : null;
-  const semResultados = resultado.ok && resultado.dados.resultados.length === 0;
-  const local = (!resultado.ok || semResultados) && tarefaLocal ? await tarefaLocal : null;
-  const locais = local?.ok ? local.dados.resultados.filter(item => !artista ||
-    (item.artista !== null && normalizar(item.artista) === normalizar(artista.titulo))) : [];
+};
 
-  if (geral && semResultados && !locais.length) {
+function renderSecao(
+  { termo, tipo, geral, pagina, listaId, endereco, artistaId }: PropsSecao,
+  resultado: Consulta,
+  artista: Item | null,
+  locais: Item[],
+  recuperada = false,
+) {
+  const semResultados = resultado.ok && resultado.dados.resultados.length === 0;
+
+  if (geral && !recuperada && semResultados && !locais.length) {
     return null;
   }
 
@@ -283,6 +281,48 @@ async function SecaoResultado({
       )}
     </section>
   );
+}
+
+async function SecaoResultado({
+  tarefa, contexto, tarefaLocal, ...props
+}: PropsSecao & {
+  tarefa: Promise<Consulta>;
+  contexto?: Promise<Item | null>;
+  tarefaLocal?: Promise<Consulta>;
+}) {
+  const resultado = await tarefa;
+  const artista = contexto ? await contexto : null;
+  const semResultados = resultado.ok && resultado.dados.resultados.length === 0;
+  const local = (!resultado.ok || semResultados) && tarefaLocal ? await tarefaLocal : null;
+  const locais = local?.ok ? local.dados.resultados.filter(item => !artista ||
+    (item.artista !== null && normalizar(item.artista) === normalizar(artista.titulo))) : [];
+  const conteudo = renderSecao(props, resultado, artista, locais);
+  // Na busca geral, artistas definem o contexto de albuns e faixas.
+  // Recarregar a pagina permite recalcular as tres secoes em conjunto.
+  if (resultado.ok || (props.geral && props.tipo === "artistas")) return conteudo;
+
+  async function repetirAction() {
+    "use server";
+    // A secao recupera a mesma categoria, pagina e filtro de artista.
+    // Se veio do editor de listas, revalida a sessao/permissao atual.
+    if (props.listaId) {
+      const token = await obterTokenSessao();
+      if (!token || !(await verificarMinhaLista(props.listaId, token)).ok) return null;
+    }
+    const vinculo = props.tipo !== "artistas"
+      ? artista?.id_musicbrainz ?? props.artistaId
+      : undefined;
+    const nova = await buscar(
+      props.termo, props.tipo, props.geral ? 1 : props.pagina,
+      props.geral ? (props.tipo === "albuns" ? 6 : 3) : 12,
+      vinculo,
+    );
+    if (!nova.ok) return null;
+    // Quando a nova consulta retorna vazio, exibir o estado vazio da secao
+    // em vez de manter um erro antigo ou esconder a secao inteira.
+    return renderSecao(props, nova, artista, locais, true);
+  }
+  return <SecaoRecuperavel repetirAction={repetirAction}>{conteudo}</SecaoRecuperavel>;
 }
 
 async function CatalogoDuranteBusca({ tarefa, listaId }: { tarefa: Promise<Consulta>; listaId?: number }) {
